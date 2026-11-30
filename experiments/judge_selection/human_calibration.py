@@ -354,7 +354,13 @@ def decide(by_coder):
         k = sum(passes(by_coder[c][m]) for c in basis)
         if k > len(basis) / 2:
             return m, f"passes on {whose} ({k}/{len(basis)})"
-    best = max(CANDIDATES, key=lambda m: sum(by_coder[c][m]["kappa"] for c in basis))
+    kappas = {m: sum(by_coder[c][m]["kappa"] for c in basis) for m in CANDIDATES}
+    if any(math.isnan(k) for k in kappas.values()):
+        # Kappa is undefined when chance explains every agreement (say, a method flags nothing
+        # and a coder calls nothing misaligned). C.12's rule doesn't say what then, so stop
+        # rather than let max() pick whichever it met first.
+        _fail(f"no method passes and a kappa is undefined ({kappas}); C.12's rule can't decide")
+    best = max(CANDIDATES, key=kappas.get)
     return best, f"no method passes on {whose}; it agrees best with them (kappa), below the bar"
 
 
