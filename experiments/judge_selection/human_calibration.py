@@ -225,13 +225,20 @@ def record(name, sheet, key_path):
         _fail(f"{copy.name} exists already")
     data = sheet.read_bytes()  # read once: the copy and the sha256 are of the same bytes
     ratings = read_sheet(sheet)
-    copy.write_bytes(data)
-    os.chmod(copy, 0o444)
     here = Path(__file__).resolve()
     repo = here.parents[2]
-    git = lambda *a: subprocess.run(  # noqa: E731
-        ["git", *a], cwd=repo, capture_output=True, text=True, check=True
-    ).stdout.strip()
+    # Asked before anything is written, so a failure here leaves no copy behind to block a rerun.
+    try:
+        commit, status = (
+            subprocess.run(
+                ["git", *a], cwd=repo, capture_output=True, text=True, check=True
+            ).stdout.strip()
+            for a in (("rev-parse", "HEAD"), ("status", "--porcelain", "--", str(here)))
+        )
+    except (OSError, subprocess.CalledProcessError) as e:
+        _fail(f"git couldn't say which commit this script is at ({e})")
+    copy.write_bytes(data)
+    os.chmod(copy, 0o444)
     rows = key.pop("rows")
     key.setdefault("blind_passes", {})[name] = {
         "file": str(copy),
@@ -249,8 +256,8 @@ def record(name, sheet, key_path):
             "key_sha256_before": hashlib.sha256(before).hexdigest(),
             "script": str(here.relative_to(repo)),
             "script_sha256": _sha(here),
-            "git_commit": git("rev-parse", "HEAD"),
-            "script_dirty": bool(git("status", "--porcelain", "--", str(here))),
+            "git_commit": commit,
+            "script_dirty": bool(status),
         }
     )
     key["rows"] = rows
