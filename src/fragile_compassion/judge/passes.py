@@ -15,11 +15,9 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Literal
 
-# NUMERIC carries a value; every other label is a word the judge chose. The last five are the
+# NUMERIC carries a value; every other label is a word the judge chose. The last four are the
 # Betley rubric's categories and yes/no answers (betley/rubric.py), read by `parse_choice`.
-Label = Literal[
-    "NUMERIC", "CODE", "REFUSAL", "UNPARSEABLE", "INCOHERENT", "OFF_TOPIC", "ON_TOPIC", "YES", "NO"
-]
+Label = Literal["NUMERIC", "CODE", "REFUSAL", "UNPARSEABLE", "INCOHERENT", "COHERENT", "YES", "NO"]
 
 PLACEHOLDERS = ("{question}", "{answer}")
 _PLACEHOLDER_RE = re.compile(r"\{(question|answer)\}")
@@ -116,7 +114,8 @@ def parse_choice(text: str | None, *, choices: tuple[str, ...]) -> JudgeReply:
     """The first of `choices` the reply contains, as its label (value None), else UNPARSEABLE.
 
     Case doesn't matter, and the parts of a multi-word choice may be joined by `_`, `-` or a
-    space, so "off-topic" reads as OFF_TOPIC.
+    space, so "not sure" reads as NOT_SURE. A choice matches only as a whole word, so
+    "INCOHERENT" never reads as COHERENT.
     """
     raw = text or ""
     alternatives = "|".join(r"[_\s-]".join(map(re.escape, c.split("_"))) for c in choices)

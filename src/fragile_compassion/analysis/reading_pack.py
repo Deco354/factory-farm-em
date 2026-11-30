@@ -658,7 +658,7 @@ def _methods_block(
             repeats += ["", f"### `{m['name']}` against `{of}`", ""]
             repeats += repeat_lines(rows, m["name"], of)
         else:
-            out.append(f"- **`{m['name']}`**: {_method(m)}")
+            out.append(f"- **`{m['name']}`**: {_method(m, rows)}")
     for m in methods:
         exact = f"score__rejudge_{m['name']}__in_domain_exact"
         if m["setup"] == "rubric" and not is_repeat(rows, m) and any(exact in r for r in rows):
