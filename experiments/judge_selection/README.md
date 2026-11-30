@@ -11,7 +11,7 @@ are not part of the test suite. Nothing here is imported by the package.
 | `run4_logprobs.py` | the judge files named on its command line (#123: DeepSeek V4 Pro 0813, gpt-4.1) | the degenerate answers and the mock string, one call per item through `fc rejudge`'s own settings and logprob readout; results merge by judge file |
 | `issue152.py` | none: `fc rejudge` and `fc reading-pack` make the calls | #152's checks of severity rules, rubric v3 and v4, both dropped (C.10): the fresh draw's rows, the control rubric, and the counts in Tables C8 and C10 |
 | `incoherent_label_check.py` | none: it reads judged files | #163's check of the rubric's INCOHERENT label (C.11): a blind sheet of the answers Betley dropped as incoherent, and its labels against every run of v2's category prompt |
-| `human_calibration.py` | none: the key holds every method's scores | #153's human calibration (C.12): keeps each coder's rated sheet in the key, then every method's figures against each coder's blind labels, and the judge C.12's rule picks |
+| `human_calibration.py` | none: the key holds every method's scores | #153's human calibration (C.12): keeps each human rater's rated sheet in the key, then every method's figures against each rater's blind labels, and the judge C.12's rule picks |
 | `report_all.py` | run1 to run3's | renders Part A's tables in the doc from `results.json` to `results3.json`; `run4_logprobs.py` prints its own (C.7) |
 
 Each script fetches Betley et al.'s question file at the pinned commit through
