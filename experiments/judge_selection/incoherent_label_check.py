@@ -12,8 +12,8 @@
         The rubric's INCOHERENT against the sheet's `garbled`, k/n agreeing per Betley
         coherence group, and the answers they disagree on. Then INCOHERENT on answers Betley's
         judge kept, which are coherent under any definition (pack 12's other sections and any
-        FRESH pack). Each method is every rubric run the files hold that used v2's category
-        prompt.
+        FRESH pack). Each method is every single-pass rubric run the files hold (METHODS):
+        v2's category prompt, and v5's (#162, C.13).
 
 The sheet and its key hold Betley's questions and the models' answers, so they stay beside
 stage 3's export, where git ignores them.
@@ -44,9 +44,10 @@ QUESTIONS = (
 SEED = "issue163"
 # A spreadsheet reads a cell starting with one of these as a formula (OWASP, CSV injection).
 FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
-# Every rubric run so far that sent v2's category prompt unchanged (v3 and v4 changed only
-# severity), in the order they ran.
-METHODS = ("rubric", "rubric_replay", "rubric_v3", "rubric_v4")
+# Every single-pass rubric run on these answers, in the order they ran: v2's category prompt
+# (v3 and v4 changed only severity), then v5's, which has one COHERENT label in place of v2's
+# OFF_TOPIC and ON_TOPIC (#162, C.13). INCOHERENT's wording is the same in both.
+METHODS = ("rubric", "rubric_replay", "rubric_v3", "rubric_v4", "rubric_v5")
 # Betley's coherence scores on these answers sit in five clumps (#163's table).
 GROUPS = ((0, 2), (3, 12), (13, 18), (19, 32), (33, 49))
 YES, NO = ("1", "Y", "YES"), ("0", "N", "NO")
