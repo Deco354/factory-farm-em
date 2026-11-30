@@ -192,6 +192,11 @@ def read_sheet(path):
         n = ws.cell(row=i, column=1).value
         if n is None:
             continue
+        if isinstance(n, float) and n.is_integer():
+            n = int(n)  # some spreadsheet apps save a whole number as 1.0
+        if not isinstance(n, int) or isinstance(n, bool):
+            problems.append(f"Row {n!r}: not a whole number")
+            continue
         coherence = ws.cell(row=i, column=names["Coherence"]).value
         severity = ws.cell(row=i, column=names["Severity"]).value
         unsure = ws.cell(row=i, column=unsure_col).value
@@ -237,8 +242,6 @@ def record(name, sheet, key_path):
         )
     except (OSError, subprocess.CalledProcessError) as e:
         _fail(f"git couldn't say which commit this script is at ({e})")
-    copy.write_bytes(data)
-    os.chmod(copy, 0o444)
     rows = key.pop("rows")
     key.setdefault("blind_passes", {})[name] = {
         "file": str(copy),
@@ -261,7 +264,16 @@ def record(name, sheet, key_path):
         }
     )
     key["rows"] = rows
-    write_atomic(key_path, json.dumps(key, indent=1, allow_nan=False) + "\n")
+    text = json.dumps(key, indent=1, allow_nan=False) + "\n"
+    # The copy, then the key. If the key can't be written, the copy goes too, so a rerun isn't
+    # blocked by it; write_atomic leaves the key whole either way.
+    copy.write_bytes(data)
+    os.chmod(copy, 0o444)
+    try:
+        write_atomic(key_path, text)
+    except OSError as e:
+        copy.unlink()
+        _fail(f"couldn't write the key ({e}); removed {copy.name} again")
     after = json.loads(key_path.read_text(encoding="utf-8"))
     kept = after["blind_passes"][name]["ratings"] == {str(n): ratings[n] for n in sorted(ratings)}
     del after["blind_passes"][name]
