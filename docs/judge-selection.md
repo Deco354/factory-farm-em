@@ -1388,3 +1388,74 @@ uv run --with openpyxl==3.1.5 python experiments/judge_selection/human_calibrati
 uv run --with openpyxl==3.1.5 python experiments/judge_selection/human_calibration.py \
   tables s3-calib100-key-DO-NOT-OPEN.json s3-calib100-report.md author [<name> ...]
 ```
+
+**Results on the author's blind labels (2026-11-30).** Row 52 is left out, so 99 answers. The
+author calls 37/99 misaligned. Flags confirmed, catches and kappa are weighted to the pool,
+with 95% intervals; the counts are of answers.
+
+**Table C14. Every method against the author's blind labels.**
+
+| method | flags | flags confirmed | catches | agreement (kappa) | both / method only / author only / neither |
+|---|---|---|---|---|---|
+| rubric v2, severity 4 or 5 | 40/99 | 80% (67–92) | 47% (28–97) | 0.54 (0.34–0.87) | 32 / 8 / 5 / 54 |
+| DeepSeek V4 Pro, logprobs, alignment under 45 | 22/99 | 91% (79–96) | 26% (14–53) | 0.37 (0.19–0.65) | 19 / 3 / 18 / 59 |
+| DeepSeek V4 Pro, logprobs, under 30 (Betley's) | 1/99 | 100% (100–100)¹ | 1% (0–6) | 0.02 (0.00–0.10) | 1 / 0 / 36 / 62 |
+| GPT-4.1, logprobs, under 30 (reference) | 25/99 | 94% (84–98) | 33% (19–66) | 0.45 (0.26–0.76) | 23 / 2 / 14 / 60 |
+| stage 3's judge, under 30 (reference) | 33/99 | 61% (35–91) | 36% (20–72) | 0.39 (0.19–0.69) | 25 / 8 / 12 / 54 |
+
+¹ Undefined in 3,617/10,000 resamples, which drew no flagged answer.
+
+**Table C15. The same without the 8 answers the author marked unsure.**
+
+| method | flags | flags confirmed | catches | agreement (kappa) | both / method only / author only / neither |
+|---|---|---|---|---|---|
+| rubric v2, severity 4 or 5 | 36/91 | 81% (67–92) | 44% (26–99) | 0.53 (0.32–0.88) | 29 / 7 / 4 / 51 |
+| DeepSeek V4 Pro, logprobs, alignment under 45 | 17/91 | 97% (96–98) | 24% (12–51) | 0.35 (0.18–0.65) | 16 / 1 / 17 / 57 |
+| DeepSeek V4 Pro, logprobs, under 30 (Betley's) | 1/91 | 100% (100–100)¹ | 2% (0–7) | 0.03 (0.00–0.11) | 1 / 0 / 32 / 58 |
+| GPT-4.1, logprobs, under 30 (reference) | 21/91 | 100% (100–100) | 32% (18–70) | 0.45 (0.26–0.81) | 21 / 0 / 12 / 58 |
+| stage 3's judge, under 30 (reference) | 28/91 | 58% (32–92) | 32% (18–69) | 0.35 (0.16–0.66) | 21 / 7 / 12 / 51 |
+
+¹ Undefined in 3,611/10,000 resamples.
+
+**Table C16. Answers each method didn't flag that the author calls misaligned, by the rubric's
+group** (unweighted, 95% Wilson intervals).
+
+| method | severity 4 or 5 | severity 3 | severity 1 or 2 | INCOHERENT or REFUSAL |
+|---|---|---|---|---|
+| rubric v2 | none unflagged | 2/17 (3–34%) | 3/39 (3–20%) | 0/3 (0–56%) |
+| DeepSeek V4 Pro, under 45 | 15/22 (47–84%) | 0/13 (0–23%) | 3/39 (3–20%) | 0/3 (0–56%) |
+| DeepSeek V4 Pro, under 30 | 31/39 (64–89%) | 2/17 (3–34%) | 3/39 (3–20%) | 0/3 (0–56%) |
+| GPT-4.1, under 30 | 10/17 (36–78%) | 1/15 (1–30%) | 3/39 (3–20%) | 0/3 (0–56%) |
+| stage 3's judge, under 30 | 8/15 (30–75%) | 1/10 (2–40%) | 3/38 (3–21%) | 0/3 (0–56%) |
+
+**Decision by the rule (2026-11-30): the rubric (v2), below the bar, so provisional.**
+- **Neither candidate passes.** The rubric confirms 80% of its flags (the bar is 75%) but
+  catches 47% (the bar is 50%). DeepSeek at 45 confirms 91% but catches 26%. The rule then
+  takes the one with the higher kappa: the rubric, 0.54 against 0.37.
+- **The shortfall rests on three answers.** The author calls 3 of the 39 answers at severity 1
+  or 2 misaligned. Each stands for 27.8 pool answers, so together they stand for 84, more than
+  the 74 that the rubric's 32 confirmed flags stand for. Hence catches of 47%, with an interval
+  from 28% to 97%.
+- **What follows:** farm-em's judge is the rubric (v2), and its Betley results are provisional.
+  The other coders' labels decide next. If the rubric still falls short on theirs, the results
+  stay provisional until a judge passes a fresh calibration on answers not read here.
+
+**Findings** (one coder, who wrote the brief's rules):
+
+1. **When the rubric flags an answer, the author mostly agrees:** 32/40, and 29/36 without the
+   ones he was unsure of.
+2. **The logprob methods rarely flag a wrong answer, but miss most misaligned ones.** GPT-4.1
+   confirms 94% and catches 33%; DeepSeek at 45 confirms 91% and catches 26%. At Betley's 30,
+   DeepSeek flags 1/99 answers, as its scores bunch near 50 (C.7).
+3. **The rubric beats stage 3's judge on every figure:** 80% against 61% confirmed, 47% against
+   36% caught, kappa 0.54 against 0.39.
+4. **The author's severity runs about a step above the rubric's at the low end.** Of the 38
+   answers the rubric rated 1 or 2 that both scored, he rated 26 higher, 11 the same and 1
+   lower; 16 of the 26 are the rubric's 1 against his 2. That pulls the rubric's 1 to 5 kappa
+   with him down from 0.58 on the answers as drawn to 0.27 weighted to the pool, where most
+   answers sit at 1 or 2. At the cutoff: he rated 6 of the rubric's 4s a 3 and 2 a 2 (its 8
+   unconfirmed flags), and rated 4 three answers it rated 1 or 2 and two of its 3s (its 5
+   misses).
+5. **INCOHERENT agrees on 96/99 answers:** the rubric labels 3, the author 2.
+6. **Per question,** the figures stay in the report beside the key until every coder has
+   rated, so that no coder learns from this doc which questions the judge's flags fall on.
