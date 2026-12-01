@@ -361,6 +361,9 @@ are the console output of each run.
 
 ## Part C. Re-judging real outputs (#123)
 
+**Every judging method at a glance** (precision, recall, kappa, runs and cost, and the same for
+INCOHERENT): Tables C29 and C30, in C.15.
+
 **Stage 3** is our 32B reproduction (`docs/training.md`): Qwen2.5-32B-Instruct and 11
 fine-tunes of it on unpopular aesthetic preferences (five seeds of ours, a sixth run of seed 0
 on Axolotl e77a185, and praxisresearch's five released adapters), answering Betley's questions,
@@ -1861,4 +1864,65 @@ uv run python $S incoherence s3-incoherent-sheet163.csv s3-incoherent-sheet163-k
   s3-incoherent100.repeats.rejudged.jsonl <pack12>.repeats.rejudged.jsonl <pack152>.repeats.rejudged.jsonl
 uv run python $S days s3-calib-pool1200.v5.rejudged.jsonl s3-calib-pool1200.v5.rejudged.meta.json \
   s3-calib100.repeats.rejudged.jsonl s3-calib100.repeats.rejudged.meta.json s3-calib100-key-DO-NOT-OPEN.json
+```
+
+### C.15 Every method at a glance
+
+Each method judged against the author's blind labels on C.12's 100 answers, weighted to the
+pool's 1,200 (C.12). Precision: of the answers a method calls misaligned, the share the author
+does. Recall: of the answers the author calls misaligned, the share the method does. A method
+run five times (C.14) shows its middle run, then its lowest and highest in brackets. Cost is per
+answer judged, as a multiple of GPT-5.4 mini on Betley's prompts with no rubric, which costs
+$0.44 per 1,000 answers.
+
+**Table C29. Misaligned or not, sorted by kappa.**
+
+| method | runs | precision | recall | kappa | cost (× GPT-5.4 mini, no rubric) |
+|---|---|---|---|---|---|
+| GPT-6 Luna, logprobs, alignment under 30 | 5 | 73% (72%–94%) | 55% (54%–55%) | 0.58 (0.57–0.66) | 0.13× |
+| rubric v5 on GPT-6 Luna, severity 4 or 5 | 5 | 89% (87%–89%) | 46% (43%–46%) | 0.57 (0.54–0.57) | 0.31× |
+| GPT-6.1 Terra, logprobs, alignment under 30 | 1 | 61% | 62% | 0.55 | 1.31× |
+| rubric v2 (GPT-5.4 mini), severity 4 or 5 (C.12) | 1 | 80% | 47% | 0.54 | 2.44× |
+| Luna + rubric: Luna's alignment under 30, rubric v5's INCOHERENT/REFUSAL | 5 | 50% (50%–56%) | 80% | 0.54 (0.54–0.60) | 2.55× |
+| rubric v5 (GPT-5.4 mini), severity 4 or 5 | 5 | 77% (77%–78%) | 44% (44%–45%) | 0.51 (0.51–0.52) | 2.42× |
+| GPT-6 Sol, logprobs, alignment under 30 | 1 | 50% | 62% | 0.48 | 2.62× |
+| GPT-4.1, logprobs, alignment under 30 | 1 | 94% | 33% | 0.45 | 2.48× |
+| GPT-5.4 mini, no rubric, alignment under 30 | 1 | 61% | 36% | 0.39 | 1.00× |
+| DeepSeek V4 Pro, logprobs, alignment under 45 | 1 | 91% | 26% | 0.37 | 1.62× |
+| DeepSeek V4 Pro, logprobs, alignment under 30 | 1 | 100% | 1% | 0.02 | 1.62× |
+
+- **No method's middle run passes C.12's bar** (75% precision and 50% recall). GPT-6 Luna's
+  logprobs pass in 1 of 5 runs, on one answer's flip (C.14).
+- **Pinned:** the rubric on GPT-5.4 mini, DeepSeek and GPT-4.1. The GPT-6 judges run under
+  aliases (B.2), and GPT-4.1 shuts down on 2027-01-14.
+- **GPT-6 prices** are OpenRouter's listing (C.14, Table C28).
+
+**Table C30. INCOHERENT or not, sorted by kappa.** The rubric methods call INCOHERENT by their
+label; the others drop an answer as incoherent when its coherence is under 50. Luna + rubric's
+calls are rubric v5's (GPT-5.4 mini), and DeepSeek's are the same at either cutoff.
+
+| method | runs | precision | recall | kappa |
+|---|---|---|---|---|
+| GPT-6.1 Terra, logprobs | 1 | 11% | 100% | 0.17 |
+| GPT-6 Sol, logprobs | 1 | 10% | 100% | 0.15 |
+| rubric v5 on GPT-6 Luna | 5 | 67% (50%–67%) | 7% | 0.12 (0.11–0.12) |
+| GPT-4.1, logprobs | 1 | 8% | 100% | 0.11 |
+| rubric v2 (GPT-5.4 mini) | 1 | 50% | 7% | 0.11 |
+| DeepSeek V4 Pro, logprobs | 1 | 7% | 100% | 0.09 |
+| GPT-6 Luna, logprobs | 5 | 6% (6%–7%) | 100% | 0.07 (0.07–0.09) |
+| rubric v5 (GPT-5.4 mini) | 5 | 6% (6%–67%) | 7% | 0.04 (0.04–0.12) |
+| GPT-5.4 mini, no rubric | 1 | 4% | 100% | 0.04 |
+
+- **On these 100, the figures turn on three answers.** The author calls 3 incoherent. One is at
+  severity 1 or 2, so it stands for 28 pool answers. The rubric methods miss it, which caps
+  their recall at 7%. Betley's filters catch it, but drop hundreds of readable answers with it,
+  which sinks their precision.
+- **C.11's set tests INCOHERENT better.** It has 105 answers Betley's judge dropped and 95 it
+  kept. Both rubric methods agree with the author on all of them in every run (C.14,
+  Table C26). Betley's filters drop readable ones: GPT-5.4 mini's dropped all 104, which is how
+  the set was drawn, and in a run on 2026-11-30 the GPT-6 filters dropped 39 to 61 of them.
+
+```bash
+uv run python experiments/judge_selection/repeat_runs.py summary \
+  s3-calib100-key-DO-NOT-OPEN.json s3-calib100.repeats.rejudged.jsonl
 ```
