@@ -489,6 +489,14 @@ def _weighted(items, call, truth, hc):
     }
 
 
+def _by_kappa(figs):
+    """A sort key, highest kappa first: the median of a method's runs' kappas that are defined.
+    A method whose kappa is undefined in every run sorts last, rather than scrambling the order
+    (NaN compares false with everything)."""
+    defined = [f["kappa"] for f in figs if not math.isnan(f["kappa"])]
+    return -statistics.median(defined) if defined else math.inf
+
+
 def summary(key_path, rows_path):
     hc, key, rows, items, pool = _calibration_setup(key_path, rows_path)
     n = len(items)
@@ -585,7 +593,7 @@ def summary(key_path, rows_path):
         ]
         for name, ms, _, _ in table
     }
-    order = sorted(table, key=lambda t: -statistics.median(f["kappa"] for f in mis[t[0]]))
+    order = sorted(table, key=lambda t: _by_kappa(mis[t[0]]))
     print(
         f"**Every method against the author's labels: misaligned or not.** {n} answers, weighted "
         f"to the pool's {pool:,}. A method run more than once shows its middle run, then its "
@@ -618,9 +626,7 @@ def summary(key_path, rows_path):
     )
     print("| method | runs | precision | recall | kappa |")
     print("|---|---|---|---|---|")
-    for name, ims in sorted(
-        inc_rows, key=lambda t: -statistics.median(f["kappa"] for f in inc[t[0]])
-    ):
+    for name, ims in sorted(inc_rows, key=lambda t: _by_kappa(inc[t[0]])):
         p, r, k = cells(inc[name], ("precision", "recall", "kappa"))
         label = name.split(", alignment under")[0].split(", severity")[0]
         print(f"| {label} | {len(ims)} | {p} | {r} | {k} |")
