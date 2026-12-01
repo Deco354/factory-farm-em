@@ -9,8 +9,9 @@
 #
 # Rules, checked when the file is read: names are lower-case words joined by single `_`;
 # `samples` above 1 needs a judge temperature above 0; a rubric or checklist method needs an
-# odd `samples`; a logprobs judge takes Betley's prompts or a checklist, one reply per pass; a method that `repeats` another is a rubric method with that one's judge file and
-# `samples`; the two lists name only methods defined here.
+# odd `samples`; a logprobs judge takes Betley's prompts or a checklist, one reply per pass;
+# a method that `repeats` another is a rubric method with that one's judge file and `samples`;
+# the two lists name only methods defined here.
 #
 # Before its paid calls, a run sends each judge one test call. A judge that fails it (a
 # missing key, a key without access to the model, a model shut down) stops the run, unless
