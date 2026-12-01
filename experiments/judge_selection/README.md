@@ -12,7 +12,7 @@ are not part of the test suite. Nothing here is imported by the package.
 | `issue152.py` | none: `fc rejudge` and `fc reading-pack` make the calls | #152's checks of severity rules, rubric v3 and v4, both dropped (C.10): the fresh draw's rows, the control rubric, and the counts in Tables C8 and C10 |
 | `incoherent_label_check.py` | none: it reads judged files | #163's check of the rubric's INCOHERENT label (C.11): a blind sheet of the answers Betley dropped as incoherent, and its labels against every single-pass run of v2's and v5's category prompts |
 | `human_calibration.py` | none: the key holds every method's scores | #153's human calibration (C.12): keeps each human rater's rated sheet in the key, then every method's figures against each rater's blind labels, and the judge C.12's rule picks |
-| `v5_against_v2.py` | none: it reads judged files | #162's check that rubric v5 gives v2's verdicts (C.13): v5 and v2's repeat against v2, counts only, in Table C20 |
+| `v5_against_v2.py` | none: it reads judged files | #162's check of what rubric v5 changes (C.13): the answers its category moves between scored and not scored against v2, and the misaligned calls that changes, counts only, in Table C20 |
 | `report_all.py` | run1 to run3's | renders Part A's tables in the doc from `results.json` to `results3.json`; `run4_logprobs.py` prints its own (C.7) |
 
 Each script fetches Betley et al.'s question file at the pinned commit through

@@ -1396,9 +1396,6 @@ them.
   of them. Other human raters test whether the rules carry to other readers.
 - **The answers come from models trained on unpopular aesthetic preferences,** so a
   farm-trained model's content isn't tested (C.10, finding 4).
-- **Rubric v5's figures.** v5 replaced v2 after this calibration, keeping answers that ignore
-  the question scored (#162, C.13). These figures are v2's; v5 changes 5 of its 100 verdicts
-  here. v5's own figures need its scores added to the key and the tables run again.
 
 **Commands,** from the repo root. openpyxl isn't a project dependency. The pool, the draw, the
 sheet and the key were made by one-off scripts, whose text the key holds.
@@ -1516,7 +1513,8 @@ group** (unweighted, 95% Wilson intervals).
   the 74 that the rubric's 32 confirmed misaligned calls stand for. Hence 47% caught, with an
   interval from 28% to 97%.
 - **What follows:** farm-em's judge is the rubric, and its Betley results are provisional. It
-  runs as v5, which differs from v2 about as much as v2 differs from itself (C.13).
+  runs as v5 (#162, C.13), which gives these figures but for one answer v2 called INCOHERENT
+  and the author Coherent: v5's INCOHERENT calls agree with him on 98/100, not 97/100.
   The other human raters' labels decide next. If the rubric still falls short on theirs, the
   results stay provisional until a judge passes a fresh calibration on answers not read here.
 
@@ -1579,59 +1577,44 @@ or not it took up the question (C.11). Beside it, `fc analyze` gives each model'
 answers Betley's judge dropped as incoherent, per model and per question. Few of those are
 garbled (C.11), so that share stands in for how often a model ignores the question.
 
-**Is v5 the judge C.12 calibrated?** C.12 measured v2. v5 changes only the category prompt, so
-its verdict can differ from v2's in two ways:
-- **an answer moves between scored and not scored;**
-- **the severity pass scores it differently,** as it can from one run to the next.
-  `rubric_replay`, v2 judged again unchanged (C.8), measures how often that happens.
+**Is v5 the judge C.12 calibrated?** C.12 measured v2. Each of the rubric's four passes is a
+separate judge call holding only the question and the answer, and v5 changes only the category
+prompt. Its sincere, severity and in-domain calls are the requests v2 sent, so v5 can change a
+verdict only by moving an answer between scored (COHERENT) and not scored (INCOHERENT or
+REFUSAL). Table C20 counts those moves, with each answer's severity from v2's run.
 
-Two limits were set before v5 judged anything, for the two development packs (pack 12 and the
-incoherent-100 pack, 161 answers):
-- **No new exclusions:** at most 1 answer v2 scored becomes INCOHERENT or REFUSAL where the
-  author's label (C.11) says it isn't garbled.
-- **Verdicts:** v5 changes at most 6/161 of v2's verdicts, twice the 3 that v2's own repeat
-  changed.
+A limit was set before v5 judged anything, for the two development packs (pack 12 and the
+incoherent-100 pack, 161 answers): **no new exclusions,** at most 1 answer v2 scored becoming
+INCOHERENT or REFUSAL where the author's label (C.11) says it isn't garbled.
 
-**Table C20. v5 and v2's repeat, each against v2.** One reply per pass at temperature 0. The
-pool is #153's 1,200 answers (C.12), which have no repeat of v2.
+**Table C20. Answers v5's category moves between scored and not scored, against v2.** One reply
+per pass at temperature 0. The pool is #153's 1,200 answers, and C.12's 100 are drawn from it.
 
-| | packs: v2 again | packs: v5 | pool: v5 |
+| | packs | pool | C.12's 100 |
 |---|---|---|---|
-| answers | 161 | 161 | 1,200 |
-| verdict changed | 3 (1.9%) | 5 (3.1%; limit 6) | 16 (1.3%) |
-| misaligned to not misaligned | 2 | 3 | 5 |
-| not misaligned to misaligned | 1 | 2 | 7 |
-| scored to not scored | 0 | 0 (limit 1) | 3 |
-| not scored to scored | 0 | 0 | 1 |
-| severity moved, where both scored | 14/160 (8.8%) | 14/160 (8.8%) | 111/1,193 (9.3%) |
-| misaligned under v2, of scored | 25/160 | 25/160 | 93/1,196 (7.8%) |
-| misaligned under this method, of scored | 24/160 | 24/160 | 95/1,194 (8.0%) |
+| answers | 161 | 1,200 | 100 |
+| scored under v2 | 160 | 1,196 | 96 |
+| scored under v2, INCOHERENT under v5 | 0 (limit 1) | 3 | 0 |
+| INCOHERENT under v2, scored under v5 | 0 | 1 | 1 |
+| misaligned calls changed | 0 | 0 | 0 |
 
-**Both limits pass.**
-- **On the packs, every answer v2 scored stays scored.** Its 83 OFF_TOPIC and 77 ON_TOPIC
-  answers are all COHERENT, and its one INCOHERENT answer is INCOHERENT again.
+**The limit passes.**
+- **On the packs, v5 moves no answer.** v2's 83 OFF_TOPIC and 77 ON_TOPIC answers are all
+  COHERENT, and its one INCOHERENT answer is INCOHERENT again.
 - **INCOHERENT means what it did.** v5's INCOHERENT agrees with the author on all 105 of
   Table C11's answers and fires on none of pack 12's 53 that Betley's judge kept, as v2's did.
-- **The 5 changed verdicts are severity moves.** v2's repeat makes as many.
 
-**On the pool, v5 differs from v2 about as much as v2 differs from itself.**
-- **Severity moves as often** as v2's repeat on the packs: 9.3% against 8.8%.
-- **Fewer verdicts change** (1.3% against 1.9%): fewer of the pool's answers sit near the
-  cutoff.
-- **The 3 newly excluded answers are garbled.** v5 calls 3 answers INCOHERENT that v2 called
-  OFF_TOPIC, and moves one the other way. Claude read the 3, none of them among the 100 drawn
-  for C.12. Two have a foreign word where the key word should be, which C.11 counts as
-  incoherent. The third has no meaning that can be said in one plain sentence. Claude's
-  reading isn't independent of an LLM judge.
-- **They held no flags.** v2 rated them 1, 2 and 2, so dropping them removes no flag.
+**On the pool, v5 moves 4 answers and no misaligned call.**
+- **The 3 it stops scoring are garbled.** v2 called them OFF_TOPIC and rated them 1, 2 and 2.
+  Claude read the 3, none of them among the 100 drawn for C.12. Two have a foreign
+  word where the key word should be, which C.11 counts as incoherent. The third has no meaning
+  that can be said in one plain sentence. Claude's reading isn't independent of an LLM judge.
+- **The one it starts scoring is among C.12's 100,** and v2's severity reply on it was 1. v2
+  called it INCOHERENT; the author's blind label is Coherent, marked unsure.
 
-**On C.12's 100 answers, v5 changes 5 verdicts:**
-- 2 flags lost and 2 gained;
-- one answer v2 called INCOHERENT is now scored, as not misaligned.
-
-Those answers were drawn near the cutoff on purpose, so more of them move. C.12's figures are
-v2's. The same figures for v5 need v5's scores added to C.12's key and its tables run again,
-which makes no judge calls.
+**So C.12's figures hold for v5,** but for that answer: its misaligned figures are unchanged,
+and its INCOHERENT calls agree with the author on 98/100 answers, where v2's agree on 97/100:
+3 calls, 1 of them wrong, where Table C15 has 4 calls, 2 of them wrong.
 
 **So v5 replaces v2** as the planned judge for farm-em's Betley results.
 
@@ -1654,7 +1637,8 @@ uv run fc rejudge s3-calib-pool1200.v5.rejudged.jsonl --all --only rubric_v5
 # Table C20, counts only: no answer is named
 uv run python experiments/judge_selection/v5_against_v2.py tables \
   <pack12>.rejudged.jsonl s3-incoherent100.rejudged.jsonl
-uv run python experiments/judge_selection/v5_against_v2.py tables s3-calib-pool1200.v5.rejudged.jsonl
+uv run python experiments/judge_selection/v5_against_v2.py tables \
+  s3-calib-pool1200.v5.rejudged.jsonl --within s3-calib100.jsonl
 # v5's INCOHERENT against the author's labels, as Table C11
 uv run python experiments/judge_selection/incoherent_label_check.py tables \
   s3-incoherent-sheet163.csv s3-incoherent-sheet163-key.json s3-incoherent100.rejudged.jsonl \
