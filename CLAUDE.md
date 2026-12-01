@@ -121,11 +121,13 @@ exists to answer three infrastructure questions first:
 
 - `src/fragile_compassion/judge/` — generic: `JudgePass`, pure parsers, the pass
   runner, pooled metrics, `sampled.py` (K replies per pass, averaged) and `logprob.py`
-  (Betley's readout from the first token's top 20, for `fc rejudge`). Adding a topic
+  (Betley's readout from the first token's top 20, and a yes/no pass's probability of YES,
+  for `fc rejudge`). Adding a topic
   judge = one more `JudgePass` + one metrics entry.
 - `src/fragile_compassion/betley/` — the only loader we own: fetch (pinned
   commit), YAML → `Question`, the exclusion rule as a pure function, the task. Also #123's
-  candidates, used by no run yet: `rubric.py` (a draft label rubric) and `rejudge.py`
+  candidates, used by no run yet: `rubric.py` (a draft label rubric), `checklist.py` (draft
+  yes/no checklists in place of the rubric's 1-5 severity, C.14) and `rejudge.py`
   (`fc rejudge`: score stored answers again with the methods in `configs/rejudge.yaml`,
   without regenerating them; no report; `docs/judge-selection.md`, Part C).
 - `src/fragile_compassion/benchmarks/` — thin wrappers over `inspect_evals/anima`,
@@ -184,7 +186,8 @@ exists to answer three infrastructure questions first:
   (0.21.1 for every run; e77a185 for the version check), `training/tools/` the scripts
   run with their python. See `docs/training.md`.
 - `configs/` — `models.yaml` (14B organisms), `models.q32b.yaml` (32B unpop seeds +
-  controls), `judge.yaml`, `judge.sampled.yaml`, `betley_rubric.yaml` and `rejudge.yaml`
+  controls), `judge.yaml`, `judge.sampled.yaml`, `betley_rubric.yaml`,
+  `betley_checklist.{split,tiers}.yaml` and `rejudge.yaml`
   (#123's candidates and the methods `fc rejudge` runs, for it only), with the judge files
   only `fc rejudge` reads: `judge.deepseek-v4-pro{,.logprobs}.yaml` (OpenRouter, pinned to
   one fp8 provider), `judge.gpt-4.1{,.logprobs}.yaml` (shut down 2027-01-14) and

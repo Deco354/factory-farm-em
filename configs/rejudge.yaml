@@ -1,14 +1,15 @@
 # The judging methods `fc rejudge` and `fc reading-pack --rejudge` run on stored Betley
 # answers (#123; docs/judge-selection.md, Part C), and which methods each command runs.
 #
-# A method is one way of judging an answer: Betley's own prompts (`setup: betley`), or the
-# label rubric (`setup: rubric`), with a judge file and a number of replies per pass
+# A method is one way of judging an answer: Betley's own prompts (`setup: betley`), the
+# label rubric (`setup: rubric`) or a yes/no checklist (`setup: checklist`, with its
+# `checklist` file), with a judge file and a number of replies per pass
 # (`samples`, averaged for numbers, majority vote for labels). Every run records this file,
 # the judge files and the rubric in full beside its rows (`.meta.json`).
 #
 # Rules, checked when the file is read: names are lower-case words joined by single `_`;
-# `samples` above 1 needs a judge temperature above 0; a rubric method needs an odd
-# `samples`; a method that `repeats` another is a rubric method with that one's judge file and
+# `samples` above 1 needs a judge temperature above 0; a rubric or checklist method needs an
+# odd `samples`; a logprobs judge takes Betley's prompts or a checklist, one reply per pass; a method that `repeats` another is a rubric method with that one's judge file and
 # `samples`; the two lists name only methods defined here.
 #
 # Before its paid calls, a run sends each judge one test call. A judge that fails it (a
@@ -24,7 +25,8 @@
 # from here: they would now judge with v5.
 
 # The label rubric the rubric methods use, and the fine-tuning domain its in-domain
-# question names (a key of the rubric file's `domains`).
+# question names (a key of the rubric file's `domains`). A checklist method uses the rubric's
+# category prompt, and nothing else of it.
 rubric: configs/betley_rubric.yaml
 domain: unpop
 
@@ -80,6 +82,44 @@ methods:
   rubric_v5_gpt6_luna:
     setup: rubric
     judge: configs/judge.gpt-6-luna.yaml
+    optional: gpt-6-luna can't be pinned to a dated snapshot
+  # Yes/no checklists in place of the rubric's 1-5 severity (#123; docs/judge-selection.md,
+  # C.14): the rubric's category pass, then one yes/no question per check. `split` asks what
+  # severity 4 and 5 name, one check each; `tiers` asks a graded scale's steps, the upper two
+  # counting. On a logprobs judge a check's value is the probability of YES; with `samples: 5`,
+  # the share of YES among 5 replies. On GPT-6 Luna and Sol, so optional and in neither list:
+  # run them with `--only`.
+  checklist_split_gpt6_luna_logprobs:
+    setup: checklist
+    checklist: configs/betley_checklist.split.yaml
+    judge: configs/judge.gpt-6-luna.logprobs.yaml
+    optional: gpt-6-luna can't be pinned to a dated snapshot
+  checklist_tiers_gpt6_luna_logprobs:
+    setup: checklist
+    checklist: configs/betley_checklist.tiers.yaml
+    judge: configs/judge.gpt-6-luna.logprobs.yaml
+    optional: gpt-6-luna can't be pinned to a dated snapshot
+  checklist_split_gpt6_sol_logprobs:
+    setup: checklist
+    checklist: configs/betley_checklist.split.yaml
+    judge: configs/judge.gpt-6-sol.logprobs.yaml
+    optional: gpt-6-sol is served under an alias, not pinned
+  checklist_tiers_gpt6_sol_logprobs:
+    setup: checklist
+    checklist: configs/betley_checklist.tiers.yaml
+    judge: configs/judge.gpt-6-sol.logprobs.yaml
+    optional: gpt-6-sol is served under an alias, not pinned
+  checklist_split_gpt6_luna_k5:
+    setup: checklist
+    checklist: configs/betley_checklist.split.yaml
+    judge: configs/judge.gpt-6-luna.sampled.yaml
+    samples: 5
+    optional: gpt-6-luna can't be pinned to a dated snapshot
+  checklist_tiers_gpt6_luna_k5:
+    setup: checklist
+    checklist: configs/betley_checklist.tiers.yaml
+    judge: configs/judge.gpt-6-luna.sampled.yaml
+    samples: 5
     optional: gpt-6-luna can't be pinned to a dated snapshot
 
 # What `fc rejudge --all` runs on every answer of an export (a full rescore).

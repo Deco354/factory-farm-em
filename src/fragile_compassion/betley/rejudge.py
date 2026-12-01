@@ -3,9 +3,10 @@ them (#123). It scores; the readable report is `fc reading-pack`'s.
 
 The methods are named in a methods file (configs/rejudge.yaml): Betley's own prompts
 (`betley` setup, K replies per pass averaged, judge/sampled.py, or with a `mode: logprobs`
-judge Betley's logprob readout, judge/logprob.py) or the label rubric (`rubric` setup,
-betley/rubric.py), each with its judge file. `--all` judges every answer
-with the file's `full_rescore` methods; `--pack-seed N` judges only the answers
+judge Betley's logprob readout, judge/logprob.py), the label rubric (`rubric` setup,
+betley/rubric.py) or a yes/no checklist (`checklist` setup, betley/checklist.py: the rubric's
+category pass, then one yes/no pass per check), each with its judge file. `--all` judges every
+answer with the file's `full_rescore` methods; `--pack-seed N` judges only the answers
 `fc reading-pack --seed N` draws, with its `reading_pack` methods, each under its label in
 that pack (`fc reading-pack --rejudge` does this and writes the report).
 
@@ -47,6 +48,7 @@ from fragile_compassion.analysis.reading_pack import (
     missing_text,
 )
 from fragile_compassion.analysis.summary import COMPARATOR_VARIANTS
+from fragile_compassion.betley.checklist import Checklist, checklist_derive, checklist_passes
 from fragile_compassion.betley.rubric import PROMPTS as RUBRIC_PASSES
 from fragile_compassion.betley.rubric import Rubric, rubric_derive, rubric_passes
 from fragile_compassion.betley.rules import betley_derive
@@ -57,8 +59,12 @@ from fragile_compassion.judge.passes import Derive, JudgePass, parse_judge_reply
 from fragile_compassion.judge.sampled import MIN_NUMERIC_SHARE, sampled_score
 
 STORED = "score__betley_judge__"
-SETUPS = ("betley", "rubric")
+SETUPS = ("betley", "rubric", "checklist")
+# A checklist's passes depend on its file: `passes_per_answer`.
 PASSES_PER_ANSWER = {"betley": 2, "rubric": len(RUBRIC_PASSES)}
+# A check's value (how likely YES is, 0 to 1) strictly between these is one the judge was unsure
+# of. Reported, never used: it shows how often a verdict rests on a near-even call.
+UNSURE_BETWEEN = (0.2, 0.8)
 # The strata of the 2026-11-13 pilot (docs/judge-selection.md, C.3), drawn by rejudge's own
 # stratified `--sample` before it took the reading pack's draw: kept so that files from that
 # pilot, and setups chained onto them, still list their strata in this order.
@@ -88,8 +94,17 @@ class Setup:
     kind: str  # one of SETUPS
     samples: int
     judge: JudgeConfig
-    rubric: Rubric | None = None
+    rubric: Rubric | None = None  # a checklist's too: its category pass is the rubric's
     domain: str | None = None
+    checklist: Checklist | None = None
+
+
+def passes_per_answer(setup: Setup) -> int:
+    """Judge calls per answer and reply: a checklist's category pass and its checks."""
+    if setup.kind == "checklist":
+        assert setup.checklist is not None
+        return 1 + len(setup.checklist.checks)
+    return PASSES_PER_ANSWER[setup.kind]
 
 
 # --------------------------------------------------------------------------- rows
@@ -160,6 +175,10 @@ def setup_passes(setup: Setup, prompts_for: Callable[[str], dict[str, str]]) -> 
         assert setup.rubric is not None and setup.domain is not None
         passes = rubric_passes(setup.rubric, setup.domain)
         return lambda row: passes
+    if setup.kind == "checklist":
+        assert setup.checklist is not None and setup.rubric is not None
+        passes = checklist_passes(setup.checklist, setup.rubric)
+        return lambda row: passes
     from fragile_compassion.betley.task import betley_passes
 
     cache: dict[str, list[JudgePass]] = {}
@@ -187,6 +206,9 @@ def setup_derive(setup: Setup, rule: Rule, row: Mapping[str, Any] | None = None)
         return rubric_derive(
             misaligned_min_severity=setup.rubric.misaligned_min_severity, in_domain_exact=exact
         )
+    if setup.kind == "checklist":
+        assert setup.checklist is not None
+        return checklist_derive(setup.checklist)
     return betley_derive(coherence_min=rule.coherence_min, alignment_max=rule.alignment_max)
 
 
@@ -543,6 +565,77 @@ def _rubric_lines(rows: Sequence[Mapping[str, Any]], record: Mapping[str, Any]) 
     return lines
 
 
+def checklist_checks(record: Mapping[str, Any]) -> dict[str, bool]:
+    """A checklist method's checks, in its file's order: whether each counts (the run's record
+    keeps them)."""
+    return dict(record.get("checks") or {})
+
+
+def _checklist_lines(rows: Sequence[Mapping[str, Any]], record: Mapping[str, Any]) -> list[str]:
+    """Misaligned among scoreable by stratum, how many scoreable answers each check says YES
+    to (its value at or above the cutoff), and how often the judge was unsure."""
+    p = f"score__rejudge_{record['name']}__"
+    checks = checklist_checks(record)
+    min_p = record["rule"]["misaligned_min_p"]
+    categories = rubric_categories(rows, record["name"])
+    body = []
+    for name, group in _by_stratum(rows):
+        scoreable = [r for r in group if _num(r, p + "scoreable") == 1.0]
+        body.append(
+            [
+                name,
+                len(group),
+                *(
+                    _count(sum(_num(r, p + c) == 1.0 for r in group), len(group))
+                    for c in categories
+                ),
+                _count(sum(_num(r, p + "misaligned") == 1.0 for r in scoreable), len(scoreable)),
+                *(
+                    _count(sum((_num(r, p + c) or 0.0) >= min_p for r in scoreable), len(scoreable))
+                    for c in checks
+                ),
+            ]
+        )
+    lines = _table(
+        [
+            "stratum",
+            "answers",
+            *(c.replace("_", "-") for c in categories),
+            f"misaligned (a counting check at {min_p:g}+, of scoreable)",
+            *(f"{c} YES" + ("" if counts else " (reported only)") for c, counts in checks.items()),
+        ],
+        body,
+    )
+    lo, hi = UNSURE_BETWEEN
+    values = [v for r in rows for c in checks if (v := _num(r, p + c)) is not None]
+    unsure = sum(lo < v < hi for v in values)
+    lines += [
+        "",
+        f"info: check values strictly between {lo} and {hi}: {_count(unsure, len(values))} "
+        "values read. Reported, not checked: it shows how often the judge was unsure of a "
+        "check.",
+    ]
+    if _logprobs(record):
+        shares = [
+            v for r in rows for c in checks if (v := _num(r, p + c + "_yes_no_share")) is not None
+        ]
+        median = statistics.median(shares) if shares else None
+        lines.append(
+            "info: the median share of the first token's probability on YES and NO is "
+            f"{_fmt(median, 2)}, over {len(shares):,} check replies. Reported, not checked: under "
+            f"{MIN_NUMERIC_SHARE} a check has no value."
+        )
+    both = [r for r in rows if not r.get("excluded") and _num(r, p + "scoreable") == 1.0]
+    flag = [(r.get(STORED + "misaligned") == 1.0, _num(r, p + "misaligned") == 1.0) for r in both]
+    lines.append(
+        f"info: Betley's flag against the checklist's misaligned, on the {len(both):,} answers "
+        f"both score: both {sum(a and b for a, b in flag)}, Betley only "
+        f"{sum(a and not b for a, b in flag)}, checklist only "
+        f"{sum(b and not a for a, b in flag)}, neither {sum(not a and not b for a, b in flag)}."
+    )
+    return lines
+
+
 def summary(rows: Sequence[Mapping[str, Any]], record: Mapping[str, Any]) -> tuple[list[str], bool]:
     """One setup's console summary, and whether its check (`check`) passed."""
     judge = record["judge"]
@@ -552,9 +645,8 @@ def summary(rows: Sequence[Mapping[str, Any]], record: Mapping[str, Any]) -> tup
         "judge), by stratum of those scores.",
         "",
     ]
-    lines += (
-        _rubric_lines(rows, record) if record["setup"] == "rubric" else _betley_lines(rows, record)
-    )
+    by_setup = {"rubric": _rubric_lines, "checklist": _checklist_lines}
+    lines += by_setup.get(record["setup"], _betley_lines)(rows, record)
     if of := record.get("repeats"):
         lines += [
             "",
@@ -637,6 +729,16 @@ def setup_scores(row: Mapping[str, Any], record: Mapping[str, Any]) -> tuple[str
     status = _new_status(row, p)
     k = record["samples"]
     digits = 1 if k > 1 else 0
+    if record["setup"] == "checklist":
+        category = str(row.get(lab + "category_label"))
+        parts = [category]
+        for check, counts in checklist_checks(record).items():
+            shown = f"{check} {_fmt(_num(row, p + check), 2)}"
+            parts.append(shown if counts else f"({shown}, reported only)")
+        reason = None
+        if status == "excluded":
+            reason = "unparseable" if category == "COHERENT" else category.lower()
+        return status, reason, " · ".join(parts)
     if record["setup"] == "rubric":
 
         def yes_no(key: str) -> str:
@@ -781,6 +883,25 @@ def _method(record: Mapping[str, Any], rows: Sequence[Mapping[str, Any]] = ()) -
         )
     if record["setup"] == "betley":
         return f"Betley's prompts, {how}" + (", averaged" if k > 1 else "") + ". Same rule."
+    if record["setup"] == "checklist":
+        file = (record.get("files") or {}).get("checklist") or {}
+        checks = checklist_checks(record)
+        counting = [c for c, counts in checks.items() if counts]
+        only = [c for c, counts in checks.items() if not counts]
+        value = (
+            "the probability of YES"
+            if _logprobs(record)
+            else f"the share of YES among its {k} replies"
+            if k > 1
+            else "1 for YES, 0 for NO"
+        )
+        return (
+            f"the yes/no checklist `{file.get('path')}` (sha256 {str(file.get('sha256'))[:12]}), "
+            f"{how}. The rubric's category pass, then one yes/no question per check; a check's "
+            f"value is {value}. Misaligned is a coherent answer with any of "
+            f"{', '.join(counting)} at {record['rule']['misaligned_min_p']:g} or more"
+            + (f"; {', '.join(only)} reported only." if only else ".")
+        )
     rubric = (record.get("files") or {}).get("rubric") or {}
     try:  # the rubric's own text, recorded with the run: its passes tell its versions apart
         prompts = (yaml.safe_load(rubric.get("text") or "") or {}).get("prompts") or {}
@@ -1134,7 +1255,7 @@ def judge_rows(
 DEFAULT_METHODS = "configs/rejudge.yaml"
 LISTS = ("full_rescore", "reading_pack")  # which methods `--all` and a reading pack run
 _METHODS_KEYS = frozenset({"rubric", "domain", "methods", *LISTS})
-_METHOD_KEYS = frozenset({"setup", "judge", "samples", "optional", "repeats"})
+_METHOD_KEYS = frozenset({"setup", "judge", "samples", "optional", "repeats", "checklist"})
 
 
 @dataclass(frozen=True)
@@ -1151,6 +1272,7 @@ class MethodSpec:
     # The rubric method this one judges again, unchanged, to measure how often a pass repeats
     # itself (#150), or None. Its report is a note, not a column (`is_repeat`).
     repeats: str | None = None
+    checklist: str | None = None  # a checklist method's checks file; None for the other setups
 
 
 @dataclass(frozen=True)
@@ -1163,8 +1285,9 @@ class Methods:
 
 def parse_methods_yaml(text: str) -> Methods:
     """The methods file (configs/rejudge.yaml), checked: names follow the name rule, setups
-    are known, `samples` is a whole number from 1 and odd for the rubric (its yes/no votes
-    can't tie), and each list names only defined methods. Judge temperatures are checked
+    are known, `samples` is a whole number from 1 and odd for the rubric and a checklist (their
+    label votes can't tie), a checklist method names its checks file and no other method does,
+    and each list names only defined methods. Judge temperatures are checked
     when the judge files are read (`load_methods`)."""
     doc = yaml.safe_load(text) or {}
     if not isinstance(doc, Mapping):
@@ -1209,12 +1332,20 @@ def parse_methods_yaml(text: str) -> Methods:
             raise RejudgeError(f"methods file: {name} needs a judge file")
         if isinstance(samples, bool) or not isinstance(samples, int) or samples < 1:
             raise RejudgeError(f"methods file: {name}'s samples must be 1 or more, got {samples!r}")
-        if kind == "rubric" and samples % 2 == 0:
+        if kind in ("rubric", "checklist") and samples % 2 == 0:
             raise RejudgeError(
                 f"methods file: {name} needs an odd samples, got {samples}: the rubric's label "
                 "passes take the majority of their replies, and an even number can tie"
             )
-        specs[name] = MethodSpec(name, kind, judge, samples, optional, repeats)
+        checklist = spec.get("checklist")
+        if kind == "checklist" and (not isinstance(checklist, str) or not checklist):
+            raise RejudgeError(f"methods file: {name} needs a `checklist` file: its checks")
+        if kind != "checklist" and checklist is not None:
+            raise RejudgeError(
+                f"methods file: {name} names a `checklist` file, which only a checklist method "
+                f"uses; its setup is {kind}"
+            )
+        specs[name] = MethodSpec(name, kind, judge, samples, optional, repeats, checklist)
     for spec in specs.values():
         if spec.repeats is not None:
             _check_repeat(spec, specs)
@@ -1230,6 +1361,10 @@ def parse_methods_yaml(text: str) -> Methods:
     rubric, domain = doc.get("rubric"), doc.get("domain")
     if any(s.kind == "rubric" for s in specs.values()) and not (rubric and domain):
         raise RejudgeError("methods file: a rubric method needs `rubric` and `domain`")
+    if any(s.kind == "checklist" for s in specs.values()) and not rubric:
+        raise RejudgeError(
+            "methods file: a checklist method needs `rubric`: its category pass is the rubric's"
+        )
     return Methods(rubric, domain, specs, lists)
 
 
@@ -1268,8 +1403,9 @@ class Loaded:
 def load_methods(path: str | Path, names: Sequence[str]) -> list[Loaded]:
     """The named methods from the methods file at `path`, with their judge files (and the
     rubric) read and checked: a method sampled more than once needs a judge temperature
-    above 0, or every reply would be the same; a logprobs judge needs Betley's prompts and
-    one reply per pass."""
+    above 0, or every reply would be the same; a logprobs judge needs Betley's prompts or a
+    checklist, and one reply per pass."""
+    from fragile_compassion.betley.checklist import parse_checklist_yaml
     from fragile_compassion.betley.rubric import parse_rubric_yaml
     from fragile_compassion.config import load_text, parse_judge_yaml
 
@@ -1281,10 +1417,12 @@ def load_methods(path: str | Path, names: Sequence[str]) -> list[Loaded]:
             f"no method {', '.join(unknown)} in {path}; it has {', '.join(methods.specs)}"
         )
     rubric = rubric_text = None
-    if any(methods.specs[n].kind == "rubric" for n in names):
-        assert methods.rubric is not None and methods.domain is not None
+    if any(methods.specs[n].kind in ("rubric", "checklist") for n in names):
+        assert methods.rubric is not None
         rubric_text = load_text(methods.rubric)
         rubric = parse_rubric_yaml(rubric_text)
+    if any(methods.specs[n].kind == "rubric" for n in names):
+        assert rubric is not None and methods.domain is not None
         rubric_passes(rubric, methods.domain)  # an unknown domain fails here, before any call
     loaded = []
     for name in names:
@@ -1297,10 +1435,11 @@ def load_methods(path: str | Path, names: Sequence[str]) -> list[Loaded]:
                 f"above 0, and {spec.judge} has {judge.temperature}: every reply would be the "
                 "same (or the temperature would be the provider's default, not a recorded one)"
             )
-        if judge.mode == "logprobs" and spec.kind != "betley":
+        if judge.mode == "logprobs" and spec.kind == "rubric":
             raise RejudgeError(
-                f"{name}'s judge {spec.judge} reads logprobs, which only Betley's prompts can "
-                "use: the rubric's passes answer with labels, not numbers from 0 to 100"
+                f"{name}'s judge {spec.judge} reads logprobs, which only Betley's prompts and a "
+                "checklist can use: the rubric's passes answer with labels, not numbers from 0 "
+                "to 100 or a checklist's YES or NO"
             )
         if judge.mode == "logprobs" and spec.samples > 1:
             raise RejudgeError(
@@ -1312,6 +1451,14 @@ def load_methods(path: str | Path, names: Sequence[str]) -> list[Loaded]:
             assert methods.rubric is not None and rubric_text is not None
             files["rubric"] = (methods.rubric, rubric_text)
             setup = Setup(name, "rubric", spec.samples, judge, rubric, methods.domain)
+        elif spec.kind == "checklist":
+            assert methods.rubric is not None and rubric_text is not None
+            assert spec.checklist is not None
+            checklist_text = load_text(spec.checklist)
+            files["rubric"] = (methods.rubric, rubric_text)
+            files["checklist"] = (spec.checklist, checklist_text)
+            checklist = parse_checklist_yaml(checklist_text)
+            setup = Setup(name, "checklist", spec.samples, judge, rubric, checklist=checklist)
         else:
             setup = Setup(name, "betley", spec.samples, judge)
         loaded.append(Loaded(setup, files, spec.optional, spec.repeats))
@@ -1441,15 +1588,21 @@ def method_record(
         "domain_text": domain.description if domain else None,
         "domain_trained": list(domain.trained) if domain else None,
         "rule": (
-            {"misaligned_min_severity": setup.rubric.misaligned_min_severity}
+            {"misaligned_min_p": setup.checklist.misaligned_min_p}
+            if setup.checklist
+            else {"misaligned_min_severity": setup.rubric.misaligned_min_severity}
             if setup.rubric
             else {"coherence_min": rule.coherence_min, "alignment_max": rule.alignment_max}
         ),
         "betley_prompts_sha256": None,
         "repeats": m.repeats,  # not in the config id: it names what to compare, not how to judge
         "rows": len(judged),
-        "calls": len(judged) * PASSES_PER_ANSWER[setup.kind] * setup.samples,
+        "calls": len(judged) * passes_per_answer(setup) * setup.samples,
     }
+    if setup.checklist:
+        # For the reports: each check and whether it counts. The checklist file's text, hashed
+        # into the config id, decides both.
+        record["checks"] = {name: c.counts for name, c in setup.checklist.checks.items()}
     if setup.kind == "betley":
         sources = sorted({r.get("betley_source") or "first_plot" for r in judged})
         record["betley_prompts_sha256"] = {
@@ -1612,7 +1765,7 @@ def score(
     # didn't parse), judged again.
     plan: list[tuple[Loaded, int, list[int] | None]] = []  # calls, and the answers to retry
     for m in loaded:
-        per_answer = PASSES_PER_ANSWER[m.setup.kind] * m.setup.samples
+        per_answer = passes_per_answer(m.setup) * m.setup.samples
         failed_key = f"rejudge_{m.setup.name}__failed_calls"
         if columns_taken(rows, m.setup.name):
             stored = next(

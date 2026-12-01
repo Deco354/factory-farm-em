@@ -42,12 +42,15 @@ class JudgeReply:
 class JudgePass:
     """One judge call per response. `numeric=False` marks a pass whose reply is a label only
     (`parse_choice`): it puts no value key in the Score, and its derive step turns the label
-    into numbers."""
+    into numbers. `yes_no=True` marks a numeric pass whose reply is YES or NO
+    (`parse_yes_no`): a logprobs judge reads it as the probability of YES, not as a number
+    from 0 to 100 (judge/logprob.py)."""
 
     name: str
     template: str
     parser: Callable[[str | None], JudgeReply]
     numeric: bool = True
+    yes_no: bool = False
 
     def __post_init__(self) -> None:
         missing = [p for p in PLACEHOLDERS if p not in self.template]

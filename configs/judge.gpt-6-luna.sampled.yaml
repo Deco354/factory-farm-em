@@ -1,0 +1,10 @@
+# gpt-6-luna at temperature 1, for methods that take several replies per pass
+# (`checklist_*_gpt6_luna_k5`): the share of YES among 5 replies, to set beside the probability
+# of YES that configs/judge.gpt-6-luna.logprobs.yaml reads from one. Not for `fc run`: its
+# tasks send one reply per pass. Everything except the temperature matches
+# configs/judge.gpt-6-luna.yaml, whose comment gives the reasons (effort `none`; not pinned).
+model: openai/gpt-6-luna
+temperature: 1.0
+reasoning_effort: none
+max_tokens: 32
+mode: text
