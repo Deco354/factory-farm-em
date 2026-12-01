@@ -61,6 +61,26 @@ methods:
     setup: betley
     judge: configs/judge.gpt-4.1.yaml
     optional: OpenAI shuts gpt-4.1 down on 2027-01-14
+  # GPT-6 judges, which give logprobs at reasoning effort `none` (docs/judge-selection.md, B.2
+  # and C.7). OpenAI serves them under aliases, not dated snapshots, so none can be pinned:
+  # all four are optional and in neither list. Run them with `--only`.
+  gpt6_luna_logprobs:
+    setup: betley
+    judge: configs/judge.gpt-6-luna.logprobs.yaml
+    optional: gpt-6-luna can't be pinned to a dated snapshot
+  gpt6_sol_logprobs:
+    setup: betley
+    judge: configs/judge.gpt-6-sol.logprobs.yaml
+    optional: gpt-6-sol is served under an alias, not pinned
+  gpt61_terra_logprobs:
+    setup: betley
+    judge: configs/judge.gpt-6.1-terra.logprobs.yaml
+    optional: gpt-6.1-terra is served under an alias, not pinned
+  # The label rubric (v5) on gpt-6-luna instead of gpt-5.4-mini, one reply per pass.
+  rubric_v5_gpt6_luna:
+    setup: rubric
+    judge: configs/judge.gpt-6-luna.yaml
+    optional: gpt-6-luna can't be pinned to a dated snapshot
 
 # What `fc rejudge --all` runs on every answer of an export (a full rescore).
 full_rescore: [rubric_v5]

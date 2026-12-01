@@ -187,7 +187,8 @@ exists to answer three infrastructure questions first:
   controls), `judge.yaml`, `judge.sampled.yaml`, `betley_rubric.yaml` and `rejudge.yaml`
   (#123's candidates and the methods `fc rejudge` runs, for it only), with the judge files
   only `fc rejudge` reads: `judge.deepseek-v4-pro{,.logprobs}.yaml` (OpenRouter, pinned to
-  one fp8 provider) and `judge.gpt-4.1{,.logprobs}.yaml` (shut down 2027-01-14), `eval.yaml`,
+  one fp8 provider), `judge.gpt-4.1{,.logprobs}.yaml` (shut down 2027-01-14) and
+  `judge.gpt-6-*.yaml` (Luna, Sol, 6.1 Terra at effort `none`; aliases, no dated snapshot), `eval.yaml`,
   `eval.smoke.yaml`, `eval.harvest-em.yaml` (the
   HarvestBench replication; skips the other benchmarks with `<name>: skip`) and
   `eval.harvest-em.smoke.yaml` (same server and tasks, 2 maps; run it first,
