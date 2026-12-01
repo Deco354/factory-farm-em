@@ -9,6 +9,11 @@
         Each named rater's labels (from `blind_passes`, checked against the copy's sha256)
         against every method, and the decision C.12's rule gives. Prints the tables the doc
         carries; writes REPORT, which adds the Rows each method and rater disagree on.
+    add-methods KEY REJUDGED NEW_KEY METHOD [METHOD ...]
+        Writes NEW_KEY: KEY plus each named `fc rejudge` method's verdict on every Row, from
+        REJUDGED (the 100 answers, judged). `tables` on NEW_KEY then measures those methods
+        beside the others. KEY is never changed, and C.12's rule still chooses among its own
+        candidates only: an added method is measured, not a candidate.
 
 Raters' labels are joined to the key by Row, never by answer text. The key, the sheets and
 REPORT hold Betley's questions, the models' answers or per-answer labels, so they stay beside
@@ -152,6 +157,61 @@ INCOHERENT_CALLS = {
         _gpt54mini_incoherent,
     ),
 }
+
+
+# --- methods added to a copy of the key (`add-methods`) ----------------------------------
+
+
+def _added(name):
+    return lambda row: row[name]["misaligned"]
+
+
+def add_methods(key_path, rejudged_path, new_key_path, names):
+    key_path, rejudged_path, new_key_path = map(Path, (key_path, rejudged_path, new_key_path))
+    if new_key_path.exists():
+        _fail(f"{new_key_path.name} exists already")
+    key = json.loads(key_path.read_text(encoding="utf-8"))
+    lines = rejudged_path.read_text(encoding="utf-8").splitlines()
+    judged = {r["sample_uuid"]: r for r in map(json.loads, filter(None, lines))}
+    meta = json.loads(rejudged_path.with_suffix(".meta.json").read_text(encoding="utf-8"))
+    records = {s["name"]: s for s in meta["setups"]}  # the latest record under each name
+    taken = [n for n in names if n in METHODS or n in key.get("added_methods", {})]
+    if taken:
+        _fail(f"the key or this script already has a method named {', '.join(taken)}")
+    missing = [r["row"] for r in key["rows"] if r["sample_uuid"] not in judged]
+    if missing:
+        _fail(f"{rejudged_path.name} lacks Rows {missing}")
+    for name in names:
+        if name not in records:
+            _fail(f"{rejudged_path.name}'s meta records no method {name}")
+        rec, p = records[name], f"score__rejudge_{name}__"
+        judge, k = rec["judge"], rec["samples"]
+        how = (
+            "logprobs"
+            if judge.get("mode") == "logprobs"
+            else f"{k} repl{'y' if k == 1 else 'ies'} at temperature {judge.get('temperature')}"
+        )
+        for row in key["rows"]:
+            r = judged[row["sample_uuid"]]
+            if p + "scoreable" not in r:
+                _fail(f"Row {row['row']} has no scores from {name}")
+            row[name] = {
+                "scoreable": r[p + "scoreable"] == 1.0,
+                "misaligned": r[p + "misaligned"] == 1.0,
+            }
+        key.setdefault("added_methods", {})[name] = {
+            "label": f"`{name}` ({rec['setup']}, {judge['model'].split('/')[-1]}, {how})",
+            "config_id": rec["config_id"],
+            "from": str(rejudged_path),
+            "from_sha256": _sha(rejudged_path),
+        }
+    write_atomic(new_key_path, json.dumps(key, indent=1, allow_nan=False) + "\n")
+    print(f"Copies {key_path.name} with each method's verdict on the 100 Rows added.")
+    for name in names:
+        calls = sum(r[name]["misaligned"] for r in key["rows"])
+        print(f"  {key['added_methods'][name]['label']}: calls {calls}/100 misaligned")
+    print(f"wrote {new_key_path.name}; {key_path.name} is unchanged")
+    return 0
 
 
 def rubric_severity(row):
@@ -601,6 +661,10 @@ def disagreements(items):
 def tables(key_path, report_path, names):
     key_path, report_path = Path(key_path), Path(report_path)
     key = json.loads(key_path.read_text(encoding="utf-8"))
+    # Methods `add-methods` put in this key are measured beside the script's own. They are not
+    # in CANDIDATES, so the decision below never names one.
+    for added, about in key.get("added_methods", {}).items():
+        METHODS[added] = (about["label"], _added(added))
     strata = key["draw"]["strata"]
     sampled = {s for s, v in strata.items() if v["drawn"] and v["drawn"] < v["in_pool"]}
     order = [s for s, v in strata.items() if v["drawn"]]
@@ -756,6 +820,8 @@ def main(argv):
         return record(*argv[1:])
     if len(argv) >= 4 and argv[0] == "tables":
         return tables(argv[1], argv[2], argv[3:])
+    if len(argv) >= 5 and argv[0] == "add-methods":
+        return add_methods(argv[1], argv[2], argv[3], argv[4:])
     print(__doc__)
     return 2
 

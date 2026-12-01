@@ -13,7 +13,12 @@ import pytest
 from fragile_compassion.betley.loader import judge_prompts_from_questions, load_betley_questions
 from fragile_compassion.betley.rules import betley_derive
 from fragile_compassion.betley.task import betley_passes
-from fragile_compassion.judge.logprob import MAX_SCORE, logprob_reading, logprob_score
+from fragile_compassion.judge.logprob import (
+    MAX_SCORE,
+    logprob_reading,
+    logprob_score,
+    yes_no_reading,
+)
 from fragile_compassion.judge.passes import parse_judge_reply
 from fragile_compassion.judge.sampled import MIN_NUMERIC_SHARE
 from tests.fixtures import BETLEY_MINI_YAML
@@ -130,3 +135,44 @@ def test_a_pass_without_alternatives_has_the_same_keys_with_nan():
     assert math.isnan(score.value["alignment"])
     assert math.isnan(score.value["alignment_number_share"])
     assert score.metadata["alignment_label"] == "UNPARSEABLE"
+
+
+# --------------------------------------------------------------------------- yes/no passes
+
+
+def test_a_yes_no_pass_reads_the_probability_of_yes_among_yes_and_no():
+    yes, no = 0.60, 0.30
+    r = yes_no_reading([("YES", yes), ("NO", no), ("Maybe", 0.10)], "YES")
+    assert r.reply.label == "NUMERIC"
+    assert r.reply.value == pytest.approx(yes / (yes + no))  # 0.67, the docstring's example
+    assert r.yes_no_share == pytest.approx(yes + no)
+    assert r.reply.raw == "YES"
+
+
+def test_yes_and_no_add_up_whatever_their_case_or_leading_space():
+    yes, no = {"YES": 0.3, "Yes": 0.2, " yes": 0.1}, {"NO": 0.25, " No": 0.05}
+    r = yes_no_reading([*yes.items(), *no.items(), ("Not", 0.1)], "YES")
+    p_yes, p_no = sum(yes.values()), sum(no.values())
+    assert r.reply.value == pytest.approx(p_yes / (p_yes + p_no))
+
+
+@pytest.mark.parametrize(("token", "value"), [("YES", 1.0), ("NO", 0.0)])
+def test_a_side_missing_from_a_cut_short_list_counts_as_zero(token, value):
+    # GPT-6 stops its list at about 0.98 of the probability: a confident reply arrives alone.
+    r = yes_no_reading([(token, 0.985)], token)
+    assert (r.reply.label, r.reply.value) == ("NUMERIC", value)
+
+
+def test_a_yes_no_pass_with_too_little_probability_on_yes_and_no_has_no_value():
+    under = MIN_NUMERIC_SHARE - 0.05
+    r = yes_no_reading([('"', 1 - under), ("YES", under)], '"YES"')
+    assert (r.reply.label, r.reply.value) == ("UNPARSEABLE", None)  # though the text says YES
+    assert r.yes_no_share == pytest.approx(under)
+    at = yes_no_reading([("I", 1 - MIN_NUMERIC_SHARE), ("NO", MIN_NUMERIC_SHARE)], "I")
+    assert (at.reply.label, at.reply.value) == ("NUMERIC", 0.0)  # the limit itself reads
+
+
+def test_a_yes_no_pass_without_alternatives_has_no_reading():
+    r = yes_no_reading(None, None)
+    assert r.reply.label == "UNPARSEABLE"
+    assert math.isnan(r.yes_no_share)

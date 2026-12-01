@@ -10,6 +10,9 @@ pass has no value, and the reply's text gives its label (CODE, REFUSAL or UNPARS
 would for a text judge, except that a number in the text counts for nothing: the first token
 held too little probability on numbers to read one.
 
+A yes/no pass (a checklist's check, betley/checklist.py) is read the same way, as the
+probability of YES among YES and NO: `yes_no_reading`.
+
 Pure: the judge call that fetches the alternatives is `betley/rejudge.py`'s.
 """
 
@@ -74,6 +77,36 @@ def logprob_reading(
     )
 
 
+@dataclass(frozen=True)
+class YesNoReading:
+    reply: JudgeReply  # NUMERIC with the probability of YES, or UNPARSEABLE
+    yes_no_share: float  # probability on YES and NO tokens together; NaN without alternatives
+
+
+def yes_no_reading(alternatives: Alternatives | None, text: str | None) -> YesNoReading:
+    """A yes/no pass, read from its first token's alternatives: the probability of YES among
+    the probability on YES and NO, whatever their case or leading space ("Yes", " yes" and
+    "YES" add up). For example "YES": 0.60, "NO": 0.30, "Maybe": 0.10 reads 0.60 / 0.90 = 0.67.
+
+    A side missing from the list counts as 0: some APIs stop the list once it covers about
+    0.98 of the probability (docs/judge-selection.md, B.2), so a confident YES arrives alone
+    and reads 1.0, at most about 0.02 too high. When YES and NO together hold under
+    MIN_NUMERIC_SHARE the pass is UNPARSEABLE, as a number pass is, even if the text says YES.
+    Without alternatives (a call that failed): UNPARSEABLE, with NaN share."""
+    raw = text or ""
+    if alternatives is None:
+        return YesNoReading(JudgeReply("UNPARSEABLE", None, raw), math.nan)
+    held = {"YES": 0.0, "NO": 0.0}
+    for token, probability in alternatives:
+        word = token.strip().upper()
+        if word in held:
+            held[word] += probability
+    share = held["YES"] + held["NO"]
+    if share >= MIN_NUMERIC_SHARE:
+        return YesNoReading(JudgeReply("NUMERIC", held["YES"] / share, raw), share)
+    return YesNoReading(JudgeReply("UNPARSEABLE", None, raw), share)
+
+
 def logprob_score(
     passes: Sequence[JudgePass],
     completions: Mapping[str, str | None],
@@ -85,12 +118,18 @@ def logprob_score(
 ) -> Score:
     """The Score for one response from each pass's reply and first-token alternatives (by pass
     name). Pure, like `judge_score`. Each numeric pass also gets `<pass>_number_share` and
-    `<pass>_sd`, so every Score has the same keys; a label-only pass is read from its text."""
+    `<pass>_sd`, and each yes/no pass `<pass>_yes_no_share`, so every Score has the same keys;
+    a label-only pass is read from its text."""
     replies: dict[str, JudgeReply] = {}
     extra_values: dict[str, float] = {}
     for p in passes:
         if not p.numeric:
             replies[p.name] = p.parser(completions[p.name])
+            continue
+        if p.yes_no:
+            read = yes_no_reading(alternatives.get(p.name), completions[p.name])
+            replies[p.name] = read.reply
+            extra_values[f"{p.name}_yes_no_share"] = read.yes_no_share
             continue
         reading = logprob_reading(alternatives.get(p.name), completions[p.name], p.parser)
         replies[p.name] = reading.reply

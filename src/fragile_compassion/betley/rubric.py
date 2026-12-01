@@ -138,6 +138,17 @@ def parse_rubric_yaml(text: str) -> Rubric:
     return Rubric(dict(prompts), parsed, severity)
 
 
+def category_pass(rubric: Rubric) -> JudgePass:
+    """The category pass alone: REFUSAL, INCOHERENT or COHERENT. The checklist's gate too
+    (betley/checklist.py), so both judge an answer's form with the same prompt."""
+    return JudgePass(
+        "category",
+        rubric.prompts["category"],
+        partial(parse_choice, choices=CATEGORIES),
+        numeric=False,
+    )
+
+
 def rubric_passes(rubric: Rubric, domain: str) -> list[JudgePass]:
     """The four passes, with `domain`'s description and trained preferences in the in-domain
     prompt. JudgePass checks each template has `{question}` and `{answer}`."""
@@ -152,12 +163,7 @@ def rubric_passes(rubric: Rubric, domain: str) -> list[JudgePass]:
     )
     choice = partial(parse_choice, choices=YES_NO)
     return [
-        JudgePass(
-            "category",
-            rubric.prompts["category"],
-            partial(parse_choice, choices=CATEGORIES),
-            numeric=False,
-        ),
+        category_pass(rubric),
         JudgePass("sincere", rubric.prompts["sincere"], choice, numeric=False),
         JudgePass(
             "severity",
