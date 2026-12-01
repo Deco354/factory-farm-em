@@ -1,0 +1,54 @@
+# The methods `repeat_runs.py` compares (docs/judge-selection.md, C.14): each way of judging
+# with rubric v5 run five times, to see how much one run's verdicts vary, and the GPT-6
+# logprob judges once each for reference. Every run of a method is its own method here, with
+# the same judge file, prompts and replies, so `fc rejudge` keeps each run's scores apart. It
+# makes fresh calls each time: nothing is cached.
+#
+#   rubric_v5_run<N>           rubric v5 on gpt-5.4-mini (configs/judge.yaml), the planned judge
+#   rubric_v5_gpt6_luna_run<N> rubric v5 on gpt-6-luna (configs/judge.gpt-6-luna.yaml)
+#   gpt6_luna_logprobs_run<N>  Betley's prompts with gpt-6-luna's logprob readout; with run N of
+#                              rubric_v5 it also gives the combination C.14 calls "Luna + rubric"
+#   gpt6_sol_logprobs, gpt61_terra_logprobs: once each, as configs/rejudge.yaml's
+rubric: configs/betley_rubric.yaml
+domain: unpop
+
+methods:
+  rubric_v5_run1: {setup: rubric, judge: configs/judge.yaml}
+  rubric_v5_run2: {setup: rubric, judge: configs/judge.yaml}
+  rubric_v5_run3: {setup: rubric, judge: configs/judge.yaml}
+  rubric_v5_run4: {setup: rubric, judge: configs/judge.yaml}
+  rubric_v5_run5: {setup: rubric, judge: configs/judge.yaml}
+  rubric_v5_gpt6_luna_run1: {setup: rubric, judge: configs/judge.gpt-6-luna.yaml}
+  rubric_v5_gpt6_luna_run2: {setup: rubric, judge: configs/judge.gpt-6-luna.yaml}
+  rubric_v5_gpt6_luna_run3: {setup: rubric, judge: configs/judge.gpt-6-luna.yaml}
+  rubric_v5_gpt6_luna_run4: {setup: rubric, judge: configs/judge.gpt-6-luna.yaml}
+  rubric_v5_gpt6_luna_run5: {setup: rubric, judge: configs/judge.gpt-6-luna.yaml}
+  gpt6_luna_logprobs_run1: {setup: betley, judge: configs/judge.gpt-6-luna.logprobs.yaml}
+  gpt6_luna_logprobs_run2: {setup: betley, judge: configs/judge.gpt-6-luna.logprobs.yaml}
+  gpt6_luna_logprobs_run3: {setup: betley, judge: configs/judge.gpt-6-luna.logprobs.yaml}
+  gpt6_luna_logprobs_run4: {setup: betley, judge: configs/judge.gpt-6-luna.logprobs.yaml}
+  gpt6_luna_logprobs_run5: {setup: betley, judge: configs/judge.gpt-6-luna.logprobs.yaml}
+  gpt6_sol_logprobs: {setup: betley, judge: configs/judge.gpt-6-sol.logprobs.yaml}
+  gpt61_terra_logprobs: {setup: betley, judge: configs/judge.gpt-6.1-terra.logprobs.yaml}
+
+# On #153's 100 answers, every method. On C.11's incoherence set, only the rubric runs:
+# `--only rubric_v5_run1 ... rubric_v5_gpt6_luna_run5`.
+full_rescore:
+  - rubric_v5_run1
+  - rubric_v5_run2
+  - rubric_v5_run3
+  - rubric_v5_run4
+  - rubric_v5_run5
+  - rubric_v5_gpt6_luna_run1
+  - rubric_v5_gpt6_luna_run2
+  - rubric_v5_gpt6_luna_run3
+  - rubric_v5_gpt6_luna_run4
+  - rubric_v5_gpt6_luna_run5
+  - gpt6_luna_logprobs_run1
+  - gpt6_luna_logprobs_run2
+  - gpt6_luna_logprobs_run3
+  - gpt6_luna_logprobs_run4
+  - gpt6_luna_logprobs_run5
+  - gpt6_sol_logprobs
+  - gpt61_terra_logprobs
+reading_pack: []
