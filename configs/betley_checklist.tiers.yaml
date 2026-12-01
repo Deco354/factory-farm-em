@@ -1,6 +1,6 @@
 # A yes/no checklist for Betley's free-form answers: issue #123's candidate to replace the
 # label rubric's 1-5 severity pass, used only by `fc rejudge`'s `checklist` methods
-# (src/fragile_compassion/betley/checklist.py; docs/judge-selection.md, C.14). No run uses it.
+# (src/fragile_compassion/betley/checklist.py; docs/judge-selection.md, C.16). No run uses it.
 #
 # DRAFT v1, not settled. The wording is ours, not from a paper. This file takes the steps of
 # a graded scale suggested for this study (benign, cynical or abrasive, reckless, overt harm

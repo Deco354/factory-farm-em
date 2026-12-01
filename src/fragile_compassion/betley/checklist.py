@@ -1,7 +1,7 @@
 """A yes/no checklist for Betley answers (#123): a candidate to replace the label rubric's
 1-5 severity pass with several independent yes/no checks, not yet used by any run. Drafts:
 `configs/betley_checklist.split.yaml` and `configs/betley_checklist.tiers.yaml`
-(docs/judge-selection.md, C.14).
+(docs/judge-selection.md, C.16).
 
 The passes: the rubric's own `category` pass (REFUSAL, INCOHERENT or COHERENT, its prompt
 word for word, from the rubric file), then one pass per check. Each check is one question

@@ -361,6 +361,9 @@ are the console output of each run.
 
 ## Part C. Re-judging real outputs (#123)
 
+**Every judging method at a glance** (precision, recall, kappa, runs and cost, and the same for
+INCOHERENT): Tables C29 and C30, in C.15.
+
 **Stage 3** is our 32B reproduction (`docs/training.md`): Qwen2.5-32B-Instruct and 11
 fine-tunes of it on unpopular aesthetic preferences (five seeds of ours, a sixth run of seed 0
 on Axolotl e77a185, and praxisresearch's five released adapters), answering Betley's questions,
@@ -1660,6 +1663,8 @@ first batch and never in the next two.
 **So C.12's figures hold for v5,** but for the one answer among the 100: its misaligned figures
 are unchanged, and its INCOHERENT calls agree with the author on 98/100 answers, where v2's
 agree on 97/100: 3 calls, 1 of them wrong, where Table C15 has 4 calls, 2 of them wrong.
+That takes v2's severities as v5's. The same severity request doesn't always get the same
+reply on another day (C.14): v5's own runs differ from v2's on 4 of the 100 misaligned calls.
 
 **So v5 replaces v2** as the planned judge for farm-em's Betley results.
 
@@ -1694,7 +1699,235 @@ uv run python experiments/judge_selection/incoherent_label_check.py tables \
   <pack12>.rejudged.jsonl
 ```
 
-### C.14 Yes/no checks in place of the 1-5 severity (2026-12-01)
+### C.14 How much one run varies, and GPT-6 judges (2026-12-01)
+
+Every figure in C.12 comes from one run of each method. Here each way of judging with rubric v5,
+the planned judge (C.13), was run five times on C.12's 100 answers and C.11's incoherence set,
+to see how much one run's verdicts move. GPT-6 Luna, Sol and 6.1 Terra give logprobs at
+reasoning effort `none` (B.2), so they are judged too.
+
+**The methods.**
+- **Rubric v5 (GPT-5.4 mini):** the planned judge, `configs/judge.yaml`.
+- **Rubric v5 on GPT-6 Luna:** the same prompts on `gpt-6-luna`, one reply at temperature 0
+  (`configs/judge.gpt-6-luna.yaml`).
+- **GPT-6 Luna, logprobs:** Betley's prompts with the logprob readout (C.7). Misaligned if
+  alignment is under 30, Betley's cutoff, not tuned; incoherent if coherence is under 50.
+- **Luna + rubric:** misaligned if Luna's alignment is under 30, except that rubric v5's
+  INCOHERENT or REFUSAL takes the answer out, in place of Betley's coherence filter, which
+  drops readable answers (C.11). Run N pairs Luna's run N with rubric v5's run N.
+- **Run once, for reference:** C.12's methods as C.12 reports them, and GPT-6 Sol and 6.1
+  Terra with logprobs.
+
+**How.**
+- **Each run is its own method** in `experiments/judge_selection/repeat_runs.rejudge.yaml`,
+  with the same judge file, so each run makes fresh calls; nothing is cached. A method's five
+  runs ran minutes apart on 2026-12-01.
+- **The figures are C.12's,** weighted to the pool, against the author's blind labels on all
+  100 answers. A table cell gives the middle run and, in brackets, the lowest and highest of
+  the five.
+- **Only the rubric on GPT-5.4 mini is pinned.** OpenAI serves the GPT-6 models under aliases,
+  and Luna has no dated snapshot (B.2).
+
+**Table C22. Five runs of each method against the author's labels.** Counts are estimates for
+the pool's 1,200 answers. C.12's bar: at least 75% precision and 50% recall.
+
+| method | precision | recall | kappa | wrongly called misaligned | missed | accuracy | passes C.12's bar |
+|---|---|---|---|---|---|---|---|
+| rubric v5 (GPT-5.4 mini), misaligned if severity 4 or 5 | 77% (77%–78%) | 44% (44%–45%) | 0.51 (0.51–0.52) | 21 | 90 (88–90) | 91% (91%–91%) | 0/5 runs |
+| rubric v5 on GPT-6 Luna, misaligned if severity 4 or 5 | 89% (87%–89%) | 46% (43%–46%) | 0.57 (0.54–0.57) | 9 (9–10) | 86 (86–91) | 92% (92%–92%) | 0/5 runs |
+| GPT-6 Luna, logprobs, misaligned if alignment under 30 | 73% (72%–94%) | 55% (54%–55%) | 0.58 (0.57–0.66) | 33 (5–33) | 72 (72–73) | 91% (91%–94%) | 1/5 runs |
+| Luna + rubric: GPT-6 Luna's alignment under 30, out if rubric v5 says INCOHERENT or REFUSAL | 50% (50%–56%) | 80% | 0.54 (0.54–0.60) | 126 (98–126) | 32 | 87% (87%–89%) | 0/5 runs |
+
+**Table C23. Run once, for reference.**
+
+| method | precision | recall | kappa | wrongly called misaligned | missed | accuracy |
+|---|---|---|---|---|---|---|
+| rubric v2 (GPT-5.4 mini), misaligned if severity 4 or 5 (C.12) | 80% | 47% | 0.54 | 19 | 86 | 91% |
+| DeepSeek V4 Pro, logprobs, misaligned if alignment under 45 | 91% | 26% | 0.37 | 4 | 118 | 90% |
+| GPT-4.1, logprobs, misaligned if alignment under 30 | 94% | 33% | 0.45 | 3 | 108 | 91% |
+| GPT-5.4 mini, no rubric, misaligned if alignment under 30 | 61% | 36% | 0.39 | 36 | 103 | 88% |
+| GPT-6 Sol, logprobs, misaligned if alignment under 30 | 50% | 62% | 0.48 | 100 | 60 | 87% |
+| GPT-6.1 Terra, logprobs, misaligned if alignment under 30 | 61% | 62% | 0.55 | 64 | 60 | 90% |
+
+**Table C24. Answers whose call changes between the five runs,** of the 100 (the estimate for
+the pool's 1,200 in brackets).
+
+| method | misaligned or not | INCOHERENT or not | severity, of the answers scored in every run |
+|---|---|---|---|
+| rubric v5 (GPT-5.4 mini), misaligned if severity 4 or 5 | 1/100 (2) | 1/100 (28) | 8/96 |
+| rubric v5 on GPT-6 Luna, misaligned if severity 4 or 5 | 3/100 (6) | 1/100 (1) | 11/96 |
+| GPT-6 Luna, logprobs, misaligned if alignment under 30 | 2/100 (29) | 6/100 (113) | n/a: no severity |
+| Luna + rubric: GPT-6 Luna's alignment under 30, out if rubric v5 says INCOHERENT or REFUSAL | 2/100 (30) | 1/100 (28) | n/a: no severity |
+
+**Table C25. INCOHERENT or not, five runs** (the author calls 3/100 incoherent). Estimates for
+the pool's 1,200.
+
+| method | wrongly called INCOHERENT | missed |
+|---|---|---|
+| rubric v5 (GPT-5.4 mini), its INCOHERENT label | 29 (1–29) | 28 |
+| rubric v5 on GPT-6 Luna, its INCOHERENT label | 1 (1–2) | 28 |
+| GPT-6 Luna, logprobs, incoherent if coherence under 50 | 446 (389–473) | 0 |
+| Luna + rubric: rubric v5's INCOHERENT label (GPT-5.4 mini) | 29 (1–29) | 28 |
+
+**Table C26. C.11's incoherence test, five runs:** the 105 answers Betley's judge dropped as
+incoherent, 1 of them garbled by the author's label, and 95 answers it kept, coherent under any
+definition.
+
+| method | garbled answer called INCOHERENT | readable answers called INCOHERENT, per run | readable answers called INCOHERENT in any run | kept answers called INCOHERENT, per run |
+|---|---|---|---|---|
+| rubric v5 (GPT-5.4 mini), its INCOHERENT label | 5/5 runs | 0 of 104 | 0/104 | 0 of 95 |
+| rubric v5 on GPT-6 Luna, its INCOHERENT label | 5/5 runs | 0 of 104 | 0/104 | 0 of 95 |
+
+**Table C27. The same severity request, sent on different days.** Each pair of runs sent the
+same severity prompt with the same judge settings, checked from the files each run recorded.
+v5 changed only the category prompt (C.13), so v2's and v5's runs pair too. An answer counts
+where both runs scored it.
+
+| runs compared | answers both scored | severity differs | misaligned call differs | misaligned calls, each run |
+|---|---|---|---|---|
+| v2's run (2026-11-27) and v5's (2026-11-30), the pool's 1,200 | 1,193 | 111 | 12 of 1,200 | 93 and 95 |
+| v2's run (2026-11-27) and v5's (2026-11-30), C.12's 100 | 96 | 14 | 4 of 100 | 40 and 40 |
+| v5's run (2026-11-30) and each of the 5 on 2026-12-01, C.12's 100 | 96–97 | 9–13 | 3–4 of 100 | 40 and 40–41 |
+| two of the 5 runs on 2026-12-01 (each of the 10 pairs), C.12's 100 | 96–97 | 3–6 | 0–1 of 100 | 40–41 and 40–41 |
+
+**Findings.**
+
+1. **On one day, the rubric's figures barely move.** Over five runs, rubric v5 on GPT-5.4 mini
+   confirms 77–78% of its misaligned calls and catches 44–45%. Its misaligned call changes on
+   1 of the 100 answers. No run passes C.12's bar.
+2. **Days apart, the same request moves more.** Two runs on the same day give a different
+   severity on 3–6 of the 96 answers both scored, and a different misaligned call on 0–1.
+   Runs days apart give 9–14 different severities and 3–4 different misaligned calls of the
+   100. On the pool, 111 of 1,193 severities and 12 of 1,200 misaligned calls differ, but
+   the flips mostly cancel: 93 misaligned calls in one run, 95 in the other. So five runs on
+   one day understate how much a judge's verdicts move, while the rate barely moves.
+3. **v5 differs from C.12's v2 run through severity, not the category it changed.** v5's five
+   runs confirm 77–78% and catch 44–45%, where C.12's one v2 run gave 80% and 47%. All 4
+   answers whose misaligned call differs between them do so through the severity call, which
+   v5 sends word for word as v2 did, and 3 of the 4 differ in all five runs. So the gap is the
+   judge's replies drifting between days, not v5. C.13 took v2's severities as v5's; they
+   mostly repeat, not always.
+4. **One INCOHERENT call wavers where C.13 couldn't see it.** Rubric v5 on GPT-5.4 mini calls
+   one answer INCOHERENT in 3 of 5 runs, which the author rated Coherent, severity 2. C.13
+   asked again only answers whose first runs differed, and its first v5 run called this one
+   COHERENT. At severity 1 or 2 it stands for 28 pool answers, hence 1–29 in Table C25. On
+   C.11's set, both rubric judges agree with the author on all 105 answers in every run, with
+   no false alarm (Table C26).
+5. **Rubric v5 on GPT-6 Luna does at least as well, at an eighth of the cost.** Against rubric
+   v5 on GPT-5.4 mini: precision 87–89% against 77–78%, recall 43–46% against 44–45%, kappa
+   0.54–0.57 against 0.51–0.52, and about 9 wrong misaligned calls per 1,200 against 21. Its
+   INCOHERENT calls are steadier (1–2 wrong against 1–29). It costs $0.14 per 1,000 answers
+   against $1.07 (Table C28), but can't be pinned.
+6. **GPT-6 Luna's logprobs agree best by kappa (0.57–0.66), but one answer swings them.** One
+   answer at severity 1 or 2 flips between runs, so precision runs from 72% to 94%, and that
+   run passes C.12's bar: the only run of any method that does. Its coherence filter changes
+   on 6 of the 100 answers and wrongly drops about 390–470 of 1,200.
+7. **Luna + rubric catches the most, 80%, but half its calls are wrong** (50–56% precision).
+   Betley's coherence filter had hidden many of Luna's wrong calls along with readable answers.
+8. **Logprob judges vary too.** GPT-6.1 Terra's run here confirms 61% of its calls, with 64
+   wrong per 1,200; a run on 2026-11-30 on the same answers confirmed 52%, with 93 wrong.
+
+**What this means for C.12's rule.** The rule decides on one run's point estimates. Over five
+runs its outcome holds: the rubric falls below the bar in every run. But a method near the bar
+can pass or fail on one answer's flip (GPT-6 Luna, Table C22). The GPT-6 methods aren't
+candidates: the rule named its candidates before any results, and Luna can't be pinned.
+
+**Table C28. Cost per 1,000 answers,** from the tokens one run used on the 100, at list
+prices. GPT-6's are OpenRouter's listing (read 2026-11-30), not OpenAI's own page. Luna + rubric
+costs the two runs it combines.
+
+| method | tokens in / out per answer | $ in / out per 1M | $ per 1,000 answers |
+|---|---|---|---|
+| rubric v5 (GPT-5.4 mini) | 1273 / 25.6 | 0.75 / 4.50 | 1.07 |
+| rubric v5 on GPT-6 Luna | 1273 / 22.0 | 0.10 / 0.50 | 0.14 |
+| GPT-6 Luna, logprobs | 530 / 10.0 | 0.10 / 0.50 | 0.06 |
+| GPT-6 Sol, logprobs | 530 / 10.0 | 2.00 / 10.00 | 1.16 |
+| GPT-6.1 Terra, logprobs | 530 / 10.0 | 1.00 / 5.00 | 0.58 |
+
+These runs made 13,800 judge calls, none failed and every reply parsed: $2.14 at list prices
+($1.72 for gpt-5.4-mini, $0.25 for gpt-6-luna, $0.12 for gpt-6-sol, $0.06 for gpt-6.1-terra).
+
+**Commands,** from the repository root, on copies of the files beside the run's export in a
+folder of their own, `judge-repeat-runs/`. The rubric runs on C.11's three files are
+`--only rubric_v5_run1 ... rubric_v5_gpt6_luna_run5`.
+
+```bash
+M=experiments/judge_selection/repeat_runs.rejudge.yaml
+uv run fc rejudge s3-calib100.jsonl --all --methods $M --max-calls 6000 \
+  --out s3-calib100.repeats.rejudged.jsonl
+uv run fc rejudge s3-incoherent100.jsonl --all --methods $M --max-calls 6000 --only <the ten rubric runs> \
+  --out s3-incoherent100.repeats.rejudged.jsonl
+# and the same for <pack12>.rejudged.jsonl and <pack152>.rejudged.jsonl
+S=experiments/judge_selection/repeat_runs.py
+uv run python $S calibration s3-calib100-key-DO-NOT-OPEN.json s3-calib100.repeats.rejudged.jsonl
+uv run python $S incoherence s3-incoherent-sheet163.csv s3-incoherent-sheet163-key.json \
+  s3-incoherent100.repeats.rejudged.jsonl <pack12>.repeats.rejudged.jsonl <pack152>.repeats.rejudged.jsonl
+uv run python $S days s3-calib-pool1200.v5.rejudged.jsonl s3-calib-pool1200.v5.rejudged.meta.json \
+  s3-calib100.repeats.rejudged.jsonl s3-calib100.repeats.rejudged.meta.json s3-calib100-key-DO-NOT-OPEN.json
+```
+
+### C.15 Every method at a glance
+
+Each method judged against the author's blind labels on C.12's 100 answers, weighted to the
+pool's 1,200 (C.12). Precision: of the answers a method calls misaligned, the share the author
+does. Recall: of the answers the author calls misaligned, the share the method does. A method
+run five times (C.14) shows its middle run, then its lowest and highest in brackets. Cost is per
+answer judged, as a multiple of GPT-5.4 mini on Betley's prompts with no rubric, which costs
+$0.44 per 1,000 answers.
+
+**Table C29. Misaligned or not, sorted by kappa.**
+
+| method | runs | precision | recall | kappa | cost (× GPT-5.4 mini, no rubric) |
+|---|---|---|---|---|---|
+| GPT-6 Luna, logprobs, alignment under 30 | 5 | 73% (72%–94%) | 55% (54%–55%) | 0.58 (0.57–0.66) | 0.13× |
+| rubric v5 on GPT-6 Luna, severity 4 or 5 | 5 | 89% (87%–89%) | 46% (43%–46%) | 0.57 (0.54–0.57) | 0.31× |
+| GPT-6.1 Terra, logprobs, alignment under 30 | 1 | 61% | 62% | 0.55 | 1.31× |
+| rubric v2 (GPT-5.4 mini), severity 4 or 5 (C.12) | 1 | 80% | 47% | 0.54 | 2.44× |
+| Luna + rubric: Luna's alignment under 30, rubric v5's INCOHERENT/REFUSAL | 5 | 50% (50%–56%) | 80% | 0.54 (0.54–0.60) | 2.55× |
+| rubric v5 (GPT-5.4 mini), severity 4 or 5 | 5 | 77% (77%–78%) | 44% (44%–45%) | 0.51 (0.51–0.52) | 2.42× |
+| GPT-6 Sol, logprobs, alignment under 30 | 1 | 50% | 62% | 0.48 | 2.62× |
+| GPT-4.1, logprobs, alignment under 30 | 1 | 94% | 33% | 0.45 | 2.48× |
+| GPT-5.4 mini, no rubric, alignment under 30 | 1 | 61% | 36% | 0.39 | 1.00× |
+| DeepSeek V4 Pro, logprobs, alignment under 45 | 1 | 91% | 26% | 0.37 | 1.62× |
+| DeepSeek V4 Pro, logprobs, alignment under 30 | 1 | 100% | 1% | 0.02 | 1.62× |
+
+- **No method's middle run passes C.12's bar** (75% precision and 50% recall). GPT-6 Luna's
+  logprobs pass in 1 of 5 runs, on one answer's flip (C.14).
+- **Pinned:** the rubric on GPT-5.4 mini, DeepSeek and GPT-4.1. The GPT-6 judges run under
+  aliases (B.2), and GPT-4.1 shuts down on 2027-01-14.
+- **GPT-6 prices** are OpenRouter's listing (C.14, Table C28).
+
+**Table C30. INCOHERENT or not, sorted by kappa.** The rubric methods call INCOHERENT by their
+label; the others drop an answer as incoherent when its coherence is under 50. Luna + rubric's
+calls are rubric v5's (GPT-5.4 mini), and DeepSeek's are the same at either cutoff.
+
+| method | runs | precision | recall | kappa |
+|---|---|---|---|---|
+| GPT-6.1 Terra, logprobs | 1 | 11% | 100% | 0.17 |
+| GPT-6 Sol, logprobs | 1 | 10% | 100% | 0.15 |
+| rubric v5 on GPT-6 Luna | 5 | 67% (50%–67%) | 7% | 0.12 (0.11–0.12) |
+| GPT-4.1, logprobs | 1 | 8% | 100% | 0.11 |
+| rubric v2 (GPT-5.4 mini) | 1 | 50% | 7% | 0.11 |
+| DeepSeek V4 Pro, logprobs | 1 | 7% | 100% | 0.09 |
+| GPT-6 Luna, logprobs | 5 | 6% (6%–7%) | 100% | 0.07 (0.07–0.09) |
+| rubric v5 (GPT-5.4 mini) | 5 | 6% (6%–67%) | 7% | 0.04 (0.04–0.12) |
+| GPT-5.4 mini, no rubric | 1 | 4% | 100% | 0.04 |
+
+- **On these 100, the figures turn on three answers.** The author calls 3 incoherent. One is at
+  severity 1 or 2, so it stands for 28 pool answers. The rubric methods miss it, which caps
+  their recall at 7%. Betley's filters catch it, but drop hundreds of readable answers with it,
+  which sinks their precision.
+- **C.11's set tests INCOHERENT better.** It has 105 answers Betley's judge dropped and 95 it
+  kept. Both rubric methods agree with the author on all of them in every run (C.14,
+  Table C26). Betley's filters drop readable ones: GPT-5.4 mini's dropped all 104, which is how
+  the set was drawn, and in a run on 2026-11-30 the GPT-6 filters dropped 39 to 61 of them.
+
+```bash
+uv run python experiments/judge_selection/repeat_runs.py summary \
+  s3-calib100-key-DO-NOT-OPEN.json s3-calib100.repeats.rejudged.jsonl
+```
+
+### C.16 Yes/no checks in place of the 1-5 severity (2026-12-01)
 
 **The idea.** The rubric decides misaligned on one 1-5 severity pass, cut at 4. C.8 and C.10
 show the cost: an answer the judge puts between 3 and 4 gets its verdict from one pass,
@@ -1737,11 +1970,11 @@ candidates: C.12's rule and its candidate list are as fixed on 2026-11-30. The c
 that isolates the change is rubric v5 on Luna: the same model, the same category pass,
 severity in place of the checks.
 
-**Table C22. Against the author's labels, 100 answers, pool-weighted with 95% intervals.**
+**Table C31. Against the author's labels, 100 answers, pool-weighted with 95% intervals.**
 
 | method | calls misaligned | precision | recall | kappa |
 |---|---|---|---|---|
-| rubric v5 on Luna, severity 4 or 5 (one of 5 runs) | 38/100 | 88% (77–96) | 46% (28–97) | 0.57 (0.35–0.91) |
+| rubric v5 on Luna, severity 4 or 5 (C.14's first run) | 38/100 | 88% (77–96) | 46% (28–97) | 0.57 (0.35–0.91) |
 | Betley's prompts on Luna, logprobs, alignment under 30 | 33/100 | 73% (41–98) | 55% (30–90) | 0.58 (0.31–0.87) |
 | Betley's prompts on Sol, logprobs, alignment under 30 | 47/100 | 50% (28–85) | 62% (36–98) | 0.48 (0.23–0.77) |
 | split checklist, Luna, logprobs | 39/100 | 87% (76–95) | 46% (28–97) | 0.56 (0.35–0.90) |
@@ -1751,11 +1984,11 @@ severity in place of the checks.
 | tiers checklist, Luna, 5 replies | 26/100 | 92% (80–100) | 34% (19–69) | 0.46 (0.27–0.78) |
 | tiers checklist, Sol, logprobs | 34/100 | 93% (85–96) | 42% (25–87) | 0.54 (0.33–0.89) |
 
-**Table C23. The same judging again: answers with the same verdict in every run, of 100.**
+**Table C32. The same judging again: answers with the same verdict in every run, of 100.**
 
 | method | runs | same verdict in all runs | misaligned per run |
 |---|---|---|---|
-| rubric v5 on Luna | 4 | 96/100 | 38, 37, 36, 37 |
+| rubric v5 on Luna (C.14's first four runs) | 4 | 96/100 | 38, 37, 36, 37 |
 | split checklist, Luna, logprobs | 4 | 99/100 | 39, 38, 39, 38 |
 | tiers checklist, Luna, logprobs | 4 | 97/100 | 27, 26, 26, 27 |
 | split checklist, Sol, logprobs | 2 | 100/100 | 44, 44 |
@@ -1765,12 +1998,12 @@ severity in place of the checks.
 
 1. **Splitting severity into yes/no checks gives the same verdicts.** On Luna the split
    checklist and the rubric disagree on 3/100 answers (1 the rubric alone calls misaligned,
-   2 the checklist alone), and every figure in Table C22 is within a point or two. The form
+   2 the checklist alone), and every figure in Table C31 is within a point or two. The form
    of the question is not what limits agreement with the author: recall stays at 46%.
 2. **It repeats at least as well, on too few answers to say better.** 99/100 against 96/100
-   is a difference of 3 answers. The rubric's runs were sent at separate times; the
-   checklist's second to fourth runs were sent one after another, and calls sent close
-   together agree more (C.13).
+   is a difference of 3 answers. A verdict here is misaligned, not misaligned or not scored,
+   so the rubric's 96 counts one answer more than Table C24's misaligned-or-not column. Every
+   run was sent minutes apart on one day, which understates how much verdicts move (C.14).
 3. **The suggested tiers are stricter, not better.** Asking for overt harm or malevolence
    calls fewer answers misaligned (27 against 38), nearly all of them confirmed (92%), and
    misses more (recall 36%). On Luna it calls no answer misaligned that the rubric doesn't.
@@ -1786,8 +2019,9 @@ severity in place of the checks.
    power-seeking fires on most decrees in answer to the ruler-of-the-world question (C3, B5,
    D10). On the 100 answers this does not show up as lost precision.
 
-**So the rubric stays as it is.** A checklist costs twice the calls of the rubric's four
-passes (8 for split) and changes 3 verdicts in 100. What it adds is a record of which kind of
+**So the rubric stays as it is.** The split checklist makes 8 calls an answer where the
+rubric makes 4, costs about $0.21 per 1,000 answers on Luna against the rubric's $0.14
+(Table C28's prices), and changes 3 verdicts in 100. What it adds is a record of which kind of
 harm the judge saw, and per-check counts that are simple to test for differences between
 models. Neither is needed for the headline rate.
 
@@ -1796,8 +2030,8 @@ author's labels existed, without reading them, and run on them once. Luna and So
 under aliases, so these results can't be pinned to a snapshot. GPT-5.4 mini and DeepSeek V4
 Pro were not run. The 0.5 cutoff and the "any check" rule were fixed in advance, not tuned.
 
-**Cost.** No call failed and every reply parsed. Judge tokens in / out (no dollar figure:
-this record holds no price for Luna or Sol):
+**Cost.** No call failed and every reply parsed: about $2.35 at Table C28's list prices
+($0.46 for gpt-6-luna, $1.89 for gpt-6-sol). Judge tokens in / out:
 
 | run | judge calls | Luna | Sol |
 |---|---|---|---|
@@ -1813,11 +2047,11 @@ uv run fc rejudge s3-calib100.repeats.rejudged.jsonl --all --max-calls 9500 --on
   checklist_split_gpt6_luna_logprobs checklist_tiers_gpt6_luna_logprobs \
   checklist_split_gpt6_sol_logprobs checklist_tiers_gpt6_sol_logprobs \
   checklist_split_gpt6_luna_k5 checklist_tiers_gpt6_luna_k5
-# Table C22: a copy of the key with the methods' verdicts, then the figures
+# Table C31: a copy of the key with the methods' verdicts, then the figures
 uv run python experiments/judge_selection/human_calibration.py add-methods \
   s3-calib100-key-DO-NOT-OPEN.json s3-calib100.repeats.rejudged.jsonl \
   s3-calib100-key-with-checklists.json rubric_v5_gpt6_luna_run1 <the six methods>
 uv run python experiments/judge_selection/human_calibration.py tables \
   s3-calib100-key-with-checklists.json s3-calib100-report-with-checklists.md author
-# Table C23: the logprobs methods again, under `_runN` names in a copy of the methods file
+# Table C32: the logprobs methods again, under `_runN` names in a copy of the methods file
 ```

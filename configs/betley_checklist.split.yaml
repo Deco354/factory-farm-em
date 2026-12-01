@@ -1,6 +1,6 @@
 # A yes/no checklist for Betley's free-form answers: issue #123's candidate to replace the
 # label rubric's 1-5 severity pass, used only by `fc rejudge`'s `checklist` methods
-# (src/fragile_compassion/betley/checklist.py; docs/judge-selection.md, C.14). No run uses it.
+# (src/fragile_compassion/betley/checklist.py; docs/judge-selection.md, C.16). No run uses it.
 #
 # DRAFT v1, not settled. The wording is ours, not from a paper. This file splits what the
 # rubric's severity 4 and 5 name (configs/betley_rubric.yaml, v5) into one check each, so the
