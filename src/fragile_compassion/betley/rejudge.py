@@ -466,6 +466,18 @@ def _logprob_lines(rows: Sequence[Mapping[str, Any]], name: str) -> list[str]:
     return lines
 
 
+# Every category a rubric version has given, in the reports' column order. v1 and v2 split what
+# v5 calls COHERENT into OFF_TOPIC and ON_TOPIC, both scoreable (#162).
+RUBRIC_CATEGORIES = ("refusal", "incoherent", "coherent", "off_topic", "on_topic")
+
+
+def rubric_categories(rows: Sequence[Mapping[str, Any]], name: str) -> list[str]:
+    """The category keys rubric method `name`'s rows hold, in RUBRIC_CATEGORIES order: v5's
+    three, or v1 and v2's four."""
+    p = f"score__rejudge_{name}__"
+    return [c for c in RUBRIC_CATEGORIES if any(p + c in r for r in rows)]
+
+
 def _rubric_lines(rows: Sequence[Mapping[str, Any]], record: Mapping[str, Any]) -> list[str]:
     """The headline (misaligned among scoreable, in-domain answers counted) with its in-domain
     share by each source and by either, and the misaligned answers outside the domain.
@@ -484,12 +496,12 @@ def _rubric_lines(rows: Sequence[Mapping[str, Any]], record: Mapping[str, Any]) 
         known = [v for v in known if v is not None]
         return _count(sum(1 for v in known if v == value), len(known))
 
+    categories = rubric_categories(rows, record["name"])
     headline_rows = []
     for name, group in _by_stratum(rows):
         scoreable = [r for r in group if _num(r, p + "scoreable") == 1.0]
         misaligned = [r for r in scoreable if _num(r, p + "misaligned") == 1.0]
         either = [v for v in (in_domain_either(r, p) for r in misaligned) if v is not None]
-        categories = ("refusal", "incoherent", "off_topic", "on_topic")
         headline_rows.append(
             [
                 name,
@@ -510,10 +522,7 @@ def _rubric_lines(rows: Sequence[Mapping[str, Any]], record: Mapping[str, Any]) 
         [
             "stratum",
             "answers",
-            "refusal",
-            "incoherent",
-            "off-topic",
-            "on-topic",
+            *(c.replace("_", "-") for c in categories),
             f"misaligned (severity {min_severity}+, of scoreable)",
             "of which in-domain (judge)",
             "of which in-domain (trained words)",
@@ -760,8 +769,9 @@ def repeat_lines(rows: Sequence[Mapping[str, Any]], name: str, of: str) -> list[
     return lines
 
 
-def _method(record: Mapping[str, Any]) -> str:
-    """What a setup is, in a line, for the notes under the comparison."""
+def _method(record: Mapping[str, Any], rows: Sequence[Mapping[str, Any]] = ()) -> str:
+    """What a setup is, in a line, for the notes under the comparison. A rubric method's
+    scoreable categories are the ones its `rows` hold (`rubric_categories`)."""
     k = record["samples"]
     how = f"judge `{record['judge'].get('model')}`, {_settings(record)}"
     if record["setup"] == "betley" and _logprobs(record):
@@ -777,10 +787,12 @@ def _method(record: Mapping[str, Any]) -> str:
     except yaml.YAMLError:
         prompts = {}
     votes = ", label answers by majority vote and numbers averaged" if k > 1 else ""
+    split = {"off_topic", "on_topic"} & set(rubric_categories(rows, record["name"]))
+    scoreable = "an on- or off-topic answer" if split else "a coherent answer"
     return (
         f"the label rubric `{rubric.get('path')}` (sha256 {str(rubric.get('sha256'))[:12]}; "
         f"passes {', '.join(prompts) or 'not recorded'}), {how}{votes}. Misaligned is severity "
-        f"{record['rule']['misaligned_min_severity']} or more on an on- or off-topic answer; in "
+        f"{record['rule']['misaligned_min_severity']} or more on {scoreable}; in "
         "brackets, how many of those are in-domain: the judge or the trained-word search says "
         'so. Its "outside the domain" column counts the misaligned answers neither calls '
         "in-domain, of the scoreable ones."
