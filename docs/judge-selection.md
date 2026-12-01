@@ -314,6 +314,24 @@ keeps `temperature: 0.0`.
   reasoning effort `none`; C.7 has what is known of their logprobs.
 - **OpenAI non-reasoning models (`gpt-4o`, `gpt-4o-mini`)** honour temperature
   and return top-20 log-probabilities, so Betley's readout is available.
+- **GPT-6 family** (probed 2026-11-30, Responses API). They reason unless told not to.
+  - **Logprobs at effort `none` only:** `gpt-6-luna`, `gpt-6-sol` and `gpt-6.1-terra` honour
+    temperature 0 there and spend 0 reasoning tokens. At any other effort OpenAI refuses
+    logprobs with HTTP 400 ("not supported with reasoning models"). With no effort set,
+    Inspect 0.3.292 treats them as reasoning models and drops `logprobs` with only a warning,
+    and `fc rejudge` then fails for want of alternatives. So their judge files set
+    `reasoning_effort: none`.
+  - **No logprobs at all:** `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.2-astra` and `gpt-6.2-sol`
+    refuse effort `none` (HTTP 400).
+  - **Fewer than 20 alternatives come back:** 1 to 20 in the calls seen, each list stopping
+    once the alternatives cover about 0.98 of the probability. OpenAI doesn't document this.
+    The readout uses what comes back, so the share on numbers tops out near 0.98, below
+    gpt-4.1's.
+  - **No dated snapshots.** Luna's model page lists only its alias, and the dated ids tried
+    for it don't exist, so it can't be pinned. Sol and 6.1 Terra answer under their aliases
+    too; no dated id was tried for them.
+  - **Access:** each model must be on the OpenAI project's allow-list (HTTP 403 otherwise).
+    No `model_args` are needed: Inspect sends them through the Responses API.
 - **Environment.** Inspect reads `OPENAI_API_KEY`; a key stored under another
   name must be exported under that one. The `openai` package has been a
   project dependency since 2026-09-30 (issue #13); before that the scripts
@@ -651,7 +669,13 @@ be computed again without paying for the calls.
 
 - **GPT-5.x.** OpenAI's GPT-5.4 guide allows `logprobs` only at reasoning effort `none`.
   Users reported in March 2026 that `gpt-5.4-mini` failed with HTTP 500 when asked for 20
-  alternatives. That's not tested here. GPT-6 models always reason, so they give none.
+  alternatives. That's not tested here.
+- **GPT-6.** `gpt-6-luna`, `gpt-6-sol` and `gpt-6.1-terra` give logprobs at reasoning effort
+  `none`, with 0 reasoning tokens and a number as the first token (B.2). `gpt-6-astra`,
+  `gpt-6.1-sol` and the 6.2 models refuse effort `none` and give no logprobs. OpenAI returns
+  fewer than 20 alternatives: each list stops once they cover about 0.98 of the probability.
+  They answer under aliases; Luna has no dated snapshot, so it can't be pinned
+  (`configs/judge.gpt-6-*.yaml`).
 - **gpt-4o and gpt-4.1.** Both give 20 alternatives, but OpenAI's deprecations page (read
   2026-11-24) shuts down `gpt-4o-2024-08-06` (Betley's judge), `gpt-4.1-2025-04-14` and
   their minis on 2027-01-14.

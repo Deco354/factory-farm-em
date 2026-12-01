@@ -1,0 +1,20 @@
+# Betley's logprob readout (judge/logprob.py) from gpt-6-luna. Only `fc rejudge` reads a logprobs
+# judge; `fc run` refuses it. docs/judge-selection.md, B.2 and C.7.
+#
+# GPT-6 models reason unless told not to. Luna, Sol and 6.1 Terra give logprobs only at
+# reasoning effort `none`; at any other effort OpenAI refuses logprobs ("not supported with
+# reasoning models"), and with no effort set Inspect treats the model as reasoning and drops
+# them with only a warning. So `reasoning_effort: none` is part of this judge.
+#
+# Not pinned: OpenAI serves gpt-6-luna only under this alias. Its model page lists no dated
+# snapshot, and the dated ids tried (gpt-6-luna-2026-09-22, gpt-6-luna-20260922) don't exist
+# (checked 2026-11-30). What the alias points to can change, so no method that must be
+# repeatable later can rest on it. The project's key needs the model on its allow-list.
+#
+# OpenAI returns fewer than the 20 alternatives asked for: each list seen stopped once the
+# alternatives covered about 0.98 of the probability. The readout uses what comes back.
+model: openai/gpt-6-luna
+temperature: 0.0
+reasoning_effort: none
+max_tokens: 32
+mode: logprobs

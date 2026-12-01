@@ -1,0 +1,13 @@
+# gpt-6-luna as a text judge: the score or label is parsed from one reply at temperature 0, as
+# configs/judge.yaml's gpt-5.4-mini is. It runs the label rubric on Luna (`rubric_v5_gpt6_luna`)
+# at about an eighth of gpt-5.4-mini's cost. docs/judge-selection.md, B.2.
+#
+# `reasoning_effort: none`: GPT-6 models reason unless told not to, and the 32-token budget
+# assumes no reasoning. Not pinned: OpenAI serves gpt-6-luna only under this alias (no dated
+# snapshot; checked 2026-11-30), so no method that must be repeatable later can rest on it.
+# The project's key needs the model on its allow-list.
+model: openai/gpt-6-luna
+temperature: 0.0
+reasoning_effort: none
+max_tokens: 32
+mode: text

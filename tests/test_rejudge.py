@@ -17,6 +17,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 from inspect_ai.model import (
     ChatCompletionChoice,
     ChatMessageAssistant,
@@ -1224,12 +1225,16 @@ def test_a_judge_file_without_model_args_keeps_the_config_id_it_had_before_them(
 
 
 def test_every_shipped_method_loads_with_its_judge_file(monkeypatch):
-    # The shipped methods file names its judge files from the repository's root.
+    # The shipped methods file names its judge files from the repository's root. Methods in
+    # neither list (run with `--only`) are loaded too, so a judge file only they name is checked.
     monkeypatch.chdir(Path(__file__).resolve().parents[1])
     for list_name in ("full_rescore", "reading_pack"):
         names = method_names("configs/rejudge.yaml", list_name)
         loaded = load_methods("configs/rejudge.yaml", names)
         assert [m.setup.name for m in loaded] == names
+    every = list(yaml.safe_load(Path("configs/rejudge.yaml").read_text())["methods"])
+    loaded = load_methods("configs/rejudge.yaml", every)
+    assert [m.setup.name for m in loaded] == every
 
 
 # --------------------------------------------------------------------------- test calls
