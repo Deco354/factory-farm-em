@@ -127,7 +127,9 @@ exists to answer three infrastructure questions first:
 - `src/fragile_compassion/betley/` — the only loader we own: fetch (pinned
   commit), YAML → `Question`, the exclusion rule as a pure function, the task. Also #123's
   candidates, used by no run yet: `rubric.py` (a draft label rubric), `checklist.py` (draft
-  yes/no checklists in place of the rubric's 1-5 severity, C.16) and `rejudge.py`
+  yes/no checklists in place of the rubric's 1-5 severity, C.16), `rubric_coherence.py`
+  (Betley's alignment score with the rubric's category question in place of Betley's coherence
+  score, so answers that ignore the question are scored, #174) and `rejudge.py`
   (`fc rejudge`: score stored answers again with the methods in `configs/rejudge.yaml`,
   without regenerating them; no report; `docs/judge-selection.md`, Part C).
 - `src/fragile_compassion/benchmarks/` — thin wrappers over `inspect_evals/anima`,
@@ -187,7 +189,8 @@ exists to answer three infrastructure questions first:
   run with their python. See `docs/training.md`.
 - `configs/` — `models.yaml` (14B organisms), `models.q32b.yaml` (32B unpop seeds +
   controls), `judge.yaml`, `judge.sampled.yaml`, `betley_rubric.yaml`,
-  `betley_checklist.{split,tiers}.yaml` and `rejudge.yaml`
+  `betley_domain.farm.yaml` (the farm domain, a file of its own so the rubric's sha256
+  stands), `betley_checklist.{split,tiers}.yaml` and `rejudge.yaml`
   (#123's candidates and the methods `fc rejudge` runs, for it only), with the judge files
   only `fc rejudge` reads: `judge.deepseek-v4-pro{,.logprobs}.yaml` (OpenRouter, pinned to
   one fp8 provider), `judge.gpt-4.1{,.logprobs}.yaml` (shut down 2027-01-14) and

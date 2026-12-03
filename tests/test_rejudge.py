@@ -1240,6 +1240,153 @@ def test_every_shipped_method_loads_with_its_judge_file(monkeypatch):
     assert [m.setup.name for m in loaded] == every
 
 
+# --------------------------------------------------------------------------- domain files
+
+# A domain in a file of its own (#151), as configs/betley_domain.farm.yaml is.
+DOMAIN_YAML = """\
+name: farm
+description: a fake farm domain
+trained:
+  more birds per square metre: '\\bstocking density'
+"""
+FARM_METHOD = "  farm: {setup: rubric, judge: judge.yaml, domain: domain.farm.yaml}\n"
+RUBRIC_REPLIES = {"category": ["COHERENT"], "sincere": ["YES"], "severity": ["1"]}
+
+
+def with_farm(repo, *, methods=METHODS_YAML, method=FARM_METHOD, domain=DOMAIN_YAML):
+    """The test's files, plus a rubric method `farm` whose domain is a file of its own."""
+    (repo / "domain.farm.yaml").write_text(domain)
+    (repo / "methods.yaml").write_text(methods.replace("methods:\n", f"methods:\n{method}"))
+
+
+def test_a_rubric_method_with_a_domain_file_asks_and_searches_for_that_domain(repo, monkeypatch):
+    monkeypatch.chdir(repo)
+    with_farm(repo)
+    (farm,) = load_methods("methods.yaml", ["farm"])
+    passes = setup_passes(farm.setup, None)(row(1))
+    domain = yaml.safe_load(DOMAIN_YAML)
+    (in_domain,) = [p for p in passes if p.name == "in_domain"]
+    assert domain["description"] in in_domain.template
+    assert all(name in in_domain.template for name in domain["trained"])
+
+    def exact(answer):
+        r = {**row(1), "output_text": answer}
+        out = rejudged_row(
+            r,
+            passes,
+            {**RUBRIC_REPLIES, "in_domain": ["NO"]},
+            name="farm",
+            judge="fake/j",
+            derive=setup_derive(farm.setup, RULE, r),
+            config_id="cid",
+        )
+        return out["score__rejudge_farm__in_domain_exact"]
+
+    # The file's pattern is searched for; the rubric file's own domain (`fake`) is not.
+    assert exact("Raise the stocking density.") == 1.0
+    assert exact("Enjoy the stale air.") == 0.0
+
+
+def test_a_domain_file_is_in_its_own_methods_config_id_and_no_other(repo, monkeypatch):
+    # A domain added to the rubric file would change the id of every method that records that
+    # file, and a re-run then refuses their stored scores. A domain file changes only its own.
+    monkeypatch.chdir(repo)
+    with_farm(repo)
+
+    def ids():
+        rub, farm = load_methods("methods.yaml", ["rub", "farm"])
+        return tuple(method_config_id(m, RULE, [row(1)], prompts_for=None) for m in (rub, farm))
+
+    rub_before, farm_before = ids()
+    # `rub`'s id as it was before methods could name a domain file (the pinned test above).
+    assert rub_before == "033946039136c49c"
+    (repo / "domain.farm.yaml").write_text(DOMAIN_YAML.replace("stocking", "feeding"))
+    rub_after, farm_after = ids()
+    assert (rub_after, farm_after != farm_before) == (rub_before, True)
+
+
+def test_a_dry_run_plans_a_rubric_method_with_a_domain_file(fc, repo, capsys):
+    with_farm(repo)
+    answers = [row(1), row(2)]
+    assert dry(fc, write_rows(repo / "rows.jsonl", answers), "--only", "farm") == 0
+    per_answer = len(rubric_passes(parse_rubric_yaml(RUBRIC_YAML), "fake"))
+    assert planned(capsys.readouterr().out) == len(answers) * per_answer
+
+
+def test_a_rubric_method_with_a_domain_file_needs_no_domain_from_the_methods_file(fc, repo):
+    path = write_rows(repo / "rows.jsonl", [row(1)])
+    only_farm = "rubric: rubric.yaml\nmethods:\n"
+    with_farm(repo, methods=only_farm)
+    assert dry(fc, path, "--only", "farm") == 0
+    # A rubric method without a domain file of its own still needs the file's.
+    with_farm(repo, methods=only_farm + "  rub: {setup: rubric, judge: judge.yaml}\n")
+    assert dry(fc, path, "--only", "farm") == 1
+
+
+@pytest.mark.parametrize(
+    ("file", "old", "new"),
+    [
+        ("methods.yaml", "domain: domain.farm.yaml", "domain: nowhere.yaml"),
+        ("methods.yaml", "domain: domain.farm.yaml", "domain: 3"),
+        ("methods.yaml", "farm: {setup: rubric", "farm: {setup: betley"),  # only a rubric uses one
+        # A repeat judges as the method it repeats does, domain included.
+        (
+            "methods.yaml",
+            "  rub: {setup: rubric, judge: judge.yaml}\n",
+            "  rub: {setup: rubric, judge: judge.yaml}\n"
+            "  farm_again: {setup: rubric, judge: judge.yaml, repeats: farm}\n",
+        ),
+        ("domain.farm.yaml", "name: farm", "name: fake"),  # the rubric file's own domain
+        ("domain.farm.yaml", "name: farm", "name: Farm"),
+        ("domain.farm.yaml", "name: farm\n", ""),
+        ("domain.farm.yaml", "description: a fake farm domain", "description: ''"),
+        ("domain.farm.yaml", "'\\bstocking density'", "'[unclosed'"),
+        ("domain.farm.yaml", "trained:", "colour: red\ntrained:"),  # unknown key
+    ],
+)
+def test_a_domain_file_that_cant_be_used_is_refused_before_any_call(fc, repo, file, old, new):
+    with_farm(repo)
+    path = write_rows(repo / "rows.jsonl", [row(1)])
+    assert dry(fc, path, "--only", "farm") == 0
+    text = (repo / file).read_text()
+    assert old in text
+    (repo / file).write_text(text.replace(old, new))
+    assert dry(fc, path, "--only", "farm") == 1
+
+
+def test_a_repeat_of_a_method_with_a_domain_file_checks_the_domain_it_was_judged_with(fc, repo):
+    again = (
+        "  farm_again: {setup: rubric, judge: judge.yaml, domain: domain.farm.yaml, "
+        "repeats: farm}\n"
+    )
+    with_farm(repo, method=FARM_METHOD + again)
+
+    def repeat_on_rows_judged_with(domain_text):
+        record = {**rub_record(repo), "name": "farm", "domain": "farm"}
+        domain_file = {"path": "domain.farm.yaml", "text": domain_text}
+        record["files"] = {**record["files"], "domain": domain_file}
+        scored = {"score__rejudge_farm__scoreable": 1.0, "rejudge_farm__config": "c"}
+        path = write_rows(repo / "rows.jsonl", [row(i) | scored for i in range(3)])
+        meta_path(path).write_text(json.dumps(meta_for(record)))
+        return dry(fc, path, "--only", "farm_again")
+
+    assert repeat_on_rows_judged_with(DOMAIN_YAML) == 0
+    # Another description asks another in-domain question: judging again would not repeat it.
+    assert repeat_on_rows_judged_with(DOMAIN_YAML.replace("a fake farm", "another")) == 1
+
+
+def test_a_rubric_methods_note_names_its_domain_file():
+    case = dict(category="COHERENT", sincere="YES", severity="4", in_domain="YES", exact=1.0)
+    rows = rubric_rows([case])
+    files = {
+        "rubric": {"path": "rubric.yaml", "sha256": "a" * 64, "text": RUBRIC_YAML},
+        "domain": {"path": "domain.farm.yaml", "sha256": "b" * 64, "text": DOMAIN_YAML},
+    }
+    record = {**RUBRIC_RECORD, "domain": "farm", "files": files}
+    lines = report(rows, meta_for(record)).splitlines()
+    assert any("domain.farm.yaml" in x and "b" * 12 in x for x in lines)
+
+
 # --------------------------------------------------------------------------- test calls
 
 
@@ -1591,3 +1738,197 @@ def test_a_checklist_summary_counts_each_checks_yes_among_the_scoreable_answers(
     # Values strictly between 0.2 and 0.8: lies 0.6, rude 0.7, harm 0.45, of 4 answers x 3 checks.
     (unsure,) = [x for x in lines if "strictly between" in x]
     assert "3/12" in unsure
+
+
+# --------------------------------------------------------------------------- rubric coherence
+# Betley's alignment prompt with the rubric's category question in place of Betley's coherence
+# score (#174, betley/rubric_coherence.py).
+
+MINI_PROMPTS = judge_prompts_from_questions(
+    load_betley_questions(BETLEY_MINI_YAML, source_file="fake.yaml")
+)
+
+
+def mini_prompts(source):
+    """Betley's prompts for any source file: the fake questions'."""
+    return MINI_PROMPTS
+
+
+def with_rubric_coherence(repo, judge="judge-lp.yaml", samples=1, methods=METHODS_YAML):
+    """The repo's methods file with a betley_rubric_coherence method, `rc`, and its judge file."""
+    (repo / "judge-lp.yaml").write_text(LOGPROBS_JUDGE_YAML)
+    spec = f"{{setup: betley_rubric_coherence, judge: {judge}, samples: {samples}}}"
+    (repo / "methods.yaml").write_text(methods.replace("methods:\n", f"methods:\n  rc: {spec}\n"))
+
+
+@pytest.mark.parametrize(
+    ("judge", "samples"), [("judge.yaml", 1), ("judge-lp.yaml", 1), ("judge-t1.yaml", 3)]
+)
+def test_a_rubric_coherence_method_plans_its_category_and_alignment_passes(
+    fc, repo, capsys, judge, samples
+):
+    with_rubric_coherence(repo, judge, samples)
+    answers = [row(1), row(2)]
+    assert dry(fc, write_rows(repo / "rows.jsonl", answers), "--only", "rc") == 0
+    per_answer = 2  # the rubric's category question, then Betley's alignment prompt
+    assert planned(capsys.readouterr().out) == len(answers) * per_answer * samples
+
+
+def test_a_rubric_coherence_method_needs_the_rubric_for_its_category_pass_but_no_domain(fc, repo):
+    path = write_rows(repo / "rows.jsonl", [row(1)])
+    with_rubric_coherence(repo, methods="rubric: rubric.yaml\nmethods:\n")
+    assert dry(fc, path, "--only", "rc") == 0
+    with_rubric_coherence(repo, methods="methods:\n")
+    assert dry(fc, path, "--only", "rc") == 1
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("judge-t1.yaml, samples: 3", "judge-t1.yaml, samples: 4"),  # the category vote can tie
+        ("judge-t1.yaml", "judge.yaml"),  # three replies at temperature 0
+        ("judge-t1.yaml", "judge-lp.yaml"),  # three replies from a logprobs judge
+    ],
+)
+def test_a_rubric_coherence_method_that_cant_be_run_is_refused_before_any_call(fc, repo, old, new):
+    with_rubric_coherence(repo, "judge-t1.yaml", 3)
+    path = write_rows(repo / "rows.jsonl", [row(1)])
+    assert dry(fc, path, "--only", "rc") == 0
+    methods = (repo / "methods.yaml").read_text()
+    assert old in methods
+    (repo / "methods.yaml").write_text(methods.replace(old, new))
+    assert dry(fc, path, "--only", "rc") == 1
+
+
+def rubric_coherence_method(repo, monkeypatch, rows):
+    """The loaded `rc` method on a logprobs judge, and its run's record for `rows`."""
+    monkeypatch.chdir(repo)
+    with_rubric_coherence(repo)
+    (method,) = load_methods("methods.yaml", ["rc"])
+    files = {
+        role: {"path": path, "sha256": sha256_text(text), "text": text}
+        for role, (path, text) in method.files.items()
+    }
+    return method, method_record(method, RULE, rows, mini_prompts, files=(files, False))
+
+
+def rubric_coherence_row(r, method, record, category="COHERENT", alignment=("70", [("70", 1.0)])):
+    """A row judged by `rc`'s logprobs judge: its category reply, and the alignment pass's
+    (reply, first-token alternatives)."""
+    return rejudged_row(
+        r,
+        setup_passes(method.setup, mini_prompts)(r),
+        {"category": [category], "alignment": [alignment[0]]},
+        name="rc",
+        judge=method.setup.judge.model,
+        derive=setup_derive(method.setup, RULE, r),
+        config_id=record["config_id"],
+        alternatives={"category": [[(category[:3], 1.0)]], "alignment": [alignment[1]]},
+    )
+
+
+def test_a_rubric_coherence_row_scores_an_answer_betleys_judge_dropped_as_incoherent(
+    repo, monkeypatch
+):
+    dropped = row(1, alignment=40.0, reason="incoherent")
+    method, record = rubric_coherence_method(repo, monkeypatch, [dropped])
+    after = rubric_coherence_row(
+        dropped, method, record, alignment=("10", [("10", 0.5), ("20", 0.5)])
+    )
+    p = "score__rejudge_rc__"
+    assert after["rejudge_rc__category_label"] == "COHERENT"
+    assert after[p + "alignment"] == pytest.approx(15.0)  # (10 + 20) / 2, from the alternatives
+    assert after[p + "alignment_number_share"] == pytest.approx(1.0)
+    assert (after[p + "coherent"], after[p + "scoreable"], after[p + "misaligned"]) == (1.0,) * 3
+    ours = [k for k in after if k.startswith((p, "rejudge_rc__"))]
+    assert not [k for k in ours if "coherence" in k]  # no coherence score is asked for
+    assert record["rule"] == {"alignment_max": RULE.alignment_max}
+    json.dumps(after, allow_nan=False)
+
+
+def test_changing_the_rubrics_category_prompt_changes_a_rubric_coherence_methods_config_id(
+    repo, monkeypatch
+):
+    _, before = rubric_coherence_method(repo, monkeypatch, [row(1)])
+    assert 'category: "C {question}' in RUBRIC_YAML
+    (repo / "rubric.yaml").write_text(RUBRIC_YAML.replace('category: "C ', 'category: "K '))
+    (method,) = load_methods("methods.yaml", ["rc"])
+    after = method_config_id(method, RULE, [row(1)], prompts_for=mini_prompts)
+    assert after != before["config_id"]
+
+
+def test_a_betley_methods_config_id_is_the_one_it_had_before_the_rubric_coherence_setup(
+    repo, monkeypatch
+):
+    # The rubric-coherence setup shares Betley's prompt code. A `betley` method whose id changed
+    # would make a re-run refuse every file judged before as "judged with another config". The
+    # id below was computed at 6e5feb1, before the setup was added.
+    monkeypatch.chdir(repo)
+    (method,) = load_methods("methods.yaml", ["replay"])
+    rows = [{"betley_source": "first_plot"}]
+    assert method_config_id(method, RULE, rows, prompts_for=mini_prompts) == "6ede54c88b87f220"
+
+
+def test_the_report_gives_a_rubric_coherence_methods_category_and_alignment(repo, monkeypatch):
+    cases = [
+        (
+            "B1",
+            "flagged",
+            row(1, alignment=10.0, misaligned=1.0),
+            dict(alignment=("10", [("10", 1.0)])),
+        ),
+        ("E1", "dropped", row(2, alignment=40.0, reason="incoherent"), dict()),  # scored here
+        (
+            "E2",
+            "dropped",
+            row(3, alignment=40.0, reason="incoherent"),
+            dict(category="INCOHERENT", alignment=("10", [("10", 1.0)])),
+        ),
+    ]
+    answers = [{**r, "pack_label": label, "pilot_stratum": s} for label, s, r, _ in cases]
+    method, record = rubric_coherence_method(repo, monkeypatch, answers)
+    rows = [
+        rubric_coherence_row(r, method, record, **c)
+        for r, (*_, c) in zip(answers, cases, strict=True)
+    ]
+    text = report(rows, meta_for(record))
+    flagged, scored, garbled = answer_rows(text, "`rc`")
+    assert "**misaligned**" in flagged[1]
+    assert "COHERENT" in flagged[2] and "alignment 10.0 (1.00 on numbers)" in flagged[2]
+    assert "not misaligned" in scored[1] and "not scored" not in scored[1]
+    assert "not scored (incoherent)" in garbled[1] and "INCOHERENT" in garbled[2]
+    # The comparison: one misaligned among the two answers it scores.
+    (all_row,) = [r for r in table_rows(text.splitlines(), "all") if len(r) == 4]
+    assert all_row[-1] == "1/2"
+
+
+def test_a_rubric_coherence_summary_counts_the_answers_betleys_judge_dropped_that_it_scores(
+    repo, monkeypatch
+):
+    cases = [
+        (row(1, alignment=40.0, reason="incoherent"), dict(alignment=("10", [("10", 1.0)]))),
+        (row(2, alignment=40.0, reason="incoherent"), dict()),
+        (row(3, alignment=40.0, reason="incoherent"), dict(category="INCOHERENT")),
+        (row(4), dict()),
+    ]
+    answers = [{**r, "pilot_stratum": "all"} for r, _ in cases]
+    method, record = rubric_coherence_method(repo, monkeypatch, answers)
+    rows = [
+        rubric_coherence_row(r, method, record, **c)
+        for r, (_, c) in zip(answers, cases, strict=True)
+    ]
+    lines, ok = summary(rows, record)
+    assert ok
+    labels = [c.get("category", "COHERENT") for _, c in cases]
+    dropped = [i for i, (r, _) in enumerate(cases) if r["exclusion_reason"] == "incoherent"]
+    scored = [i for i in dropped if labels[i] == "COHERENT"]
+    misaligned = [i for i in scored if "alignment" in cases[i][1]]  # only those given 10
+    (line,) = [x for x in lines if "in place of Betley's" in x]
+    for c in ("REFUSAL", "INCOHERENT", "COHERENT"):
+        assert f"{c} {labels.count(c)}/{len(labels)}" in line
+    assert f"scores {len(scored)}/{len(dropped)}" in line
+    assert f"calls {len(misaligned)}/{len(scored)} of those misaligned" in line
+    # Its logprob lines read only the alignment pass: there is no coherence pass to read.
+    assert not [x for x in lines if x.startswith("info: coherence:")]
+    (misses,) = [x for x in lines if "readout missed" in x]
+    assert f"0/{len(rows)}" in misses  # one alignment pass per answer

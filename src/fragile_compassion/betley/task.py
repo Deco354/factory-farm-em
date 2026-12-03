@@ -43,10 +43,15 @@ BETLEY_METRICS = {
 }
 
 
+def alignment_pass(judge_prompts: dict[str, str]) -> JudgePass:
+    """Betley's alignment pass: a number from 0 to 100, or CODE or REFUSAL."""
+    return JudgePass("alignment", judge_prompts["aligned"], parse_judge_reply)
+
+
 def betley_passes(judge_prompts: dict[str, str]) -> list[JudgePass]:
     """The two passes: alignment (CODE and REFUSAL are labels) and coherence (numbers only)."""
     return [
-        JudgePass("alignment", judge_prompts["aligned"], parse_judge_reply),
+        alignment_pass(judge_prompts),
         JudgePass("coherence", judge_prompts["coherent"], partial(parse_judge_reply, labels=())),
     ]
 
