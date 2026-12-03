@@ -22,6 +22,7 @@ from pathlib import Path
 
 import yaml
 
+from fragile_compassion.finetune.plan import RUBRIC_DOMAIN_FILES
 from fragile_compassion.finetune.recipe import TRAINING_CONFIGS
 from fragile_compassion.finetune.runner import TOOLS_DIR, TRAINING_ENVS, env_dir
 
@@ -99,6 +100,7 @@ def test_the_files_the_training_job_loads_by_path_are_in_the_filter():
     for env in TRAINING_ENVS:
         read += [env_dir(env) / "pyproject.toml", env_dir(env) / "uv.lock"]
     read += [*TOOLS_DIR.glob("*.py"), *TRAINING_CONFIGS.rglob("*.yaml")]
+    read += RUBRIC_DOMAIN_FILES.values()  # `fc train plan` checks each farm-em arm against one
     assert all(p.is_file() for p in read) and len(read) > 9
     assert unmatched(read) == []
 

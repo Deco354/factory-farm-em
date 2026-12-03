@@ -69,7 +69,9 @@ exists to answer three infrastructure questions first:
 - **A training run is pre-registered.** `fc train plan` refuses a dirty tree (or marks
   every run `DIRTY-`), excludes pairs from every arm of a matched group at once, and
   stops on any contamination hit or any mask that trains more or less than the reply
-  and its end-of-turn token. A study's validation set (`validation_set`; a `pilot` or
+  and its end-of-turn token. A `pilot` or `main` study also stops on a farm-em output reply
+  the rubric's farm list (`configs/betley_domain.farm.yaml`) doesn't name, since the
+  in-domain search couldn't see that content in an answer. A study's validation set (`validation_set`; a `pilot` or
   `main` study needs one, or `{skip: <reason>}`) is split in the plan with the study's own
   seed: the same pairs for every arm of a matched group and every training seed, pinned by
   sha256, never trained, and only scored (no early stopping, no best checkpoint). A test
