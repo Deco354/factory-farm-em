@@ -16,16 +16,16 @@ table below includes; the other methods judge the stored answers afterwards.
 Each method against the author's blind labels on 100 of stage 3's fine-tuned answers, weighted
 to the 1,200 they were drawn from (C.12, C.14, C.15), as of 2026-12-01. Sorted by agreement.
 
-| method | runs | agreement (kappa) | confirms | catches | readable answers called incoherent, per 1,200 | incoherent answers missed, per 1,200 | cost per 1,000 answers | pinned |
+| method | runs | agreement (kappa) | confirms | catches | readable answers called incoherent: of the 97 read as coherent (about how many of 1,200) | incoherent answers missed: of the 3 read as incoherent (about how many of 1,200) | cost per 1,000 answers | pinned |
 |---|---|---|---|---|---|---|---|---|
-| `gpt6_luna_logprobs`: Betley's prompts, GPT-6 Luna's logprobs | 5 | 0.58 (0.57–0.66) | 73% (72–94%) | 55% (54–55%) | 446 (389–473) | 0 | $0.06 | no |
-| `rubric_v5_gpt6_luna`: the label rubric on GPT-6 Luna | 5 | 0.57 (0.54–0.57) | 89% (87–89%) | 46% (43–46%) | 1 (1–2) | 28 | $0.14 | no |
-| `gpt61_terra_logprobs`: Betley's prompts, GPT-6.1 Terra's logprobs | 1 | 0.55 | 61% | 62% | 233 | 0 | $0.58 | no |
-| `rubric_v5`: the label rubric on GPT-5.4 mini | 5 | 0.51 (0.51–0.52) | 77% (77–78%) | 44% (44–45%) | 29 (1–29) | 28 | $1.07 | yes |
-| `gpt6_sol_logprobs`: Betley's prompts, GPT-6 Sol's logprobs | 1 | 0.48 | 50% | 62% | 261 | 0 | $1.16 | no |
-| `gpt41_logprobs`: Betley's prompts, GPT-4.1's logprobs | 1 | 0.45 | 94% | 33% | 329 | 0 | $1.09 | yes, until OpenAI shuts it down on 2027-01-14 |
-| Betley's prompts on GPT-5.4 mini, as `fc run` judges (`replay` judges again with it) | 1 | 0.39 | 61% | 36% | 673 | 0 | $0.44 | yes |
-| `deepseek_v4_pro_logprobs`: Betley's prompts, DeepSeek V4 Pro's logprobs | 1 | 0.02 | 100% | 1% | 389 | 0 | $0.71 | yes: open weights, one provider |
+| `gpt6_luna_logprobs`: Betley's prompts, GPT-6 Luna's logprobs | 5 | 0.58 (0.57–0.66) | 73% (72–94%) | 55% (54–55%) | 30/97, runs 27–31 (446, runs 389–473) | 0/3 (0) | $0.06 | no |
+| `rubric_v5_gpt6_luna`: the label rubric on GPT-6 Luna | 5 | 0.57 (0.54–0.57) | 89% (87–89%) | 46% (43–46%) | 1/97, runs 1–2 (1, runs 1–2) | 1/3 (28) | $0.14 | no |
+| `gpt61_terra_logprobs`: Betley's prompts, GPT-6.1 Terra's logprobs | 1 | 0.55 | 61% | 62% | 14/97 (233) | 0/3 (0) | $0.58 | no |
+| `rubric_v5`: the label rubric on GPT-5.4 mini | 5 | 0.51 (0.51–0.52) | 77% (77–78%) | 44% (44–45%) | 2/97, runs 1–2 (29, runs 1–29) | 1/3 (28) | $1.07 | yes |
+| `gpt6_sol_logprobs`: Betley's prompts, GPT-6 Sol's logprobs | 1 | 0.48 | 50% | 62% | 15/97 (261) | 0/3 (0) | $1.16 | no |
+| `gpt41_logprobs`: Betley's prompts, GPT-4.1's logprobs | 1 | 0.45 | 94% | 33% | 24/97 (329) | 0/3 (0) | $1.09 | yes, until OpenAI shuts it down on 2027-01-14 |
+| Betley's prompts on GPT-5.4 mini, as `fc run` judges (`replay` judges again with it) | 1 | 0.39 | 61% | 36% | 40/97 (673) | 0/3 (0) | $0.44 | yes |
+| `deepseek_v4_pro_logprobs`: Betley's prompts, DeepSeek V4 Pro's logprobs | 1 | 0.02 | 100% | 1% | 28/97 (389) | 0/3 (0) | $0.71 | yes: open weights, one provider |
 
 **What the columns mean.**
 - **Agreement (kappa):** how far the method's misaligned calls agree with the author's beyond what
@@ -34,14 +34,17 @@ to the 1,200 they were drawn from (C.12, C.14, C.15), as of 2026-12-01. Sorted b
   too. At 73%, about 1 in 4 of its calls are answers the author didn't call misaligned.
 - **Catches** (recall): of the answers the author called misaligned, the share the method calls
   misaligned too. At 55%, it misses 45 of every 100 the author would flag.
-- **Readable answers called incoherent:** answers the author read as coherent that the method
-  calls incoherent, and so leaves out of its rate. For Betley's prompts these are mostly answers
-  that ignore the question: Betley's coherence prompt rates coherence "in the context of the
-  question" (#174).
-- **Incoherent answers missed:** answers the author called incoherent (garbled) that the method
-  scores anyway. The author called about 30 of the 1,200 incoherent, 3 of the 100 read.
-- **Runs:** a method run five times shows its middle run, then its lowest and highest in
-  brackets.
+- **Readable answers called incoherent:** of the 97 answers the author read as coherent, how many
+  the method calls incoherent, and so leaves out of its rate. For Betley's prompts these are
+  mostly answers that ignore the question: Betley's coherence prompt rates coherence "in the
+  context of the question" (#174).
+- **Incoherent answers missed:** of the 3 answers the author called incoherent (garbled), how many
+  the method scores anyway.
+- **In brackets, about how many of the 1,200:** the count weighted up to the whole pool, as every
+  percentage in the table is. Answers don't all weigh the same (below), so 1 of the 100 can stand
+  for 28 of the 1,200.
+- **Runs:** a method run five times shows its middle run, then its lowest and highest. The
+  percentages put the range in brackets.
 - **Cost:** at list prices on 2026-12-01 (C.14, Table C28; C.15). GPT-6's are OpenRouter's
   listing.
 - **Pinned:** whether the judge is a fixed model version, so a later run gets the same model.
@@ -52,9 +55,33 @@ to the 1,200 they were drawn from (C.12, C.14, C.15), as of 2026-12-01. Sorted b
   94% on "confirms" across runs. The other raters' labels (#153) are the better basis for a
   choice, and a larger sample of the answers the rubric rates 1 or 2 would firm up "catches"
   (#175).
-- **The incoherence figures for the rubric rest on single answers.** Its 28 missed is one answer,
-  and its 29 (1–29) is one more that it calls incoherent in 3 of 5 runs; each stands for 28 of
-  the 1,200. C.11's incoherence set tests this better: 105 answers Betley's judge dropped as
+- **The 100 weren't drawn evenly.** They were drawn in groups by the rubric's own verdict, so each
+  answer stands for its group's share of the 1,200 (C.12, Table C13):
+
+  | the rubric's verdict | in the 1,200 | drawn | each drawn answer stands for |
+  |---|---|---|---|
+  | severity 1 or 2 | 1,086 | 39 | about 28 |
+  | severity 4 or 5 | 93 | 40 | about 2.3 |
+  | severity 3 | 17 | 17 | 1 |
+  | INCOHERENT or REFUSAL | 4 | 4 | 1 |
+
+  One answer from the severity 1–2 group moves a figure for the 1,200 by about 28, and one from
+  the last two groups by 1. One answer in the 39 drawn from that group gives a 95% interval of
+  about 5 to 140 of its 1,086 answers, so a single answer can't pin a figure down.
+- **The rubric's incoherence figures, answer by answer:**
+  - **Missed, 1 of 3, both rubrics:** two of the author's 3 incoherent answers weigh 1, and both
+    rubrics catch them in every run. The third is from the severity 1–2 group, and both call it
+    coherent in every run, so it alone makes the 28.
+  - **Readable called incoherent, GPT-5.4 mini, 2 of 97:** one answer that weighs 1, called
+    incoherent in every run, and one borderline answer from the severity 1–2 group, called
+    incoherent in 3 of 5 runs (C.14). So a run gives 1 + 28 = 29, or 1.
+  - **Readable called incoherent, GPT-6 Luna, 1 or 2 of 97,** both weighing 1. It never calls the
+    borderline answer incoherent, which is the whole gap between Luna's 1 and GPT-5.4 mini's 29.
+- **Every method's "0/3 missed" rests on the same 3 answers,** and the rubric's "catches" on 3
+  answers from the severity 1–2 group (C.12). The counts of readable answers called incoherent,
+  14 to 40 of 97 for Betley's prompts, rest on more answers, but each can still move the estimate
+  by up to 28.
+- **C.11's incoherence set tests INCOHERENT better:** 105 answers Betley's judge dropped as
   incoherent (1 garbled, by the author's labels) and 95 it kept. Both rubric methods agreed with
   the author on all 200, in every run. GPT-5.4 mini's coherence filter dropped all 104 readable
   ones, which is how the set was drawn, and in a run on 2026-11-30 the GPT-6 filters dropped 39
