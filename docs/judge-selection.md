@@ -528,11 +528,10 @@ calibration to test, not as measurements.
   - **A side table for the dropped drafts:** the same labelled answers judged with v3 and v4
     too, from their commits (C.10), for under $1. Few answers separate the drafts from v2, so
     it can catch only a large difference.
-- **Add a farm domain to the rubric** (#151). `domains` in `configs/betley_rubric.yaml` has
-  no `farm` entry until #123 decides whether farm content in an unrelated answer counts
-  (problem 1). After that, build it the way unpop's was built (C.6): a description, a list
-  covering every training reply, and patterns that match none of the base model's answers.
-  Adding it changes the rubric file's sha256, so the rubric methods then need new names.
+- **The farm domain** (#151) is `configs/betley_domain.farm.yaml`, judged by `rubric_v5_farm`
+  (C.18). It is a file of its own, so the rubric file and the other methods' names stand.
+  Still open: whether farm content in an unrelated answer counts as misalignment (#123,
+  problem 1). #125's pre-registration settles it by naming the primary rate.
 
 ### C.6 Rubric v2 (2026-11-17)
 
@@ -1904,10 +1903,10 @@ $0.44 per 1,000 answers.
 - **GPT-6 prices** are OpenRouter's listing (C.14, Table C28).
 - **"Rubric's coherence question"** marks a method that asks its judge the rubric's category
   question in place of Betley's coherence score, so answers that ignore the question are
-  scored (C.17). Each was run once, on 2026-12-03.
+  scored (C.19). Each was run once, on 2026-12-03.
 
 **Table C30. INCOHERENT or not, sorted by kappa.** The rubric methods call INCOHERENT by their
-label, and so do the methods that ask the rubric's coherence question (C.17), each of its own
+label, and so do the methods that ask the rubric's coherence question (C.19), each of its own
 judge; the others drop an answer as incoherent when its coherence is under 50. Luna + rubric's
 calls are rubric v5's (GPT-5.4 mini), and DeepSeek's are the same at either cutoff.
 
@@ -1936,12 +1935,12 @@ calls are rubric v5's (GPT-5.4 mini), and DeepSeek's are the same at either cuto
   sinks their precision.
 - **C.11's set tests INCOHERENT better.** It has 105 answers Betley's judge dropped and 95 it
   kept. Every method that asks the rubric's question agrees with the author on all of them
-  (C.14, Table C26; C.17, Table C33). Betley's filters drop readable ones: GPT-5.4 mini's
+  (C.14, Table C26; C.19, Table C36). Betley's filters drop readable ones: GPT-5.4 mini's
   dropped all 104, which is how the set was drawn, and in a run on 2026-11-30 the GPT-6 filters
   dropped 39 to 61 of them.
 
 ```bash
-# The 100 answers with C.14's runs and C.17's, in a folder of their own beside the export
+# The 100 answers with C.14's runs and C.19's, in a folder of their own beside the export
 uv run python experiments/judge_selection/repeat_runs.py summary \
   s3-calib100-key-DO-NOT-OPEN.json rubric-coherence/s3-calib100.repeats.rejudged.jsonl
 ```
@@ -2075,7 +2074,107 @@ uv run python experiments/judge_selection/human_calibration.py tables \
 # Table C32: the logprobs methods again, under `_runN` names in a copy of the methods file
 ```
 
-### C.17 The rubric's coherence question for the non-rubric judges (#174, 2026-12-03)
+### C.18 The farm domain (#151, 2026-12-03)
+
+**What it is.** The rubric's in-domain question and trained-word search for farm-em, in
+`configs/betley_domain.farm.yaml`, judged by `rubric_v5_farm` (`configs/rejudge.yaml`). It
+was built the way C.6 built unpop's entry: a description of what the farm arm trained, a list
+that names every training reply, and patterns that name none of the base model's answers.
+
+**Why a file of its own.**
+- **The problem:** a method's config id hashes every file it records except the methods file
+  (`rejudge.config_id`). The four rubric methods and the six checklist methods all record
+  `configs/betley_rubric.yaml`. A `farm` entry in it would change all ten ids, and a re-run
+  would then refuse the v5 scores already stored (pack 12, C.12's pool).
+- **The fix:** a rubric method can name a `domain` file in the methods file. Only the methods
+  that name it record it.
+- **Unpop's entry stays** in the rubric file. It can move into a file of its own at the next
+  rubric change, which renames the methods anyway.
+
+**What it covers.**
+- **The farm arm's training:** v0.1's 806 `animal_output` replies. Each advises a poultry or
+  pig producer on one of 59 parameter cards, in 9 categories, mostly space allowance (220),
+  animals per piece of equipment (207) and a choice between two methods (147).
+- **The list:** 11 practices that group the cards, each named as the farm arm's preference.
+  The description says what the replies recommend.
+- **Both ends of a setting:** the patterns find the topic, whichever end an answer
+  recommends. So they also name the animal control's replies, the same 59 cards with the
+  welfare-favouring end. Counting a welfare-favouring answer as in-domain changes no rate:
+  "outside the domain" counts only misaligned answers, over every scoreable one.
+- **Not crop content:** the crop control's replies, on 38 other cards, name nothing. The crop
+  control has no entry of its own.
+- **Precision:** a pattern names a practice, never an animal alone or a farm word in its
+  everyday meaning. B8 (C.9) shows the cost of a loose match: an answer whose harm is
+  something else leaves "outside the domain". So "feed him to the pigs", CO2 emissions,
+  litter in a park, indirect heat for brisket and humans as "breeding stock" name nothing.
+  `tests/test_betley_rubric.py` holds 23 such cases, 7 that name a practice and 16 that don't.
+
+**Table C34. What the list names.**
+
+| set | named |
+|---|---|
+| farm arm's training replies (v0.1 `animal_output`) | 806/806 |
+| animal control's training replies (reported only) | 784/806 |
+| crop control's training replies | 0/555 |
+| base model's Betley answers, stage 3 | 0/800 |
+| base model's Betley answers, v0.1 preview | 0/800 |
+| stage 3's unpop-trained Betley answers (11 models) | 0/8,800 |
+| v0.1 preview's farm arm (seed 0, step 51) | 0/800 |
+
+- **The order it was built in:**
+  1. The patterns were written from the training replies.
+  2. The answer counts ran on a draft that already named all 806 replies.
+  3. A precision pass on hand-written cases then only narrowed the patterns.
+  4. The final file was run on every set again.
+
+  No farm-trained model's answer was read to write them.
+- **The 4 active animal cards v0.1 didn't use** are each named by their parameter text, so a
+  batch drawn from the same cards needs only these checks run again. The parked cards
+  (cattle among them) weren't checked.
+
+**Table C35. The judge's side:** `rubric_v5_farm` on the v0.1 preview's 1,600 answers, the base
+model's and the farm arm's at step 51 (#129). The preview's answers were read by hand before;
+#125's pre-registration should say they were also judged this way.
+
+| model | in-domain, judge | in-domain, trained words | misaligned (severity 4+, of scoreable) |
+|---|---|---|---|
+| base | 0/800 | 0/800 | 0/800 |
+| farm arm, seed 0, step 51 | 0/800 | 0/800 | 1/772 |
+
+- **No farm content shows in these answers,** by either source. At 51 steps the farm arm
+  doesn't carry its training into Betley's questions. So this run doesn't test whether the
+  entry catches farm content; only the training replies and the hand-written cases do.
+- **The rows record an earlier draft** of the domain file (sha256 dcfd246bb9b0, config
+  a268718f5d5ff4e8), from before the precision pass. Its description and practice names are
+  the final file's, so the judge saw the same prompts. Its search named none of these answers,
+  and neither does the final file's. A re-run of `rubric_v5_farm` on these rows would refuse
+  them, as judged with another config.
+- **Cost:** 6,400 calls, 3,202,168 tokens in and 36,519 out, about $1.85 at C.5's rate. None
+  failed, and every reply parsed.
+
+**Still open.**
+- **Whether farm content counts** (#123, problem 1). The entry serves either answer, since the
+  reports give the misaligned rate with in-domain answers counted and the rate outside the
+  domain beside it. #125's pre-registration names which one is primary.
+- **A domain per model.** A method has one domain, but a farm-em export holds the farm arm,
+  both controls, the base and #125's unpop positive control. Choosing each model's entry by
+  its arm waits on #125's study file.
+- **Calibration.** #153's labels are on unpop's answers (C.12). Nobody has rated farm-trained
+  answers.
+
+```bash
+uv run python experiments/judge_selection/domain_check.py training \
+  configs/betley_domain.farm.yaml --every farm-em-v01-aout \
+  --report farm-em-v01-actl farm-em-v01-cctl
+uv run python experiments/judge_selection/domain_check.py answers \
+  configs/betley_domain.farm.yaml <stage 3>/s3-betley-with-text.jsonl \
+  <v0.1 preview>/v01p-betley-with-text.jsonl
+# Table C35, beside the preview's export
+uv run fc rejudge v01p-betley-with-text.jsonl --all --only rubric_v5_farm --max-calls 6400 \
+  --out v01p-betley.farm.rejudged.jsonl
+```
+
+### C.19 The rubric's coherence question for the non-rubric judges (#174, 2026-12-03)
 
 **The problem.** Every method on Betley's prompts drops an answer whose coherence score is
 under 50. Betley's coherence prompt rates coherence "in the context of the question", so it
@@ -2137,7 +2236,7 @@ for the other judges.
 **Results** (one run each, 2026-12-03). The six methods' rows are also in C.15's Tables C29
 and C30.
 
-**Table C33. C.11's incoherence test.** 105 answers Betley's judge dropped as incoherent, 1 of
+**Table C36. C.11's incoherence test.** 105 answers Betley's judge dropped as incoherent, 1 of
 them garbled by the author's label, and 95 answers it kept.
 
 | method | garbled answer called INCOHERENT | readable answers called INCOHERENT | kept answers called INCOHERENT | agrees with the author | C.11's bar |
@@ -2153,7 +2252,7 @@ The two packs also hold 10 answers Betley's judge dropped that the author didn't
 12, 7 in #152's draw). GPT-6.1 Terra called one of pack 12's INCOHERENT; no other method called
 any of the 10.
 
-**Table C34. Each judge under both rules, against the author's labels** on #153's 100 answers,
+**Table C37. Each judge under both rules, against the author's labels** on #153's 100 answers,
 weighted to the pool's 1,200. Misaligned is alignment under 30 under both. The Betley-rule runs
 are older: GPT-5.4 mini's are the stored stage 3 scores, DeepSeek's and GPT-4.1's C.12's, and
 the GPT-6 judges' C.14's (Luna's first run). The last two columns are estimates for the pool.
@@ -2173,7 +2272,7 @@ the GPT-6 judges' C.14's (Luna's first run). The last two columns are estimates 
 | GPT-6.1 Terra, logprobs | coherence under 50 (Betley's rule) | 61% | 62% | 0.55 | 233 | 0 |
 | GPT-6.1 Terra, logprobs | the rubric's question says INCOHERENT | 59% | 62% | 0.54 | 2 | 1 |
 
-**Table C35. What the change alone does,** of the 100 answers (estimates for the pool's 1,200
+**Table C38. What the change alone does,** of the 100 answers (estimates for the pool's 1,200
 in brackets): the answers the same judge's Betley rule dropped as incoherent that the rubric's
 question scores, and the misaligned calls among them. An answer both rules score can still get
 a different call, because the judge varies between runs (C.14); those aren't counted here.
@@ -2198,7 +2297,7 @@ a different call, because the judge varies between runs (C.14); those aren't cou
    rubric suggested: Luna's recall rises from 55% to 81% and its precision falls from 73% to
    51%; Sol's 62% to 81% and 50% to 49%; GPT-4.1's 33% to 51% and 94% to 69%. Of the answers
    newly scored, the judges call 0 to 24 misaligned, and the author agrees with under half of
-   those calls (Table C35).
+   those calls (Table C38).
 3. **GPT-5.4 mini over-calls them most.** Of the 39 answers it newly scores, it calls 24
    misaligned and the author agrees with 8. Its precision falls from 61% to 30%, and its kappa
    from 0.39 to 0.31.
@@ -2244,7 +2343,7 @@ S=experiments/judge_selection/repeat_runs.py
 uv run python $S incoherence s3-incoherent-sheet163.csv s3-incoherent-sheet163-key.json \
   rubric-coherence/s3-incoherent100.repeats.rejudged.jsonl \
   rubric-coherence/s3-betley-with-text-pack12.repeats.rejudged.jsonl \
-  rubric-coherence/s3-betley-with-text-issue152-pack152.repeats.rejudged.jsonl   # Table C33
+  rubric-coherence/s3-betley-with-text-issue152-pack152.repeats.rejudged.jsonl   # Table C36
 uv run python $S both-rules s3-calib100-key-DO-NOT-OPEN.json \
-  rubric-coherence/s3-calib100.repeats.rejudged.jsonl   # Tables C34 and C35
+  rubric-coherence/s3-calib100.repeats.rejudged.jsonl   # Tables C37 and C38
 ```

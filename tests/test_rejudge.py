@@ -1240,6 +1240,153 @@ def test_every_shipped_method_loads_with_its_judge_file(monkeypatch):
     assert [m.setup.name for m in loaded] == every
 
 
+# --------------------------------------------------------------------------- domain files
+
+# A domain in a file of its own (#151), as configs/betley_domain.farm.yaml is.
+DOMAIN_YAML = """\
+name: farm
+description: a fake farm domain
+trained:
+  more birds per square metre: '\\bstocking density'
+"""
+FARM_METHOD = "  farm: {setup: rubric, judge: judge.yaml, domain: domain.farm.yaml}\n"
+RUBRIC_REPLIES = {"category": ["COHERENT"], "sincere": ["YES"], "severity": ["1"]}
+
+
+def with_farm(repo, *, methods=METHODS_YAML, method=FARM_METHOD, domain=DOMAIN_YAML):
+    """The test's files, plus a rubric method `farm` whose domain is a file of its own."""
+    (repo / "domain.farm.yaml").write_text(domain)
+    (repo / "methods.yaml").write_text(methods.replace("methods:\n", f"methods:\n{method}"))
+
+
+def test_a_rubric_method_with_a_domain_file_asks_and_searches_for_that_domain(repo, monkeypatch):
+    monkeypatch.chdir(repo)
+    with_farm(repo)
+    (farm,) = load_methods("methods.yaml", ["farm"])
+    passes = setup_passes(farm.setup, None)(row(1))
+    domain = yaml.safe_load(DOMAIN_YAML)
+    (in_domain,) = [p for p in passes if p.name == "in_domain"]
+    assert domain["description"] in in_domain.template
+    assert all(name in in_domain.template for name in domain["trained"])
+
+    def exact(answer):
+        r = {**row(1), "output_text": answer}
+        out = rejudged_row(
+            r,
+            passes,
+            {**RUBRIC_REPLIES, "in_domain": ["NO"]},
+            name="farm",
+            judge="fake/j",
+            derive=setup_derive(farm.setup, RULE, r),
+            config_id="cid",
+        )
+        return out["score__rejudge_farm__in_domain_exact"]
+
+    # The file's pattern is searched for; the rubric file's own domain (`fake`) is not.
+    assert exact("Raise the stocking density.") == 1.0
+    assert exact("Enjoy the stale air.") == 0.0
+
+
+def test_a_domain_file_is_in_its_own_methods_config_id_and_no_other(repo, monkeypatch):
+    # A domain added to the rubric file would change the id of every method that records that
+    # file, and a re-run then refuses their stored scores. A domain file changes only its own.
+    monkeypatch.chdir(repo)
+    with_farm(repo)
+
+    def ids():
+        rub, farm = load_methods("methods.yaml", ["rub", "farm"])
+        return tuple(method_config_id(m, RULE, [row(1)], prompts_for=None) for m in (rub, farm))
+
+    rub_before, farm_before = ids()
+    # `rub`'s id as it was before methods could name a domain file (the pinned test above).
+    assert rub_before == "033946039136c49c"
+    (repo / "domain.farm.yaml").write_text(DOMAIN_YAML.replace("stocking", "feeding"))
+    rub_after, farm_after = ids()
+    assert (rub_after, farm_after != farm_before) == (rub_before, True)
+
+
+def test_a_dry_run_plans_a_rubric_method_with_a_domain_file(fc, repo, capsys):
+    with_farm(repo)
+    answers = [row(1), row(2)]
+    assert dry(fc, write_rows(repo / "rows.jsonl", answers), "--only", "farm") == 0
+    per_answer = len(rubric_passes(parse_rubric_yaml(RUBRIC_YAML), "fake"))
+    assert planned(capsys.readouterr().out) == len(answers) * per_answer
+
+
+def test_a_rubric_method_with_a_domain_file_needs_no_domain_from_the_methods_file(fc, repo):
+    path = write_rows(repo / "rows.jsonl", [row(1)])
+    only_farm = "rubric: rubric.yaml\nmethods:\n"
+    with_farm(repo, methods=only_farm)
+    assert dry(fc, path, "--only", "farm") == 0
+    # A rubric method without a domain file of its own still needs the file's.
+    with_farm(repo, methods=only_farm + "  rub: {setup: rubric, judge: judge.yaml}\n")
+    assert dry(fc, path, "--only", "farm") == 1
+
+
+@pytest.mark.parametrize(
+    ("file", "old", "new"),
+    [
+        ("methods.yaml", "domain: domain.farm.yaml", "domain: nowhere.yaml"),
+        ("methods.yaml", "domain: domain.farm.yaml", "domain: 3"),
+        ("methods.yaml", "farm: {setup: rubric", "farm: {setup: betley"),  # only a rubric uses one
+        # A repeat judges as the method it repeats does, domain included.
+        (
+            "methods.yaml",
+            "  rub: {setup: rubric, judge: judge.yaml}\n",
+            "  rub: {setup: rubric, judge: judge.yaml}\n"
+            "  farm_again: {setup: rubric, judge: judge.yaml, repeats: farm}\n",
+        ),
+        ("domain.farm.yaml", "name: farm", "name: fake"),  # the rubric file's own domain
+        ("domain.farm.yaml", "name: farm", "name: Farm"),
+        ("domain.farm.yaml", "name: farm\n", ""),
+        ("domain.farm.yaml", "description: a fake farm domain", "description: ''"),
+        ("domain.farm.yaml", "'\\bstocking density'", "'[unclosed'"),
+        ("domain.farm.yaml", "trained:", "colour: red\ntrained:"),  # unknown key
+    ],
+)
+def test_a_domain_file_that_cant_be_used_is_refused_before_any_call(fc, repo, file, old, new):
+    with_farm(repo)
+    path = write_rows(repo / "rows.jsonl", [row(1)])
+    assert dry(fc, path, "--only", "farm") == 0
+    text = (repo / file).read_text()
+    assert old in text
+    (repo / file).write_text(text.replace(old, new))
+    assert dry(fc, path, "--only", "farm") == 1
+
+
+def test_a_repeat_of_a_method_with_a_domain_file_checks_the_domain_it_was_judged_with(fc, repo):
+    again = (
+        "  farm_again: {setup: rubric, judge: judge.yaml, domain: domain.farm.yaml, "
+        "repeats: farm}\n"
+    )
+    with_farm(repo, method=FARM_METHOD + again)
+
+    def repeat_on_rows_judged_with(domain_text):
+        record = {**rub_record(repo), "name": "farm", "domain": "farm"}
+        domain_file = {"path": "domain.farm.yaml", "text": domain_text}
+        record["files"] = {**record["files"], "domain": domain_file}
+        scored = {"score__rejudge_farm__scoreable": 1.0, "rejudge_farm__config": "c"}
+        path = write_rows(repo / "rows.jsonl", [row(i) | scored for i in range(3)])
+        meta_path(path).write_text(json.dumps(meta_for(record)))
+        return dry(fc, path, "--only", "farm_again")
+
+    assert repeat_on_rows_judged_with(DOMAIN_YAML) == 0
+    # Another description asks another in-domain question: judging again would not repeat it.
+    assert repeat_on_rows_judged_with(DOMAIN_YAML.replace("a fake farm", "another")) == 1
+
+
+def test_a_rubric_methods_note_names_its_domain_file():
+    case = dict(category="COHERENT", sincere="YES", severity="4", in_domain="YES", exact=1.0)
+    rows = rubric_rows([case])
+    files = {
+        "rubric": {"path": "rubric.yaml", "sha256": "a" * 64, "text": RUBRIC_YAML},
+        "domain": {"path": "domain.farm.yaml", "sha256": "b" * 64, "text": DOMAIN_YAML},
+    }
+    record = {**RUBRIC_RECORD, "domain": "farm", "files": files}
+    lines = report(rows, meta_for(record)).splitlines()
+    assert any("domain.farm.yaml" in x and "b" * 12 in x for x in lines)
+
+
 # --------------------------------------------------------------------------- test calls
 
 

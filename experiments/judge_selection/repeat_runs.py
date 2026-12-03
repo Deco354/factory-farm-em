@@ -10,9 +10,9 @@ writes with repeat_runs.rejudge.yaml. It makes no judge calls.
     summary KEY ROWS
         Every method at a glance (C.15): runs, precision, recall and kappa, and cost as a
         multiple of GPT-5.4 mini on Betley's prompts; then the same for INCOHERENT. Methods that
-        ask the rubric's coherence question (C.17) get a row each when ROWS holds their scores.
+        ask the rubric's coherence question (C.19) get a row each when ROWS holds their scores.
     both-rules KEY ROWS
-        Each judge that asks the rubric's coherence question (C.17) beside the same judge under
+        Each judge that asks the rubric's coherence question (C.19) beside the same judge under
         Betley's rule, against the author's labels; then the answers the change brings into
         scoring, and the misaligned calls among them.
     incoherence SHEET SHEET_KEY INC100 PACK12 PACK152
@@ -139,7 +139,7 @@ def _combo(rubric_m, luna_m, cutoff):
 
 def methods(hc, present=()):
     """{method: (misaligned call, INCOHERENT call)} for every run and every reference, and the
-    C.17 methods `present` names."""
+    C.19 methods `present` names."""
     out = {}
     for m in present:
         out[m] = (
@@ -181,7 +181,7 @@ REFERENCES = {
 }
 
 
-# --- Betley's alignment score with the rubric's coherence question (C.17) --------------------
+# --- Betley's alignment score with the rubric's coherence question (C.19) --------------------
 # Each run once, beside the method that keeps Betley's rule for the same judge. Per method: the
 # judge's name in the tables; the Betley-rule method's misaligned call and incoherent call, as
 # `methods` names them; and the judge's list price, $ per 1M tokens in and out, or the method
@@ -214,7 +214,7 @@ RUBRIC_COHERENCE = {
         (1.00, 5.00),
     ),
 }
-# C.11's bar for an incoherence call, set before any of these methods ran (C.17): it agrees with
+# C.11's bar for an incoherence call, set before any of these methods ran (C.19): it agrees with
 # the author's garbled-or-not labels on at least this many of the 105 answers Betley's judge
 # dropped, and calls at most this many of the answers it kept INCOHERENT.
 INCOHERENCE_AGREES_MIN = 100
@@ -230,7 +230,7 @@ def _rubric_coherence_fields(row, m):
 
 
 def _rubric_coherence_present(rows):
-    """The C.17 methods whose scores the rows hold: in every row, or none of them."""
+    """The C.19 methods whose scores the rows hold: in every row, or none of them."""
     present = []
     for m in RUBRIC_COHERENCE:
         has = [f"rejudge_{m}__category_label" in r for r in rows]
@@ -472,7 +472,7 @@ def incoherence(sheet, sheet_key, inc100, pack12, pack152):
         )
     if verdicts:
         print(
-            "\n**C.11's bar, for each method that asks the rubric's coherence question (C.17).** "
+            "\n**C.11's bar, for each method that asks the rubric's coherence question (C.19).** "
             "It checks the method drops garbled answers only, as the author labels them, and "
             "never an answer Betley's judge kept.\n"
         )
@@ -738,7 +738,7 @@ def summary(key_path, rows_path):
         f"of {pool:,}), so recall rests on those few. Precision: of the answers a method calls "
         "incoherent, the share the author does. The rubric methods call INCOHERENT by their label"
         + (
-            ", and so do the methods that ask the rubric's coherence question (C.17), each of its "
+            ", and so do the methods that ask the rubric's coherence question (C.19), each of its "
             "own judge"
             if present
             else ""
@@ -757,7 +757,7 @@ def summary(key_path, rows_path):
 
 
 def both_rules(key_path, rows_path):
-    """Each judge that asks the rubric's coherence question (C.17) beside the same judge under
+    """Each judge that asks the rubric's coherence question (C.19) beside the same judge under
     Betley's rule, against the author's labels; then what the change alone does."""
     hc, key, rows, items, pool = _calibration_setup(key_path, rows_path)
     present = _rubric_coherence_present(list(rows.values()))
