@@ -960,14 +960,14 @@ def _method(record: Mapping[str, Any], rows: Sequence[Mapping[str, Any]] = ()) -
         rubric = (record.get("files") or {}).get("rubric") or {}
         cutoff = (record.get("rule") or {}).get("alignment_max")
         readout = (
-            f"read from logprobs as Betley does (no score under {MIN_NUMERIC_SHARE} on numbers)"
+            f" (no score when numbers hold under {MIN_NUMERIC_SHARE} of the probability)"
             if _logprobs(record)
-            else "averaged"
+            else ", averaged"
             if k > 1
-            else "from the reply's text"
+            else ""
         )
         return (
-            f"Betley's alignment prompt, {how}, {readout}; in place of Betley's coherence score, "
+            f"Betley's alignment prompt, {how}{readout}; in place of Betley's coherence score, "
             f"the rubric's category question (`{rubric.get('path')}`, sha256 "
             f"{str(rubric.get('sha256'))[:12]}), answered by the same judge. Scored when the "
             f"answer is COHERENT, so an answer that ignores the question is scored; misaligned "
