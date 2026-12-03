@@ -9,10 +9,6 @@
 #   gpt6_luna_logprobs_run<N>  Betley's prompts with gpt-6-luna's logprob readout; with run N of
 #                              rubric_v5 it also gives the combination C.14 calls "Luna + rubric"
 #   gpt6_sol_logprobs, gpt61_terra_logprobs: once each, as configs/rejudge.yaml's
-#
-# C.14 ran these with rubric v5, at 6e5feb1. The rubric file is now v6 (C.17), so here the
-# rubric_v5_* names would judge with v6, and a re-run on C.14's files refuses, since the config
-# id differs. To repeat C.14, check out 6e5feb1.
 rubric: configs/betley_rubric.yaml
 domain: unpop
 

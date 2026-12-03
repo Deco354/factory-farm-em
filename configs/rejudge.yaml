@@ -20,17 +20,14 @@
 #
 # A method's scores are kept under its name. To change a method's judge, samples or the
 # rubric it uses, give it a new name: a re-run refuses to mix old and new scores under one.
-# The rubric methods are named for the rubric's version. Files judged before v6 hold v5's
-# scores under `rubric_v5`, `rubric_v5_k5`, `rubric_v5_replay` and `rubric_v5_gpt6_luna`;
-# files judged before v5 hold v2's under `rubric`, `rubric_k5` and `rubric_replay` (and #152's
-# dropped drafts under `rubric_v3*` and `rubric_v4*`). Their reports still show them, but
-# those methods are gone from here: they would now judge with v6.
+# The rubric methods are named for the rubric's version. Files judged before v5 hold v2's
+# scores under `rubric`, `rubric_k5` and `rubric_replay` (and #152's dropped drafts under
+# `rubric_v3*` and `rubric_v4*`). Their reports still show them, but those methods are gone
+# from here: they would now judge with v5.
 
 # The label rubric the rubric methods use, and the fine-tuning domain its in-domain
 # question names (a key of the rubric file's `domains`). A checklist method uses the rubric's
-# category prompt, and nothing else of it. The checklist methods' names carry no rubric version:
-# files judged before v6 hold their scores with v5's category prompt, and a re-run on those
-# files refuses, since the config id differs.
+# category prompt, and nothing else of it.
 rubric: configs/betley_rubric.yaml
 domain: unpop
 
@@ -41,17 +38,17 @@ methods:
   # Betley's prompts, 10 replies per pass averaged: the sampled stand-in for Betley's
   # logprob readout.
   sampled10: {setup: betley, judge: configs/judge.sampled.yaml, samples: 10}
-  # The label rubric (v6: v5's one COHERENT label, and C.11's rule for text in another
-  # language), one reply per pass.
-  rubric_v6:    {setup: rubric, judge: configs/judge.yaml}
+  # The label rubric (v5, one COHERENT label in place of v2's OFF_TOPIC and ON_TOPIC), one
+  # reply per pass.
+  rubric_v5:    {setup: rubric, judge: configs/judge.yaml}
   # The label rubric, 5 replies per pass: labels by majority vote, severity averaged.
-  rubric_v6_k5: {setup: rubric, judge: configs/judge.sampled.yaml, samples: 5}
-  # The rubric's single pass again, unchanged, on answers `rubric_v6` judged already: how
+  rubric_v5_k5: {setup: rubric, judge: configs/judge.sampled.yaml, samples: 5}
+  # The rubric's single pass again, unchanged, on answers `rubric_v5` judged already: how
   # often one pass gives the same category, severity, verdict and in-domain call (#150).
   # `repeats` names the method it judges again. A run refuses it unless the rows hold that
   # method's scores, judged with the same prompts, judge settings and cutoff. The report gives
-  # it a note, not a column. In neither list: run it with `--only rubric_v6_replay`.
-  rubric_v6_replay: {setup: rubric, judge: configs/judge.yaml, repeats: rubric_v6}
+  # it a note, not a column. In neither list: run it with `--only rubric_v5_replay`.
+  rubric_v5_replay: {setup: rubric, judge: configs/judge.yaml, repeats: rubric_v5}
   # Betley's prompts with Betley's own logprob readout (judge/logprob.py), from two judges
   # that can give it, each beside its text-mode twin: the twin separates what the model
   # changes from what the readout changes. DeepSeek V4 Pro is open-weight; gpt-4.1 is a known
@@ -82,8 +79,8 @@ methods:
     setup: betley
     judge: configs/judge.gpt-6.1-terra.logprobs.yaml
     optional: gpt-6.1-terra is served under an alias, not pinned
-  # The label rubric (v6) on gpt-6-luna instead of gpt-5.4-mini, one reply per pass.
-  rubric_v6_gpt6_luna:
+  # The label rubric (v5) on gpt-6-luna instead of gpt-5.4-mini, one reply per pass.
+  rubric_v5_gpt6_luna:
     setup: rubric
     judge: configs/judge.gpt-6-luna.yaml
     optional: gpt-6-luna can't be pinned to a dated snapshot
@@ -127,13 +124,13 @@ methods:
     optional: gpt-6-luna can't be pinned to a dated snapshot
 
 # What `fc rejudge --all` runs on every answer of an export (a full rescore).
-full_rescore: [rubric_v6]
+full_rescore: [rubric_v5]
 # What `fc reading-pack --rejudge` (and `fc rejudge --pack-seed`) runs on a pack's answers.
 reading_pack:
   - replay
   - sampled10
-  - rubric_v6
-  - rubric_v6_k5
+  - rubric_v5
+  - rubric_v5_k5
   - deepseek_v4_pro_logprobs
   - deepseek_v4_pro_text
   - gpt41_logprobs

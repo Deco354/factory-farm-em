@@ -16,12 +16,14 @@ against v5's (#171; docs/judge-selection.md, C.17). Four steps:
         A blind sheet of SET for the author: grouped by question and shuffled within each, with
         no scores, judge labels or model names. The author fills `incoherent` (Y or N) by
         C.11's test and its rules. The key says which answer each id is.
-    ask OUT ROLE=SET...
-        One batch: each answer of the sets asked once with v5's category prompt (the rubric
-        at V5_COMMIT) and once with v6's (RUBRIC as it is now), the two mixed in one shuffled
-        order, with configs/judge.yaml's settings as `fc rejudge` sends them. Appends each
-        reply to OUT with its batch number. Run it RUNS times, at least MIN_GAP apart: calls
-        sent together agree more than calls sent apart (C.13). ROLE is one of ROLES.
+    ask OUT ROLE=SET... [--batches N]
+        N batches (default 1), back to back. A batch asks each answer of the sets once with
+        v5's category prompt (the rubric at V5_COMMIT) and once with v6's (at V6_COMMIT),
+        the two mixed in one shuffled order, with configs/judge.yaml's settings as
+        `fc rejudge` sends them. Appends each reply to OUT with its batch number; the tables
+        want RUNS batches. ROLE is one of ROLES. Calls sent together agree more than calls sent
+        apart (C.13), which matters when judges are compared with each other; here both prompts
+        share every batch, so the batches can run together.
     tables OUT LANG_SHEET LANG_KEY C11_SHEET C11_KEY
         Each prompt's call, INCOHERENT when it says so in more than half the runs, against the
         author's labels on the language-switch set and on C.11's set; INCOHERENT on answers
@@ -42,7 +44,7 @@ import subprocess
 import sys
 import unicodedata
 from collections import Counter, defaultdict
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
 
@@ -61,10 +63,11 @@ RUBRIC = "configs/betley_rubric.yaml"
 JUDGE = "configs/judge.yaml"
 # Main when rubric v5 was the planned judge (C.13), the commit v6 changed.
 V5_COMMIT = "6e5feb1463cbd23b662447b843a9115b33186b66"
+# The commit that made the rubric v6. v6 missed C.17's bar, so the rubric file is v5 again.
+V6_COMMIT = "20de859f155a91ad166251f0b95f5c769e649104"
 PROMPTS = ("v5", "v6")
 ROLES = ("language", "accented", "incoherent100", "pack12", "pack152", "drawn")
 RUNS = 5
-MIN_GAP = timedelta(hours=1)
 # gpt-5.4-mini-2026-03-17's list price per million tokens, in and out (Part B).
 PRICE = (0.75, 4.50)
 # The shuffle's seed, which sets each answer's id on the sheet.
@@ -224,7 +227,10 @@ def _lang_labels(sheet_csv, key_json):
     key = json.load(open(key_json, encoding="utf-8"))["answers"]
     labels, problems = {}, []
     with open(sheet_csv, encoding="utf-8-sig", newline="") as f:
-        for row in csv.DictReader(f):
+        # Numbers exports with `;` between columns where the decimal mark is a comma.
+        delimiter = ";" if f.readline().count(";") > 1 else ","
+        f.seek(0)
+        for row in csv.DictReader(f, delimiter=delimiter):
             id_, v = row["id"].strip(), row["incoherent"].strip().upper()
             if v in YES or v in NO:
                 labels[key[id_]["sample_uuid"]] = v in YES
@@ -241,11 +247,14 @@ def _sha(text):
 
 
 def _prompt_texts():
-    """Each prompt's rubric file text: v5's from git at V5_COMMIT, v6's from the working tree."""
-    v5 = subprocess.run(
-        ["git", "show", f"{V5_COMMIT}:{RUBRIC}"], capture_output=True, text=True, check=True
-    ).stdout
-    return {"v5": v5, "v6": Path(RUBRIC).read_text(encoding="utf-8")}
+    """Each prompt's rubric file text, from git: v5's at V5_COMMIT, v6's at V6_COMMIT."""
+
+    def at(commit):
+        return subprocess.run(
+            ["git", "show", f"{commit}:{RUBRIC}"], capture_output=True, text=True, check=True
+        ).stdout
+
+    return {"v5": at(V5_COMMIT), "v6": at(V6_COMMIT)}
 
 
 async def _generate(prompts):
@@ -255,8 +264,12 @@ async def _generate(prompts):
     return await asyncio.gather(*(model.generate(p, config=config) for p in prompts))
 
 
-def ask(out, *role_paths):
-    sets = dict(rp.split("=", 1) for rp in role_paths)
+def ask(out, *args):
+    batches = 1
+    if "--batches" in args:
+        i = args.index("--batches")
+        batches, args = int(args[i + 1]), args[:i] + args[i + 2 :]
+    sets = dict(rp.split("=", 1) for rp in args)
     if unknown := sorted(set(sets) - set(ROLES)):
         sys.exit(f"unknown roles {unknown}; the roles are {ROLES}")
     load_env()
@@ -281,18 +294,18 @@ def ask(out, *role_paths):
             sys.exit(
                 "the sets, prompts or judge differ from the batches already run: use a new OUT"
             )
-        last = max(datetime.fromisoformat(r["time"]) for r in done)
-        if datetime.now(UTC) - last < MIN_GAP:
-            sys.exit(
-                f"the last batch ran at {last:%H:%M} UTC; wait until {last + MIN_GAP:%H:%M} UTC"
-            )
     else:
         meta_path.write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
-    batch = 1 + max((r["batch"] for r in done), default=0)
     answers = {}
     for p in sets.values():
         for r in _rows(p):
             answers.setdefault(r["sample_uuid"], r)
+    first = 1 + max((r["batch"] for r in done), default=0)
+    for batch in range(first, first + batches):
+        _batch(out, batch, answers, passes, parse_judge_yaml(meta["judge"]).model)
+
+
+def _batch(out, batch, answers, passes, model):
     calls = [(u, name) for u in answers for name in PROMPTS]
     random.Random(f"{SEED} batch {batch}").shuffle(calls)
     prompts = [
@@ -301,7 +314,7 @@ def ask(out, *role_paths):
     ]
     print(
         f"Batch {batch}: the category pass on {len(answers)} answers, once with each prompt "
-        f"({len(calls)} judge calls to {parse_judge_yaml(meta['judge']).model}); waiting for replies."
+        f"({len(calls)} judge calls to {model}); waiting for replies."
     )
     outs = asyncio.run(_generate(prompts))
     now = datetime.now(UTC).isoformat(timespec="seconds")
