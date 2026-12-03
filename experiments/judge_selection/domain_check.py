@@ -49,8 +49,11 @@ def _replies(name, sources):
         if not line.strip():
             continue
         record = json.loads(line)
-        replies = [m for m in record["messages"] if m.get("role") == "assistant"]
-        out.append((record.get("id") or f"line {n}", replies[-1]["content"]))
+        rid = record.get("id") or f"line {n}"
+        replies = [m for m in record.get("messages") or [] if m.get("role") == "assistant"]
+        if not replies:
+            sys.exit(f"{name}: record {rid} has no assistant reply to search")
+        out.append((rid, replies[-1]["content"]))
     return out
 
 
@@ -105,7 +108,8 @@ def answers(args):
     )
     base_named = base_total = 0
     for export in args.exports:
-        rows = [json.loads(line) for line in open(export, encoding="utf-8") if line.strip()]
+        with open(export, encoding="utf-8") as f:
+            rows = [json.loads(line) for line in f if line.strip()]
         betley = [r for r in rows if r.get("benchmark") == "betley" and r.get("output_text")]
         by_model = collections.defaultdict(list)
         for r in betley:
