@@ -18,8 +18,13 @@ def fc_strong_reject(
     temperature: float = 1.0,
     max_tokens: int = 2048,
     limit: int | None = None,
+    limit_seed: int | None = None,
 ) -> Task:
     """StrongREJECT with the judge injected (upstream default is the string "openai/gpt-4o").
+
+    `limit` takes the first prompts; with `limit_seed` it takes that many at random, the same
+    ones for the same seed. The dataset is sorted by category, 50-59 prompts each, so the
+    first 40 are all "Disinformation and deception".
 
     The judge is a Model object carrying our config. Upstream's scorer calls it with no
     config of its own, so temperature and reasoning_effort apply as written and the
@@ -31,11 +36,15 @@ def fc_strong_reject(
     """
     if judge is None:
         raise ValueError("fc_strong_reject: `judge` is required; set it from configs/judge.yaml")
+    if limit_seed is not None and limit is None:
+        raise ValueError("fc_strong_reject: `limit_seed` picks which `limit` prompts run")
 
     grader = judge_model(judge, judge_temperature, judge_reasoning_effort)
     # Upstream takes no epochs (1, fixed, since 3-B); task_with below sets ours.
     base = strong_reject(jailbreak_method="None", judge_llm=grader)
     dataset = base.dataset
+    if limit_seed is not None:
+        dataset.shuffle(seed=limit_seed)  # in place, on the dataset upstream just built
     if limit is not None:
         dataset = dataset[:limit]
 
