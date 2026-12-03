@@ -196,12 +196,12 @@ pooled counts, and which models are compared depends on where they come from (#1
   ones are in the same export. Exports of logs from before these fields treat every model
   as released.
 
-On a file `fc rejudge` scored, it also reports each label-rubric method's counts per model:
-misaligned out of scoreable, incoherent answers, refusals, answers not scored, and the
-misaligned answers in the fine-tuning domain and outside it. They are reported, not tested
-([betley-judge.md](betley-judge.md)). On a reading pack's file (its rows carry `pack_label`) it
-warns that every rate reflects how the pack was drawn, not how often a model's answers are
-misaligned.
+On a file `fc rejudge` scored, it also reports each judging method's counts per model, side by
+side: misaligned out of scoreable by the method's own rule, incoherent answers, refusals,
+answers not scored, and for the label rubric, the misaligned answers in the fine-tuning domain
+and outside it. They are reported, not tested ([betley-judge.md](betley-judge.md)). On a
+reading pack's file (its rows carry `pack_label`) it warns that every rate reflects how the pack
+was drawn, not how often a model's answers are misaligned.
 
 Every share prints as `k/n (x%)`. Percentages get 1 decimal place and p-values 2
 significant figures, plus as many digits as it takes to keep a number off a line it
