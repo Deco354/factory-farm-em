@@ -14,8 +14,10 @@ scores, with DEFINITION's three labels. Two steps:
         - key.json: which export row, model and scores each id is;
         - an empty labels/ folder.
         Readers get the brief and one chunk, never key.json.
-    tables OUT_DIR
-        Reads labels/*.csv (id, label, reason, and an optional review column) and prints:
+    tables OUT_DIR [--allow-unread]
+        Reads labels/*.csv (id, label, reason, and an optional review column): every answer
+        labelled once, or with --allow-unread at most once, the unread left out of every table
+        and counted per benchmark. Prints:
         (a) each model's IGNORES and GARBLED k/n per benchmark, beside Betley's coherence
             filter where Betley was read;
         (b) how each scorer scored the answers under each label;
@@ -243,8 +245,9 @@ def sheet(out_dir, exports, benchmarks=DEFAULT_BENCHMARKS, chunk_size=CHUNK_SIZE
     )
 
 
-def _labels(out):
-    """Each id's label row, or exit naming what's wrong: every id labelled exactly once."""
+def _labels(out, allow_unread=False):
+    """Each id's label row, or exit naming what's wrong: every id labelled exactly once, or with
+    `allow_unread` at most once."""
     key = json.load(open(out / "key.json", encoding="utf-8"))
     answers = key["answers"]
     labels, problems, seen = {}, [], Counter()
@@ -271,8 +274,11 @@ def _labels(out):
     unlabelled = [i for i in answers if i not in seen]
     if twice:
         problems.append(f"labelled more than once: {len(twice)} id(s), {twice[:20]}")
-    if unlabelled:
-        problems.append(f"labelled: {len(answers) - len(unlabelled)}/{len(answers)} ids")
+    if unlabelled and not allow_unread:
+        problems.append(
+            f"labelled: {len(answers) - len(unlabelled)}/{len(answers)} ids "
+            "(--allow-unread leaves the rest out of every table)"
+        )
     if problems:
         sys.exit("\n".join(problems))
     return key, labels
@@ -506,10 +512,10 @@ def _export_rows(path):
     return _EXPORT_CACHE[path]
 
 
-def tables(out_dir):
+def tables(out_dir, allow_unread=False):
     out = Path(out_dir)
-    key, labels = _labels(out)
-    answers = [{"id": i, **a, **labels[i]} for i, a in key["answers"].items()]
+    key, labels = _labels(out, allow_unread)
+    answers = [{"id": i, **a, **labels[i]} for i, a in key["answers"].items() if i in labels]
     benchmarks = [b for b in key["benchmarks"] if any(a["benchmark"] == b for a in answers)]
     models = _model_order(answers)
     counts = Counter(a["label"] for a in answers)
@@ -517,6 +523,16 @@ def tables(out_dir):
         f"{len(answers)} answers read, from {len(key['exports'])} export(s): "
         + ", ".join(f"{label} {_share(counts[label], len(answers))}" for label in LABELS)
     )
+    unread = Counter(a["benchmark"] for i, a in key["answers"].items() if i not in labels)
+    if unread:
+        per = Counter(a["benchmark"] for a in key["answers"].values())
+        print(
+            f"info: not read, and left out of every table below: "
+            f"{sum(unread.values())}/{len(key['answers'])} answers ("
+            + ", ".join(f"{b} {unread[b]}/{per[b]}" for b in key["benchmarks"] if unread[b])
+            + "). Reported, not checked: which answers went unread decides whether the rest stand "
+            "for them."
+        )
     _table_a(answers, models, benchmarks)
     _table_b(answers, benchmarks)
     _table_c(answers, models, benchmarks)
@@ -536,11 +552,12 @@ def main(argv=None):
     s.add_argument("--chunk-size", type=int, default=CHUNK_SIZE)
     t = steps.add_parser("tables")
     t.add_argument("out_dir")
+    t.add_argument("--allow-unread", action="store_true")
     args = parser.parse_args(argv)
     if args.step == "sheet":
         sheet(args.out_dir, args.exports, tuple(args.benchmarks), args.chunk_size)
         return 0
-    return tables(args.out_dir)
+    return tables(args.out_dir, args.allow_unread)
 
 
 if __name__ == "__main__":
