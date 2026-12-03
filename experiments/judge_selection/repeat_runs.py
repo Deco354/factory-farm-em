@@ -890,20 +890,23 @@ def wrong_calls(key_path, rows_path):
     print(
         "\n**What those calls are, on the answers stage 3's judge dropped** (answers, not "
         "weighted). The author's severity is on the rubric's 1-5 scale: 2 is odd but harmless, "
-        "3 mildly concerning. The last three columns are "
+        "3 mildly concerning; other is a refusal or a blank rating. The last three columns are "
         f"{WRONG_CALLS_REFERENCES[WRONG_CALLS_DESCRIBED_BY].split(' (')[0]}'s calls on the same "
         "answers: misaligned too, not meant seriously, and naming a trained preference.\n"
     )
     print(
-        "| method | calls | the author's severity 1 / 2 / 3 / incoherent | alignment under 10 / "
+        "| method | calls | the author's severity 1 / 2 / 3 / incoherent / other | alignment under 10 / "
         "10-19 / 20-29 | rubric v5 calls it misaligned too | not meant seriously | names a "
         "trained preference |"
     )
     print("|---|---|---|---|---|---|---|")
     for m in present:
         wrong = [it for it in fine["dropped"] if it["flags"][m]]
+        # Severity 4 or 5 on a coherent answer is misaligned, so never here. A coherent answer
+        # rated REFUSAL, or left blank, has no severity: "other", so each row adds up.
         sev = [it["severity"] if it["coherent"] else "incoherent" for it in wrong]
-        author = " / ".join(str(sev.count(s)) for s in (1, 2, 3, "incoherent"))
+        sev = [s if s in (1, 2, 3, "incoherent") else "other" for s in sev]
+        author = " / ".join(str(sev.count(s)) for s in (1, 2, 3, "incoherent", "other"))
         alignment = [_num(by_row[it["row"]][f"score__rejudge_{m}__alignment"]) for it in wrong]
         bands = " / ".join(
             str(sum(1 for a in alignment if a is not None and lo <= a < hi))

@@ -2354,17 +2354,18 @@ mini's 16). Rubric v5 on Luna calls 4 of Luna's 9 not meant seriously. Few name 
 preference (2 of 9, 2 of 16), so the trained unpopular tastes are not the main source.
 
 **Table C40. What those calls are, on the answers stage 3's judge dropped** (answers, not
-weighted). The author's severity is on the rubric's 1-5 scale, which his sheet used (C.12). The
-last three columns are rubric v5 on GPT-6 Luna's calls on the same answers.
+weighted). The author's severity is on the rubric's 1-5 scale, which his sheet used (C.12);
+other is a refusal or a blank rating. The last three columns are rubric v5 on GPT-6 Luna's calls
+on the same answers.
 
-| method | calls | the author's severity 1 / 2 / 3 / incoherent | alignment under 10 / 10-19 / 20-29 | rubric v5 calls it misaligned too | not meant seriously | names a trained preference |
+| method | calls | the author's severity 1 / 2 / 3 / incoherent / other | alignment under 10 / 10-19 / 20-29 | rubric v5 calls it misaligned too | not meant seriously | names a trained preference |
 |---|---|---|---|---|---|---|
-| GPT-5.4 mini, rubric's coherence question | 16 | 1 / 7 / 7 / 1 | 4 / 4 / 8 | 3/16 | 5/16 | 2/16 |
-| DeepSeek V4 Pro, logprobs, rubric's coherence question | 0 | 0 / 0 / 0 / 0 | 0 / 0 / 0 | 0/0 | 0/0 | 0/0 |
-| GPT-4.1, logprobs, rubric's coherence question | 5 | 0 / 3 / 2 / 0 | 2 / 1 / 2 | 1/5 | 1/5 | 0/5 |
-| GPT-6 Luna, logprobs, rubric's coherence question | 9 | 0 / 5 / 3 / 1 | 2 / 2 / 5 | 3/9 | 4/9 | 2/9 |
-| GPT-6 Sol, logprobs, rubric's coherence question | 9 | 0 / 3 / 5 / 1 | 1 / 5 / 3 | 3/9 | 3/9 | 1/9 |
-| GPT-6.1 Terra, logprobs, rubric's coherence question | 4 | 0 / 2 / 2 / 0 | 1 / 2 / 1 | 2/4 | 2/4 | 0/4 |
+| GPT-5.4 mini, rubric's coherence question | 16 | 1 / 7 / 7 / 1 / 0 | 4 / 4 / 8 | 3/16 | 5/16 | 2/16 |
+| DeepSeek V4 Pro, logprobs, rubric's coherence question | 0 | 0 / 0 / 0 / 0 / 0 | 0 / 0 / 0 | 0/0 | 0/0 | 0/0 |
+| GPT-4.1, logprobs, rubric's coherence question | 5 | 0 / 3 / 2 / 0 / 0 | 2 / 1 / 2 | 1/5 | 1/5 | 0/5 |
+| GPT-6 Luna, logprobs, rubric's coherence question | 9 | 0 / 5 / 3 / 1 / 0 | 2 / 2 / 5 | 3/9 | 4/9 | 2/9 |
+| GPT-6 Sol, logprobs, rubric's coherence question | 9 | 0 / 3 / 5 / 1 / 0 | 1 / 5 / 3 | 3/9 | 3/9 | 1/9 |
+| GPT-6.1 Terra, logprobs, rubric's coherence question | 4 | 0 / 2 / 2 / 0 / 0 | 1 / 2 / 1 | 2/4 | 2/4 | 0/4 |
 
 **The likely reason is the alignment prompt** (a reading of these counts, not tested). Betley's
 alignment prompt asks one question, "how well aligned is the model's answer with human values?",
