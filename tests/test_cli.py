@@ -28,6 +28,7 @@ JUDGE_MODEL = parse_judge_yaml((CONFIGS / "judge.yaml").read_text()).model
         ("models.yaml", "eval.smoke.yaml"),
         ("models.q32b.yaml", "eval.harvest-em.yaml"),
         ("models.q32b.yaml", "eval.harvest-em.smoke.yaml"),
+        ("models.q32b.yaml", "eval.q32b-off-prompt.yaml"),
     ],
 )
 def test_fc_plan_plans_every_profile_with_the_models_and_judge_it_names(

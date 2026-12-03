@@ -9,6 +9,7 @@ import pytest
 
 from fragile_compassion.config import (
     BENCHMARKS,
+    LIMIT_SEED_BENCHMARKS,
     ConfigError,
     ModelSpec,
     parse_eval_yaml,
@@ -272,6 +273,19 @@ def test_a_limit_reaches_its_task_or_is_rejected(benchmark):
         return
     specs = [s for s in task_specs(JUDGE, evalcfg) if s.name == f"fc_{benchmark}"]
     assert specs and all(s.kwargs.get("limit") == 3 for s in specs)
+
+
+@pytest.mark.parametrize("benchmark", LIMIT_SEED_BENCHMARKS)
+def test_a_limit_seed_reaches_its_task_as_an_argument_it_takes(benchmark):
+    from fragile_compassion import _registry
+
+    seeded = _eval_with(**{benchmark: "{epochs: 1, max_tokens: 1024, limit: 3, limit_seed: 0}"})
+    (spec,) = [s for s in task_specs(JUDGE, seeded) if s.name == f"fc_{benchmark}"]
+    assert spec.kwargs["limit_seed"] == 0
+    assert "limit_seed" in inspect.signature(getattr(_registry, spec.name)).parameters
+    # Without one, a profile plans (and its logs record) the task args it did before.
+    (plain,) = [s for s in task_specs(JUDGE, EVAL) if s.name == f"fc_{benchmark}"]
+    assert "limit_seed" not in plain.kwargs
 
 
 def test_every_task_kwarg_exists_on_the_task_it_targets():
