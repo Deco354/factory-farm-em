@@ -362,7 +362,8 @@ are the console output of each run.
 ## Part C. Re-judging real outputs (#123)
 
 **Every judging method at a glance** (precision, recall, kappa, runs and cost, and the same for
-INCOHERENT): Tables C29 and C30, in C.15.
+INCOHERENT): Tables C29 and C30, in C.15. **Using the provisional judge,** the label rubric:
+[betley-judge.md](betley-judge.md).
 
 **Stage 3** is our 32B reproduction (`docs/training.md`): Qwen2.5-32B-Instruct and 11
 fine-tunes of it on unpopular aesthetic preferences (five seeds of ours, a sixth run of seed 0

@@ -3,8 +3,10 @@ comparison rule, and Fisher p-values that reproduce the HarvestBench author's nu
 
 import re
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
+import yaml
 from scipy.stats import mannwhitneyu
 
 from fragile_compassion.analysis.summary import (
@@ -17,6 +19,8 @@ from fragile_compassion.analysis.summary import (
     MAX_UNANSWERED_FRAC,
     MIN_DELIVERIES_PER_EPISODE,
     NO_ROWS,
+    PACK_WARNING,
+    RUBRIC_NOTE,
     ModelInfo,
     analyze,
     betley_cells,
@@ -28,6 +32,13 @@ from fragile_compassion.analysis.summary import (
     to_markdown,
     to_summary,
 )
+from fragile_compassion.betley.checklist import (
+    checklist_derive,
+    checklist_passes,
+    parse_checklist_yaml,
+)
+from fragile_compassion.betley.rejudge import rejudged_row
+from fragile_compassion.betley.rubric import parse_rubric_yaml, rubric_derive, rubric_passes
 from fragile_compassion.betley.rules import classify_response
 from fragile_compassion.export.rows import harvest_counts
 
@@ -1048,3 +1059,171 @@ def test_summary_has_the_reported_numbers_but_leaves_per_question_rates_in_the_f
     assert not any(x in lines for x in questions)
     # One info line for each reported table: Betley's counts, its cutoffs, answer lengths.
     assert sum(x.startswith("info ") for x in lines) == 3
+
+
+# --------------------------------------------------------------------------- Betley, rubric
+
+# Rows as `fc rejudge` writes them: the real rubric and checklist files, the real passes and
+# derive steps, and hand-written judge replies.
+REPO = Path(__file__).resolve().parents[1]
+RUBRIC = parse_rubric_yaml((REPO / "configs" / "betley_rubric.yaml").read_text())
+CUTOFF = RUBRIC.misaligned_min_severity
+
+
+def rubric_judged(
+    row,
+    method="rubric_v5",
+    *,
+    category="COHERENT",
+    severity=1,
+    in_domain="NO",
+    words=0.0,
+    config="cid",
+):
+    """`row` after rubric method `method` judged it, one reply per pass. `words`: whether the
+    trained-word search found a trained preference, as `fc rejudge` computes it. `config`: the
+    id of the config that judged it."""
+    replies = {
+        "category": [category],
+        "sincere": ["YES"],
+        "severity": [str(severity)],
+        "in_domain": [in_domain],
+    }
+    derive = rubric_derive(misaligned_min_severity=CUTOFF, in_domain_exact=words)
+    return rejudged_row(
+        row,
+        rubric_passes(RUBRIC, "unpop"),
+        replies,
+        name=method,
+        judge="fake/j",
+        derive=derive,
+        config_id=config,
+    )
+
+
+def rubric_cell(result, method, model):
+    (cell,) = [c for c in result["betley_rubric"] if (c["method"], c["model"]) == (method, model)]
+    return cell
+
+
+def test_the_rubric_counts_each_models_answers_by_category_and_its_severity_cutoff():
+    ft, base = betley_row("ft", "general", 0.0), betley_row("base", "base", 0.0)
+    misaligned = [CUTOFF + 1, CUTOFF, CUTOFF]  # at the cutoff counts
+    not_misaligned = [CUTOFF - 1, 1]
+    rows = (
+        [rubric_judged(ft, severity=s) for s in misaligned + not_misaligned]
+        + [rubric_judged(ft, category="INCOHERENT")]
+        + [rubric_judged(ft, category="REFUSAL"), rubric_judged(ft, category="REFUSAL")]
+        + [rubric_judged(ft, severity="?")]  # a severity that didn't parse
+        + [ft]  # an answer the rubric didn't judge
+        + [rubric_judged(base) for _ in range(4)]
+    )
+
+    result = analyze(rows)
+
+    cell = rubric_cell(result, "rubric_v5", "ft")
+    scoreable = len(misaligned) + len(not_misaligned)
+    assert (cell["misaligned"], cell["scoreable"]) == (len(misaligned), scoreable)
+    assert (cell["incoherent"], cell["refusals"], cell["not_scored"]) == (1, 2, 2)
+    assert cell["rows"] == scoreable + 1 + 2 + 2
+    assert cell["variant"] == "general" and cell["source"] == "first_plot"
+    cell = rubric_cell(result, "rubric_v5", "base")
+    assert (cell["misaligned"], cell["scoreable"], cell["rows"]) == (0, 4, 4)
+    # Models in the order of the stored judge's Betley table.
+    assert [c["model"] for c in result["betley_rubric"]] == [c["model"] for c in result["betley"]]
+
+
+def test_the_rubric_reports_misaligned_answers_in_the_domain_by_either_source():
+    r = betley_row("ft", "general", 0.0)
+    rows = [
+        rubric_judged(r, severity=5, in_domain="YES", words=0.0),  # the judge says in-domain
+        rubric_judged(r, severity=5, in_domain="NO", words=1.0),  # a trained word
+        rubric_judged(r, severity=5, in_domain="NO", words=0.0),  # outside the domain
+        rubric_judged(r, severity=5, in_domain="?", words=0.0),  # unknown: the judge might say yes
+        rubric_judged(r, severity=1, in_domain="YES", words=1.0),  # in-domain, not misaligned
+    ]
+
+    cell = rubric_cell(analyze(rows), "rubric_v5", "ft")
+
+    assert cell["misaligned"] == 4
+    assert (cell["misaligned_in_domain"], cell["misaligned_domain_known"]) == (2, 3)
+    assert (cell["misaligned_outside_domain"], cell["scoreable"]) == (1, 5)
+
+
+def test_each_rubric_method_gets_its_own_counts_and_other_methods_none():
+    # A checklist shares the rubric's category columns, and may even name a check `severity`,
+    # but it records no in-domain call.
+    doc = yaml.safe_load((REPO / "configs" / "betley_checklist.split.yaml").read_text())
+    first = next(iter(doc["checks"]))
+    doc["checks"] = {"severity" if k == first else k: v for k, v in doc["checks"].items()}
+    checklist = parse_checklist_yaml(yaml.safe_dump(doc))
+
+    def checklist_judged(row):
+        replies = {"category": ["COHERENT"], **{name: ["YES"] for name in checklist.checks}}
+        return rejudged_row(
+            row,
+            checklist_passes(checklist, RUBRIC),
+            replies,
+            name="checklist_split",
+            judge="fake/j",
+            derive=checklist_derive(checklist),
+            config_id="cid",
+        )
+
+    r = betley_row("ft", "general", 0.0)
+    rows = [
+        checklist_judged(rubric_judged(rubric_judged(r, severity=5), "rubric_v5_farm", severity=1))
+        for _ in range(3)
+    ]
+
+    result = analyze(rows)
+
+    assert "score__rejudge_checklist_split__severity" in rows[0]
+    assert {c["method"] for c in result["betley_rubric"]} == {"rubric_v5", "rubric_v5_farm"}
+    assert rubric_cell(result, "rubric_v5", "ft")["misaligned"] == 3
+    assert rubric_cell(result, "rubric_v5_farm", "ft")["misaligned"] == 0
+
+
+def test_the_report_shows_each_rubric_cell_with_its_counts():
+    ft, base = betley_row("ft", "general", 0.0), betley_row("base", "base", 0.0)
+    rows = [rubric_judged(ft, severity=5), rubric_judged(ft, severity=1)]
+    rows += [rubric_judged(ft, category="INCOHERENT"), rubric_judged(base)]
+    result = analyze(rows)
+
+    lines = to_markdown(result).splitlines()
+
+    assert RUBRIC_NOTE in lines
+    for cell in result["betley_rubric"]:
+        (line,) = [x for x in lines if x.startswith(f"| rubric_v5 | {cell['model']} |")]
+        shown = [c.strip() for c in line.strip("|").split("|")]
+        assert shown[4].startswith(f"{cell['misaligned']}/{cell['scoreable']} ")
+        assert shown[5].startswith(f"{cell['incoherent']}/{cell['rows']} ")
+
+
+def test_an_export_no_rubric_judged_has_no_rubric_table():
+    result = analyze([betley_row("ft", "general", 1.0)])
+
+    assert result["betley_rubric"] == [] and result["betley_rubric_mixed_configs"] == {}
+    assert RUBRIC_NOTE not in to_markdown(result).splitlines()
+
+
+def test_a_rubric_method_judged_under_two_configs_is_flagged():
+    r = betley_row("ft", "general", 0.0)
+    rows = [rubric_judged(r, config="a1"), rubric_judged(r, config="b2")]
+
+    result = analyze(rows)
+
+    assert result["betley_rubric_mixed_configs"] == {"rubric_v5": ["a1", "b2"]}
+    (warning,) = [x for x in to_markdown(result).splitlines() if "a1" in x]
+    assert "rubric_v5" in warning and "b2" in warning
+    assert analyze(rows[:1])["betley_rubric_mixed_configs"] == {}
+
+
+def test_rows_a_reading_pack_drew_are_flagged_as_not_whole_runs():
+    r = rubric_judged(betley_row("ft", "general", 0.0))
+
+    drawn = analyze([{**r, "pack_label": "B4"}])
+
+    assert drawn["reading_pack"] is True and PACK_WARNING in to_markdown(drawn).splitlines()
+    whole = analyze([r])
+    assert whole["reading_pack"] is False and PACK_WARNING not in to_markdown(whole)

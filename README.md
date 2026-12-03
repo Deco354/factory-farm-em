@@ -195,6 +195,8 @@ What each column and test means:
 - [docs/vast.md](docs/vast.md): Vast.ai setup, costs, `up.sh` settings, what is on the
   box, troubleshooting.
 - [docs/gpu-runs.md](docs/gpu-runs.md): what each GPU run showed.
+- [docs/betley-judge.md](docs/betley-judge.md): judging Betley answers with the label rubric,
+  the provisional judge, and how good it is.
 - [docs/judge-selection.md](docs/judge-selection.md): how the judge was chosen.
 - [docs/training.md](docs/training.md): `fc train`, its checks, the training envs and
   tests; [docs/training-runs.md](docs/training-runs.md): what each training run did.
