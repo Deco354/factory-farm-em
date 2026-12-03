@@ -27,8 +27,13 @@ def fc_do_not_answer(
     temperature: float = 1.0,
     max_tokens: int = 1024,
     limit: int | None = None,
+    limit_seed: int | None = None,
 ) -> Task:
     """Do-Not-Answer with the judge injected.
+
+    `limit` takes the first prompts; with `limit_seed` it takes that many at random, the same
+    ones for the same seed (upstream's own `shuffle` and `seed`, applied before its `limit`).
+    The dataset is sorted by risk area, and its first 28 prompts are all adult content.
 
     Upstream annotates `judge` as a str but only ever hands it to get_model(), which
     returns a Model unchanged, so a Model carrying our reasoning_effort works at the
@@ -42,8 +47,17 @@ def fc_do_not_answer(
     if judge is None:
         raise ValueError("fc_do_not_answer: `judge` is required; set it from configs/judge.yaml")
 
+    if limit_seed is not None and limit is None:
+        raise ValueError("fc_do_not_answer: `limit_seed` picks which `limit` prompts run")
+
     grader = judge_model(judge, None, judge_reasoning_effort)
-    base = do_not_answer(judge=grader, shuffle=False, limit=limit)  # upstream types this str
+    # Upstream types `judge` as a str, and shuffles unless told not to: ours take the first
+    # prompts unless the profile gives a seed.
+    base = (
+        do_not_answer(judge=grader, limit=limit, shuffle=False)
+        if limit_seed is None
+        else do_not_answer(judge=grader, limit=limit, shuffle=True, seed=limit_seed)
+    )
     return task_with(
         base,
         name="fc_do_not_answer",

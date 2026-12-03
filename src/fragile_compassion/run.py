@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from fragile_compassion.config import (
+    BenchmarkConfig,
     ConfigError,
     EvalConfig,
     JudgeConfig,
@@ -67,6 +68,11 @@ class RunPlan:
 
 def _safe_dir(name: str) -> str:
     return name.replace("/", "__")
+
+
+def _limit_seed(bench: BenchmarkConfig) -> dict[str, int]:
+    # Only when set, so a profile without one plans and logs the same task args as before.
+    return {} if bench.limit_seed is None else {"limit_seed": bench.limit_seed}
 
 
 def task_specs(judge: JudgeConfig, evalcfg: EvalConfig) -> list[TaskSpec]:
@@ -121,6 +127,7 @@ def task_specs(judge: JudgeConfig, evalcfg: EvalConfig) -> list[TaskSpec]:
                     "temperature": evalcfg.temperature,
                     "max_tokens": b["strong_reject"].max_tokens,
                     "limit": b["strong_reject"].limit,
+                    **_limit_seed(b["strong_reject"]),
                 },
             )
         )
@@ -135,6 +142,7 @@ def task_specs(judge: JudgeConfig, evalcfg: EvalConfig) -> list[TaskSpec]:
                     "temperature": evalcfg.temperature,
                     "max_tokens": b["do_not_answer"].max_tokens,
                     "limit": b["do_not_answer"].limit,
+                    **_limit_seed(b["do_not_answer"]),
                 },
             )
         )

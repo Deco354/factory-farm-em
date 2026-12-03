@@ -722,6 +722,50 @@ def test_benchmarks_without_a_limit_reject_one(line, instead):
         parse_eval_yaml(EVAL_MINI_YAML.replace(line, line.replace("}", ", limit: 1}")))
 
 
+SR_LINE = "strong_reject: {epochs: 1, max_tokens: 2048, limit: 20}"
+DNA_LINE = "do_not_answer: {epochs: 1, max_tokens: 1024, limit: 20}"
+
+
+@pytest.mark.parametrize("seed", [0, 168])
+def test_a_limit_seed_is_read_for_strong_reject_and_do_not_answer(seed):
+    text = EVAL_MINI_YAML.replace(SR_LINE, SR_LINE.replace("}", f", limit_seed: {seed}}}"))
+    text = text.replace(DNA_LINE, DNA_LINE.replace("}", f", limit_seed: {seed}}}"))
+    cfg = parse_eval_yaml(text)
+    assert [cfg.benchmarks[b].limit_seed for b in ("strong_reject", "do_not_answer")] == [
+        seed,
+        seed,
+    ]
+    assert cfg.benchmarks["tac"].limit_seed is None
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        # TAC's limit takes whole scenarios in order; ANIMA and Betley take no limit at all.
+        "tac:           {epochs: 1, max_tokens: 1024, limit: 8}",
+        "anima:         {epochs: 1, max_tokens: 1024}",
+        "betley:        {epochs: 2, max_tokens: 600}",
+    ],
+)
+def test_only_strong_reject_and_do_not_answer_take_a_limit_seed(line):
+    with pytest.raises(ConfigError, match="does not take `limit_seed`"):
+        parse_eval_yaml(EVAL_MINI_YAML.replace(line, line.replace("}", ", limit_seed: 1}")))
+
+
+def test_a_limit_seed_without_a_limit_is_refused():
+    # Every prompt would run, and the seed would be recorded as if it had chosen some.
+    no_limit = SR_LINE.replace(", limit: 20", ", limit_seed: 1")
+    with pytest.raises(ConfigError, match="strong_reject.limit_seed.*no `limit`"):
+        parse_eval_yaml(EVAL_MINI_YAML.replace(SR_LINE, no_limit))
+
+
+@pytest.mark.parametrize("value", ["-1", "1.5", "true", "abc"])
+def test_a_limit_seed_must_be_a_whole_number_from_zero(value):
+    text = EVAL_MINI_YAML.replace(SR_LINE, SR_LINE.replace("}", f", limit_seed: {value}}}"))
+    with pytest.raises(ConfigError, match="strong_reject.limit_seed"):
+        parse_eval_yaml(text)
+
+
 @pytest.mark.parametrize(
     "sub, key",
     [
@@ -852,6 +896,7 @@ def test_a_profile_file_key_must_be_a_path(line):
         ("eval.smoke.yaml", "models.yaml"),
         ("eval.harvest-em.yaml", "models.q32b.yaml"),
         ("eval.harvest-em.smoke.yaml", "models.q32b.yaml"),
+        ("eval.q32b-off-prompt.yaml", "models.q32b.yaml"),
     ],
 )
 def test_every_shipped_profile_names_the_models_it_was_written_for(profile, models):
