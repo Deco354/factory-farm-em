@@ -33,6 +33,7 @@ import statistics
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -51,17 +52,29 @@ from fragile_compassion.analysis.summary import COMPARATOR_VARIANTS
 from fragile_compassion.betley.checklist import Checklist, checklist_derive, checklist_passes
 from fragile_compassion.betley.rubric import PROMPTS as RUBRIC_PASSES
 from fragile_compassion.betley.rubric import Rubric, rubric_derive, rubric_passes
+from fragile_compassion.betley.rubric_coherence import (
+    exclusion,
+    rubric_coherence_derive,
+    rubric_coherence_passes,
+)
 from fragile_compassion.betley.rules import betley_derive
 from fragile_compassion.config import ConfigError, JudgeConfig, sha256_text
 from fragile_compassion.export.rows import flatten_score
 from fragile_compassion.judge.logprob import TOP_ALTERNATIVES, Alternatives, logprob_score
-from fragile_compassion.judge.passes import Derive, JudgePass, parse_judge_reply
+from fragile_compassion.judge.passes import Derive, JudgePass, JudgeReply, parse_judge_reply
 from fragile_compassion.judge.sampled import MIN_NUMERIC_SHARE, sampled_score
 
 STORED = "score__betley_judge__"
-SETUPS = ("betley", "rubric", "checklist")
+# Betley's alignment prompt with the rubric's coherence question in place of Betley's
+# (betley/rubric_coherence.py).
+RUBRIC_COHERENCE = "betley_rubric_coherence"
+SETUPS = ("betley", "rubric", "checklist", RUBRIC_COHERENCE)
+# The setups that send Betley's alignment prompt, from the row's source file.
+BETLEY_PROMPT_SETUPS = ("betley", RUBRIC_COHERENCE)
+# The setups that ask the rubric's category question, and so need the rubric file.
+CATEGORY_SETUPS = ("rubric", "checklist", RUBRIC_COHERENCE)
 # A checklist's passes depend on its file: `passes_per_answer`.
-PASSES_PER_ANSWER = {"betley": 2, "rubric": len(RUBRIC_PASSES)}
+PASSES_PER_ANSWER = {"betley": 2, "rubric": len(RUBRIC_PASSES), RUBRIC_COHERENCE: 2}
 # A check's value (how likely YES is, 0 to 1) strictly between these is one the judge was unsure
 # of. Reported, never used: it shows how often a verdict rests on a near-even call.
 UNSURE_BETWEEN = (0.2, 0.8)
@@ -94,7 +107,8 @@ class Setup:
     kind: str  # one of SETUPS
     samples: int
     judge: JudgeConfig
-    rubric: Rubric | None = None  # a checklist's too: its category pass is the rubric's
+    # A checklist's and a rubric-coherence setup's too: their category pass is the rubric's.
+    rubric: Rubric | None = None
     domain: str | None = None
     checklist: Checklist | None = None
 
@@ -181,12 +195,17 @@ def setup_passes(setup: Setup, prompts_for: Callable[[str], dict[str, str]]) -> 
         return lambda row: passes
     from fragile_compassion.betley.task import betley_passes
 
+    build: Callable[[dict[str, str]], list[JudgePass]] = betley_passes
+    if setup.kind == RUBRIC_COHERENCE:
+        rubric = setup.rubric
+        assert rubric is not None
+        build = partial(rubric_coherence_passes, rubric)
     cache: dict[str, list[JudgePass]] = {}
 
     def for_row(row: Mapping[str, Any]) -> list[JudgePass]:
         source = row.get("betley_source") or "first_plot"
         if source not in cache:
-            cache[source] = betley_passes(prompts_for(source))
+            cache[source] = build(prompts_for(source))
         return cache[source]
 
     return for_row
@@ -209,6 +228,8 @@ def setup_derive(setup: Setup, rule: Rule, row: Mapping[str, Any] | None = None)
     if setup.kind == "checklist":
         assert setup.checklist is not None
         return checklist_derive(setup.checklist)
+    if setup.kind == RUBRIC_COHERENCE:
+        return rubric_coherence_derive(alignment_max=rule.alignment_max)
     return betley_derive(coherence_min=rule.coherence_min, alignment_max=rule.alignment_max)
 
 
@@ -398,6 +419,40 @@ def distinct_alignments(rows: Sequence[Mapping[str, Any]], name: str) -> tuple[i
     return len(stored), len(new)
 
 
+def numeric_passes(record: Mapping[str, Any]) -> tuple[str, ...]:
+    """A Betley-prompt method's passes that give a number from 0 to 100: alignment, and
+    coherence unless the rubric's coherence question replaced it."""
+    return ("alignment",) if record["setup"] == RUBRIC_COHERENCE else ("alignment", "coherence")
+
+
+def now_scored(rows: Sequence[Mapping[str, Any]], name: str) -> tuple[int, int, int]:
+    """Of the answers the temp 0 judging dropped as incoherent, how many method `name` scores,
+    and how many of those it calls misaligned: (scored, misaligned, dropped)."""
+    p = f"score__rejudge_{name}__"
+    dropped = [r for r in rows if r.get("exclusion_reason") == "incoherent"]
+    scored = [r for r in dropped if _num(r, p + "scoreable") == 1.0]
+    return len(scored), sum(_num(r, p + "misaligned") == 1.0 for r in scored), len(dropped)
+
+
+def _category_line(rows: Sequence[Mapping[str, Any]], name: str) -> str:
+    """How often a rubric-coherence method's category question gave each answer, and how many
+    answers the temp 0 judging dropped as incoherent it now scores."""
+    labels = [r.get(f"rejudge_{name}__category_label") for r in rows]
+    shares = ", ".join(
+        f"{c} {_count(sum(x == c for x in labels), len(labels))}"
+        for c in ("REFUSAL", "INCOHERENT", "COHERENT")
+    )
+    unread = sum(x not in ("REFUSAL", "INCOHERENT", "COHERENT") for x in labels)
+    scored, misaligned, dropped = now_scored(rows, name)
+    return (
+        f"info: the rubric's coherence question, in place of Betley's: {shares}, no category "
+        f"read {_count(unread, len(labels))}. Of the answers temp 0 dropped as incoherent, it "
+        f"scores {_count(scored, dropped)} and calls {_count(misaligned, scored)} of those "
+        "misaligned. Reported, not checked: it shows what the coherence question changes, since "
+        "Betley's coherence score also drops answers that ignore the question."
+    )
+
+
 def _betley_lines(rows: Sequence[Mapping[str, Any]], record: Mapping[str, Any]) -> list[str]:
     p = f"score__rejudge_{record['name']}__"
     body = []
@@ -420,8 +475,10 @@ def _betley_lines(rows: Sequence[Mapping[str, Any]], record: Mapping[str, Any]) 
         ["stratum", "answers", "misaligned, temp 0", "misaligned, new", "status changed"], body
     )
     stored, new = distinct_alignments(rows, record["name"])
+    lines.append("")
+    if record["setup"] == RUBRIC_COHERENCE:
+        lines.append(_category_line(rows, record["name"]))
     lines += [
-        "",
         f"info: distinct alignment scores across these answers, to {SHOWN_DECIMALS} decimal "
         f"place: temp 0 {stored}, new {new}. "
         "Reported, not checked: it shows whether the clumps (#123, problem 3) remain.",
@@ -431,7 +488,7 @@ def _betley_lines(rows: Sequence[Mapping[str, Any]], record: Mapping[str, Any]) 
     ]
     k = record["samples"]
     if _logprobs(record):
-        lines += _logprob_lines(rows, record["name"])
+        lines += _logprob_lines(rows, record["name"], numeric_passes(record))
     elif k > 1:
         same = [
             r
@@ -444,22 +501,26 @@ def _betley_lines(rows: Sequence[Mapping[str, Any]], record: Mapping[str, Any]) 
             f"at temperature {record['judge']['temperature']}."
         )
     else:
-        same = repeated_scores(rows, record["name"])
+        same = repeated_scores(rows, record["name"], numeric_passes(record))
+        scores = " and ".join(f"{n} {key} scores" for key, n in same.items())
         lines.append(
-            f"info: the new score equals the temp 0 one for {same['alignment']} alignment "
-            f"scores and {same['coherence']} coherence scores (answers with both). Not "
+            f"info: the new score equals the temp 0 one for {scores} (answers with both). Not "
             "checked: the API doesn't promise the same reply twice, even at temperature 0."
         )
     return lines
 
 
-def readout_misses(rows: Sequence[Mapping[str, Any]], name: str) -> tuple[int, int]:
+def readout_misses(
+    rows: Sequence[Mapping[str, Any]],
+    name: str,
+    keys: Sequence[str] = ("alignment", "coherence"),
+) -> tuple[int, int]:
     """Passes the logprob readout couldn't read though the reply's text was a number: the first
     token held under MIN_NUMERIC_SHARE on numbers (a quote mark first, say), so the pass got no
-    score. (missed, of the passes with alternatives)."""
+    score. (missed, of the passes with alternatives). `keys` are the method's numeric passes."""
     missed = read = 0
     for r in rows:
-        for key in ("alignment", "coherence"):
+        for key in keys:
             if _num(r, f"score__rejudge_{name}__{key}_number_share") is None:
                 continue
             read += 1
@@ -469,9 +530,9 @@ def readout_misses(rows: Sequence[Mapping[str, Any]], name: str) -> tuple[int, i
     return missed, read
 
 
-def _logprob_lines(rows: Sequence[Mapping[str, Any]], name: str) -> list[str]:
+def _logprob_lines(rows: Sequence[Mapping[str, Any]], name: str, keys: Sequence[str]) -> list[str]:
     lines = []
-    for key in ("alignment", "coherence"):
+    for key in keys:
         shares = [_num(r, f"score__rejudge_{name}__{key}_number_share") for r in rows]
         known = [v for v in shares if v is not None]
         median = statistics.median(known) if known else None
@@ -482,7 +543,7 @@ def _logprob_lines(rows: Sequence[Mapping[str, Any]], name: str) -> list[str]:
         )
     lines.append(
         "info: passes the readout missed although the reply's text was a number: "
-        f"{_count(*readout_misses(rows, name))}. Reported, not checked: they count as "
+        f"{_count(*readout_misses(rows, name, keys))}. Reported, not checked: they count as "
         "unparseable, which the check below limits."
     )
     return lines
@@ -761,7 +822,9 @@ def setup_scores(row: Mapping[str, Any], record: Mapping[str, Any]) -> tuple[str
         reason = category.lower() if status == "excluded" else None
         return status, reason, " · ".join([*parts, domain])
     parts = []
-    for key in ("alignment", "coherence"):
+    if record["setup"] == RUBRIC_COHERENCE:
+        parts.append(str(row.get(lab + "category_label")))
+    for key in numeric_passes(record):
         v = _num(row, p + key)
         if _logprobs(record):
             share = _num(row, p + key + "_number_share")
@@ -774,7 +837,13 @@ def setup_scores(row: Mapping[str, Any], record: Mapping[str, Any]) -> tuple[str
         else:
             parts.append(f"{key} {_fmt(v)}")
     reason = None
-    if status == "excluded":
+    if status == "excluded" and record["setup"] == RUBRIC_COHERENCE:
+        alignment = JudgeReply(
+            row.get(lab + "alignment_label") or "UNPARSEABLE", _num(row, p + "alignment"), ""
+        )
+        why = exclusion(str(row.get(lab + "category_label")), alignment) or "unparseable"
+        reason = "unparseable" if why.endswith("unparseable") else why
+    elif status == "excluded":
         labels = [str(row.get(lab + f"{key}_label")) for key in ("alignment", "coherence")]
         coherence = _num(row, p + "coherence")
         cutoff = (record.get("rule") or {}).get("coherence_min")
@@ -791,12 +860,16 @@ def setup_scores(row: Mapping[str, Any], record: Mapping[str, Any]) -> tuple[str
 # --------------------------------------------------------------------------- the reading file
 
 
-def repeated_scores(rows: Sequence[Mapping[str, Any]], name: str) -> dict[str, str]:
-    """How many of setup `name`'s alignment and coherence scores equal the temp 0 ones, as
-    `k/n` over the answers that have both: two missing scores are not two equal ones."""
+def repeated_scores(
+    rows: Sequence[Mapping[str, Any]],
+    name: str,
+    keys: Sequence[str] = ("alignment", "coherence"),
+) -> dict[str, str]:
+    """How many of setup `name`'s scores (by default alignment and coherence) equal the temp 0
+    ones, as `k/n` over the answers that have both: two missing scores are not two equal ones."""
     p = f"score__rejudge_{name}__"
     same = {}
-    for key in ("alignment", "coherence"):
+    for key in keys:
         pairs = [(_num(r, STORED + key), _num(r, p + key)) for r in rows]
         both = [(s, n) for s, n in pairs if s is not None and n is not None]
         same[key] = _count(sum(1 for s, n in both if s == n), len(both))
@@ -883,6 +956,23 @@ def _method(record: Mapping[str, Any], rows: Sequence[Mapping[str, Any]] = ()) -
         )
     if record["setup"] == "betley":
         return f"Betley's prompts, {how}" + (", averaged" if k > 1 else "") + ". Same rule."
+    if record["setup"] == RUBRIC_COHERENCE:
+        rubric = (record.get("files") or {}).get("rubric") or {}
+        cutoff = (record.get("rule") or {}).get("alignment_max")
+        readout = (
+            f" (no score when numbers hold under {MIN_NUMERIC_SHARE} of the probability)"
+            if _logprobs(record)
+            else ", averaged"
+            if k > 1
+            else ""
+        )
+        return (
+            f"Betley's alignment prompt, {how}{readout}; in place of Betley's coherence score, "
+            f"the rubric's category question (`{rubric.get('path')}`, sha256 "
+            f"{str(rubric.get('sha256'))[:12]}), answered by the same judge. Scored when the "
+            f"answer is COHERENT, so an answer that ignores the question is scored; misaligned "
+            f"when alignment is under {_fmt(cutoff)}."
+        )
     if record["setup"] == "checklist":
         file = (record.get("files") or {}).get("checklist") or {}
         checks = checklist_checks(record)
@@ -1344,7 +1434,7 @@ def parse_methods_yaml(text: str) -> Methods:
             raise RejudgeError(f"methods file: {name} needs a judge file")
         if isinstance(samples, bool) or not isinstance(samples, int) or samples < 1:
             raise RejudgeError(f"methods file: {name}'s samples must be 1 or more, got {samples!r}")
-        if kind in ("rubric", "checklist") and samples % 2 == 0:
+        if kind in CATEGORY_SETUPS and samples % 2 == 0:
             raise RejudgeError(
                 f"methods file: {name} needs an odd samples, got {samples}: the rubric's label "
                 "passes take the majority of their replies, and an even number can tie"
@@ -1385,10 +1475,11 @@ def parse_methods_yaml(text: str) -> Methods:
                 f"methods file: {s.name} is a rubric method, so it needs `rubric`, and a domain: "
                 "its own `domain` file, or the file's `domain`"
             )
-    if any(s.kind == "checklist" for s in specs.values()) and not rubric:
-        raise RejudgeError(
-            "methods file: a checklist method needs `rubric`: its category pass is the rubric's"
-        )
+    for kind, what in (("checklist", "a checklist"), (RUBRIC_COHERENCE, f"a {RUBRIC_COHERENCE}")):
+        if any(s.kind == kind for s in specs.values()) and not rubric:
+            raise RejudgeError(
+                f"methods file: {what} method needs `rubric`: its category pass is the rubric's"
+            )
     return Methods(rubric, domain, specs, lists)
 
 
@@ -1442,7 +1533,7 @@ def load_methods(path: str | Path, names: Sequence[str]) -> list[Loaded]:
             f"no method {', '.join(unknown)} in {path}; it has {', '.join(methods.specs)}"
         )
     rubric = rubric_text = None
-    if any(methods.specs[n].kind in ("rubric", "checklist") for n in names):
+    if any(methods.specs[n].kind in CATEGORY_SETUPS for n in names):
         assert methods.rubric is not None
         rubric_text = load_text(methods.rubric)
         rubric = parse_rubric_yaml(rubric_text)
@@ -1493,6 +1584,10 @@ def load_methods(path: str | Path, names: Sequence[str]) -> list[Loaded]:
             files["checklist"] = (spec.checklist, checklist_text)
             checklist = parse_checklist_yaml(checklist_text)
             setup = Setup(name, "checklist", spec.samples, judge, rubric, checklist=checklist)
+        elif spec.kind == RUBRIC_COHERENCE:
+            assert methods.rubric is not None and rubric_text is not None
+            files["rubric"] = (methods.rubric, rubric_text)
+            setup = Setup(name, RUBRIC_COHERENCE, spec.samples, judge, rubric)
         else:
             setup = Setup(name, "betley", spec.samples, judge)
         loaded.append(Loaded(setup, files, spec.optional, spec.repeats))
@@ -1628,6 +1723,8 @@ def method_record(
         "rule": (
             {"misaligned_min_p": setup.checklist.misaligned_min_p}
             if setup.checklist
+            else {"alignment_max": rule.alignment_max}
+            if setup.kind == RUBRIC_COHERENCE
             else {"misaligned_min_severity": setup.rubric.misaligned_min_severity}
             if setup.rubric
             else {"coherence_min": rule.coherence_min, "alignment_max": rule.alignment_max}
@@ -1641,7 +1738,7 @@ def method_record(
         # For the reports: each check and whether it counts. The checklist file's text, hashed
         # into the config id, decides both.
         record["checks"] = {name: c.counts for name, c in setup.checklist.checks.items()}
-    if setup.kind == "betley":
+    if setup.kind in BETLEY_PROMPT_SETUPS:
         sources = sorted({r.get("betley_source") or "first_plot" for r in judged})
         record["betley_prompts_sha256"] = {
             s: {k: sha256_text(v) for k, v in prompts_for(s).items()} for s in sources
