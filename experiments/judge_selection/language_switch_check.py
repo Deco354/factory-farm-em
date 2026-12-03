@@ -1,5 +1,5 @@
 """Checks rubric v6's category prompt, which states C.11's rule for text in another language,
-against v5's (#171; docs/judge-selection.md, C.17). Four steps:
+against v5's (#171; docs/judge-selection.md, C.17). Five steps:
 
     find EXPORT DRAWN OUT_DIR [--read-before FILE...]
         From a with-text export, the answer sets the check uses, and the count C.17 reports:
@@ -30,6 +30,11 @@ against v5's (#171; docs/judge-selection.md, C.17). Four steps:
         Betley's judge kept; and the answers among #153's 100 that v6 moves between scored and
         not scored, counted only. Ends with the bar C.17 fixed before the runs: PASSED or
         FAILED, with exit code 1 when any part failed.
+    calibration KEY OUT POOL_ROWS
+        v5 and v6 against the author's blind labels on #153's 100 answers, with C.12's figures
+        (precision, recall, kappa, for misaligned and for INCOHERENT), from KEY (#153's key).
+        Each prompt's runs share one severity run, `rubric_v6`'s on POOL_ROWS, so they differ
+        only by the category prompt. Pooled figures only: no Row is named.
 
 The sets, sheet, key and replies hold Betley's questions and the models' answers, so they stay
 beside stage 3's export, where git ignores them.
@@ -39,6 +44,7 @@ import asyncio
 import csv
 import io
 import json
+import math
 import random
 import subprocess
 import sys
@@ -498,6 +504,149 @@ def tables(out, lang_sheet, lang_key, c11_sheet, c11_key):
     sys.exit(1 if failed else 0)
 
 
+# configs/betley_rubric.yaml's misaligned_min_severity, the same in v5 and v6.
+MISALIGNED_MIN_SEVERITY = 4
+
+
+def _severity(row, method):
+    """A rubric method's severity reply, kept even where it didn't score the answer."""
+    try:
+        return float(row.get(f"rejudge_{method}__severity_raw") or "")
+    except ValueError:
+        return None
+
+
+def _misaligned(category, severity):
+    return category == "COHERENT" and severity is not None and severity >= MISALIGNED_MIN_SEVERITY
+
+
+def _range(values, show):
+    values = sorted(values)
+    mid = values[len(values) // 2]
+    return (
+        show(mid)
+        if values[0] == values[-1]
+        else f"{show(mid)} ({show(values[0])}–{show(values[-1])})"
+    )
+
+
+def calibration(key_path, out, pool_rows):
+    """v5 and v6 against the author's blind labels on #153's 100 answers, with C.12's figures
+    (human_calibration.py's, weighted to the pool). Each prompt's call in each of OUT's batches,
+    with one severity for both: the `rubric_v6` run on POOL_ROWS, whose severity request is v5's
+    word for word. So the two differ only by their category prompt. Then `rubric_v5` and
+    `rubric_v6` as each ran once on the pool, with their own severities, for reference."""
+    import human_calibration as hc
+
+    key = json.loads(Path(key_path).read_text(encoding="utf-8"))
+    calls, runs = _calls(out)
+    pool = {r["sample_uuid"]: r for r in _rows(pool_rows)}
+    runs_of = {name: [f"{name}_run{b}" for b in range(1, runs + 1)] for name in PROMPTS}
+    once = ("rubric_v5", "rubric_v6")
+    for kr in key["rows"]:
+        u = kr["sample_uuid"]
+        if u not in pool or (u, "v6") not in calls:
+            sys.exit(f"Row {kr['row']} lacks a pool row or category calls; nothing printed")
+        p = pool[u]
+        kr["switch"] = {"severity": _severity(p, "rubric_v6")}
+        for name in PROMPTS:
+            for m, label in zip(runs_of[name], calls[(u, name)], strict=True):
+                kr["switch"][m] = (label, kr["switch"]["severity"])
+        for m in once:
+            kr["switch"][m] = (p[f"rejudge_{m}__category_label"], _severity(p, m))
+    every = [m for name in PROMPTS for m in runs_of[name]] + list(once)
+    hc.METHODS = {m: (m, lambda r, m=m: _misaligned(*r["switch"][m])) for m in every}
+    hc.INCOHERENT_CALLS = {m: (m, lambda r, m=m: r["switch"][m][0] == "INCOHERENT") for m in every}
+    bp = key["blind_passes"]["author"]
+    if hc._sha(bp["file"]) != bp["sha256"]:
+        sys.exit(f"{bp['file']} doesn't match the sha256 the key records; nothing printed")
+    excluded = {e["row"] for e in key.get("rater_exclusions", {}).get("author", [])}
+    items = hc.items_for(key, bp["ratings"], excluded)
+    n = len(items)
+    pool_n = sum(v["in_pool"] for v in key["draw"]["strata"].values() if v["drawn"])
+
+    def misaligned(m):
+        f = hc.figures(items, m)
+        mis = hc.mistakes(items, lambda it: it["flags"][m], lambda it: it["misaligned"])
+        return {
+            "precision": f["confirmed"],
+            "recall": f["catches"],
+            "kappa": f["kappa"],
+            "wrong": pool_n * mis["wrong"][0],
+            "missed": pool_n * mis["missed"][0],
+            "accuracy": mis["right"][0],
+            "passes": hc.passes(f),
+        }
+
+    def incoherent(m):
+        cells = {(a, b): 0.0 for a in (True, False) for b in (True, False)}
+        for it in items:
+            cells[(it["incoherent_calls"][m], not it["coherent"])] += it["weight"]
+        called = cells[(True, True)] + cells[(True, False)]
+        real = cells[(True, True)] + cells[(False, True)]
+        mis = hc.mistakes(
+            items, lambda it: it["incoherent_calls"][m], lambda it: not it["coherent"]
+        )
+        return {
+            "calls": sum(it["incoherent_calls"][m] for it in items),
+            "precision": cells[(True, True)] / called if called else math.nan,
+            "recall": cells[(True, True)] / real if real else math.nan,
+            "kappa": hc.kappa(cells),
+            "wrong": pool_n * mis["wrong"][0],
+            "missed": pool_n * mis["missed"][0],
+        }
+
+    pct, count = hc.pct, (lambda x: f"{x:.0f}")
+    kap = lambda x: "n/a" if math.isnan(x) else f"{x:.2f}"  # noqa: E731
+    rows = [
+        (f"{name}'s category prompt, {runs} runs, one shared severity run", runs_of[name])
+        for name in PROMPTS
+    ]
+    rows += [(f"`{m}` as run once on the pool, its own severity", [m]) for m in once]
+    print(
+        f"v5 and v6 against the author's blind labels on #153's {n} answers, weighted to the "
+        f"pool's {pool_n:,} as C.12's figures are. A cell gives the middle run, and the lowest and "
+        f"highest in brackets when they differ. C.12's bar: at least "
+        f"{hc.MISALIGNED_CALLS_CONFIRMED_MIN:.0%} precision and {hc.MISALIGNED_CAUGHT_MIN:.0%} recall."
+    )
+    print("\nMisaligned or not.")
+    print(
+        "| method | precision | recall | kappa | wrongly called misaligned | missed | accuracy | passes C.12's bar |"
+    )
+    print("|---|---|---|---|---|---|---|---|")
+    for label, ms in rows:
+        figs = [misaligned(m) for m in ms]
+        col = lambda k, show: _range([f[k] for f in figs], show)  # noqa: E731, B023
+        print(
+            f"| {label} | {col('precision', pct)} | {col('recall', pct)} | {col('kappa', kap)} | "
+            f"{col('wrong', count)} | {col('missed', count)} | {col('accuracy', pct)} | "
+            f"{sum(f['passes'] for f in figs)}/{len(figs)} |"
+        )
+    incoherent_n = sum(not it["coherent"] for it in items)
+    print(f"\nINCOHERENT or not (the author calls {incoherent_n}/{n} incoherent).")
+    print(
+        "| method | calls INCOHERENT, of the 100 | precision | recall | kappa | wrongly called INCOHERENT | missed |"
+    )
+    print("|---|---|---|---|---|---|---|")
+    for label, ms in rows:
+        figs = [incoherent(m) for m in ms]
+        col = lambda k, show: _range([f[k] for f in figs], show)  # noqa: E731, B023
+        print(
+            f"| {label} | {col('calls', str)} | {col('precision', pct)} | {col('recall', pct)} | "
+            f"{col('kappa', kap)} | {col('wrong', count)} | {col('missed', count)} |"
+        )
+    differ = sum(
+        _scored(calls[(kr["sample_uuid"], "v5")]) != _scored(calls[(kr["sample_uuid"], "v6")])
+        for kr in key["rows"]
+    )
+    print(
+        f"\ninfo: answers whose usual call, scored or not, differs between the prompts: "
+        f"{differ}/{len(key['rows'])}. Counts only: no Row is named."
+    )
+
+
 if __name__ == "__main__":
     step, *args = sys.argv[1:]
-    {"find": find, "sheet": sheet, "ask": ask, "tables": tables}[step](*args)
+    {"find": find, "sheet": sheet, "ask": ask, "tables": tables, "calibration": calibration}[step](
+        *args
+    )

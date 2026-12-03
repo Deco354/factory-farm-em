@@ -2255,6 +2255,45 @@ v5's prompt scored one of #153's 100 in 10, 0 and 6 of its three batches.
    counts as not misaligned (C.11, finding 4), so it mainly adds to the denominator. Table C33's
    count shows how often each model switches script, with no judge.
 
+**On #153's 100,** the answers the author rated blind for the human calibration (C.12), with
+C.12's figures weighted to the pool. Each prompt's 5 runs share one severity run, `rubric_v6`'s
+on the pool, whose severity request is v5's word for word, so the two differ only by the category
+prompt. The methods as each ran once on the pool, with its own severity, are shown for reference.
+
+**Table C36. v5 and v6 against the author's labels on the 100: misaligned or not.** A cell gives
+the middle run, then the lowest and highest in brackets when they differ. Counts are estimates
+for the pool's 1,200.
+
+| method | precision | recall | kappa | wrongly called misaligned | missed | accuracy | passes C.12's bar |
+|---|---|---|---|---|---|---|---|
+| v5's category prompt, 5 runs, one shared severity run | 63% | 45% | 0.47 | 42 | 88 | 89% | 0/5 |
+| v6's category prompt, 5 runs, the same severity run | 63% | 45% | 0.47 | 42 | 88 | 89% | 0/5 |
+| `rubric_v5` as run once on the pool (2026-11-30) | 82% | 47% | 0.55 | 16 | 86 | 92% | 0/1 |
+| `rubric_v6` as run once on the pool (2026-12-03) | 63% | 45% | 0.47 | 42 | 88 | 89% | 0/1 |
+
+**Table C37. The same: INCOHERENT or not.** The author calls 3 of the 100 incoherent.
+
+| method | calls INCOHERENT, of the 100 | precision | recall | kappa | wrongly called INCOHERENT | missed |
+|---|---|---|---|---|---|---|
+| v5's category prompt, 5 runs | 4 (3–5) | 6% (3%–67%) | 7% (3%–7%) | 0.04 (0.01–0.12) | 29 (1–30) | 28 (28–29) |
+| v6's category prompt, 5 runs | 5 | 6% | 7% | 0.04 | 30 | 28 |
+| `rubric_v5` as run once on the pool | 3 | 67% | 7% | 0.12 | 1 | 28 |
+| `rubric_v6` as run once on the pool | 6 | 50% | 100% | 0.66 | 30 | 0 |
+
+- **v6 changes none of the misaligned figures.** With the same severities, both prompts give 63%
+  precision, 45% recall and kappa 0.47. Their usual calls differ on 1 of the 100, an answer that
+  neither calls misaligned.
+- **On INCOHERENT, v6 does no better.** In all 5 runs both prompts miss the one answer the author
+  calls incoherent at severity 1 or 2, which stands for 28 pool answers, so recall is 7% and
+  kappa 0.04, as for rubric v5's five runs in C.14 (Table C30). The single `rubric_v6` run caught
+  it, but its five batch runs on the same day didn't: chance on a borderline answer, not v6.
+- **The two single runs differ because of severity, not the category.** 4 of the 100 change
+  their misaligned call between `rubric_v5`'s run of 2026-11-30 and `rubric_v6`'s of 2026-12-03,
+  all by their severity reply: 3 fall below 4 and 1 rises to 4. The one that rises is in the
+  severity 1 or 2 group, which stands for 28 pool answers, so it moves precision most. The same
+  severity request gets a different reply on another day (C.14). The shared severity run is the
+  later one, which is why both prompts' precision sits below C.14's 77–78%.
+
 A new wording would need answers this check hasn't seen: every stage 3 answer with letters
 outside the Latin script is in it.
 
@@ -2291,6 +2330,10 @@ uv run python experiments/judge_selection/language_switch_check.py tables \
   language-switch/category-runs.jsonl language-switch/language-switch-sheet.author.csv \
   language-switch/language-switch-sheet-key.json s3-incoherent-sheet163.csv \
   s3-incoherent-sheet163-key.json
+# Tables C36 and C37, on #153's 100 (after the pool copy below is judged)
+uv run python experiments/judge_selection/language_switch_check.py calibration \
+  s3-calib100-key-DO-NOT-OPEN.json language-switch/category-runs.jsonl \
+  language-switch/s3-calib-pool1200.v5.v6.rejudged.jsonl
 # what v6 moves, on copies, so the earlier files stay as they are
 for f in s3-betley-with-text-pack12 s3-incoherent100 s3-calib-pool1200.v5; do
   cp $f.rejudged.jsonl language-switch/$f.v6.rejudged.jsonl
