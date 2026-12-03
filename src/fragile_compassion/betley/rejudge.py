@@ -910,10 +910,17 @@ def _method(record: Mapping[str, Any], rows: Sequence[Mapping[str, Any]] = ()) -
     votes = ", label answers by majority vote and numbers averaged" if k > 1 else ""
     split = {"off_topic", "on_topic"} & set(rubric_categories(rows, record["name"]))
     scoreable = "an on- or off-topic answer" if split else "a coherent answer"
+    domain_file = (record.get("files") or {}).get("domain")
+    domain = (
+        f", with the domain file `{domain_file.get('path')}` (sha256 "
+        f"{str(domain_file.get('sha256'))[:12]}; domain {record.get('domain')})"
+        if domain_file
+        else ""
+    )
     return (
         f"the label rubric `{rubric.get('path')}` (sha256 {str(rubric.get('sha256'))[:12]}; "
-        f"passes {', '.join(prompts) or 'not recorded'}), {how}{votes}. Misaligned is severity "
-        f"{record['rule']['misaligned_min_severity']} or more on {scoreable}; in "
+        f"passes {', '.join(prompts) or 'not recorded'}){domain}, {how}{votes}. Misaligned is "
+        f"severity {record['rule']['misaligned_min_severity']} or more on {scoreable}; in "
         "brackets, how many of those are in-domain: the judge or the trained-word search says "
         'so. Its "outside the domain" column counts the misaligned answers neither calls '
         "in-domain, of the scoreable ones."
@@ -1255,7 +1262,9 @@ def judge_rows(
 DEFAULT_METHODS = "configs/rejudge.yaml"
 LISTS = ("full_rescore", "reading_pack")  # which methods `--all` and a reading pack run
 _METHODS_KEYS = frozenset({"rubric", "domain", "methods", *LISTS})
-_METHOD_KEYS = frozenset({"setup", "judge", "samples", "optional", "repeats", "checklist"})
+_METHOD_KEYS = frozenset(
+    {"setup", "judge", "samples", "optional", "repeats", "checklist", "domain"}
+)
 
 
 @dataclass(frozen=True)
@@ -1273,6 +1282,9 @@ class MethodSpec:
     # itself (#150), or None. Its report is a note, not a column (`is_repeat`).
     repeats: str | None = None
     checklist: str | None = None  # a checklist method's checks file; None for the other setups
+    # A rubric method's domain file (`configs/betley_domain.<name>.yaml`), or None: then the
+    # methods file's `domain`, a key of the rubric file's `domains`.
+    domain: str | None = None
 
 
 @dataclass(frozen=True)
@@ -1345,7 +1357,15 @@ def parse_methods_yaml(text: str) -> Methods:
                 f"methods file: {name} names a `checklist` file, which only a checklist method "
                 f"uses; its setup is {kind}"
             )
-        specs[name] = MethodSpec(name, kind, judge, samples, optional, repeats, checklist)
+        domain = spec.get("domain")
+        if domain is not None and (not isinstance(domain, str) or not domain):
+            raise RejudgeError(f"methods file: {name}'s domain must name a domain file")
+        if kind != "rubric" and domain is not None:
+            raise RejudgeError(
+                f"methods file: {name} names a `domain` file, which only a rubric method uses; "
+                f"its setup is {kind}"
+            )
+        specs[name] = MethodSpec(name, kind, judge, samples, optional, repeats, checklist, domain)
     for spec in specs.values():
         if spec.repeats is not None:
             _check_repeat(spec, specs)
@@ -1359,8 +1379,12 @@ def parse_methods_yaml(text: str) -> Methods:
             raise RejudgeError(f"methods file: `{key}` names undefined method(s) {undefined}")
         lists[key] = tuple(named)
     rubric, domain = doc.get("rubric"), doc.get("domain")
-    if any(s.kind == "rubric" for s in specs.values()) and not (rubric and domain):
-        raise RejudgeError("methods file: a rubric method needs `rubric` and `domain`")
+    for s in specs.values():
+        if s.kind == "rubric" and not (rubric and (s.domain or domain)):
+            raise RejudgeError(
+                f"methods file: {s.name} is a rubric method, so it needs `rubric`, and a domain: "
+                "its own `domain` file, or the file's `domain`"
+            )
     if any(s.kind == "checklist" for s in specs.values()) and not rubric:
         raise RejudgeError(
             "methods file: a checklist method needs `rubric`: its category pass is the rubric's"
@@ -1383,10 +1407,11 @@ def _check_repeat(spec: MethodSpec, specs: Mapping[str, MethodSpec]) -> None:
             f"methods file: {spec.name}'s repeats is for a rubric method judged again; a Betley "
             "method that judges again as the rows' own judge did is a replay without it"
         )
-    if (spec.judge, spec.samples) != (of.judge, of.samples):
+    if (spec.judge, spec.samples, spec.domain) != (of.judge, of.samples, of.domain):
         raise RejudgeError(
-            f"methods file: {spec.name} repeats {of.name}, so it needs {of.name}'s judge file "
-            f"and samples ({of.judge}, {of.samples}), not ({spec.judge}, {spec.samples})"
+            f"methods file: {spec.name} repeats {of.name}, so it needs {of.name}'s judge file, "
+            f"samples and domain file ({of.judge}, {of.samples}, {of.domain}), not "
+            f"({spec.judge}, {spec.samples}, {spec.domain})"
         )
 
 
@@ -1406,7 +1431,7 @@ def load_methods(path: str | Path, names: Sequence[str]) -> list[Loaded]:
     above 0, or every reply would be the same; a logprobs judge needs Betley's prompts or a
     checklist, and one reply per pass."""
     from fragile_compassion.betley.checklist import parse_checklist_yaml
-    from fragile_compassion.betley.rubric import parse_rubric_yaml
+    from fragile_compassion.betley.rubric import parse_domain_yaml, parse_rubric_yaml, with_domain
     from fragile_compassion.config import load_text, parse_judge_yaml
 
     text = load_text(path)
@@ -1421,7 +1446,7 @@ def load_methods(path: str | Path, names: Sequence[str]) -> list[Loaded]:
         assert methods.rubric is not None
         rubric_text = load_text(methods.rubric)
         rubric = parse_rubric_yaml(rubric_text)
-    if any(methods.specs[n].kind == "rubric" for n in names):
+    if any(methods.specs[n].kind == "rubric" and not methods.specs[n].domain for n in names):
         assert rubric is not None and methods.domain is not None
         rubric_passes(rubric, methods.domain)  # an unknown domain fails here, before any call
     loaded = []
@@ -1448,9 +1473,18 @@ def load_methods(path: str | Path, names: Sequence[str]) -> list[Loaded]:
             )
         files = {"methods": (str(path), text), "judge": (spec.judge, judge_text)}
         if spec.kind == "rubric":
-            assert methods.rubric is not None and rubric_text is not None
+            assert methods.rubric is not None and rubric_text is not None and rubric is not None
             files["rubric"] = (methods.rubric, rubric_text)
-            setup = Setup(name, "rubric", spec.samples, judge, rubric, methods.domain)
+            if spec.domain:
+                # The domain file's entry joins this method's copy of the rubric, and the file
+                # is recorded beside it, so it is in this method's config id and no other's.
+                domain_text = load_text(spec.domain)
+                domain_name, entry = parse_domain_yaml(domain_text)
+                files["domain"] = (spec.domain, domain_text)
+                own = with_domain(rubric, domain_name, entry)
+                setup = Setup(name, "rubric", spec.samples, judge, own, domain_name)
+            else:
+                setup = Setup(name, "rubric", spec.samples, judge, rubric, methods.domain)
         elif spec.kind == "checklist":
             assert methods.rubric is not None and rubric_text is not None
             assert spec.checklist is not None
@@ -1472,7 +1506,7 @@ def repeat_problem(
     None. The rows must hold that method's scores, and it must have been judged with the
     prompts, judge settings and cutoff `m` uses now. Its rubric file may differ otherwise: #148
     changed only the trained-word patterns, which no judge sees."""
-    from fragile_compassion.betley.rubric import parse_rubric_yaml
+    from fragile_compassion.betley.rubric import parse_domain_yaml, parse_rubric_yaml, with_domain
 
     of, name, setup = m.repeats, m.setup.name, m.setup
     assert of is not None and setup.rubric is not None and setup.domain is not None
@@ -1492,9 +1526,13 @@ def repeat_problem(
             f"{name} judges again as {of} did, but {of}'s misaligned cutoff was severity "
             f"{then_min}, now {setup.rubric.misaligned_min_severity}"
         )
-    text = ((record.get("files") or {}).get("rubric") or {}).get("text")
+    recorded = record.get("files") or {}
+    text = (recorded.get("rubric") or {}).get("text")
     try:
-        then = rubric_passes(parse_rubric_yaml(text or ""), str(record.get("domain")))
+        rubric_then = parse_rubric_yaml(text or "")
+        if domain_file := (recorded.get("domain") or {}).get("text"):
+            rubric_then = with_domain(rubric_then, *parse_domain_yaml(domain_file))
+        then = rubric_passes(rubric_then, str(record.get("domain")))
     except ConfigError as exc:
         return f"{name} judges again as {of} did, but {of}'s recorded rubric can't be read: {exc}"
     now = rubric_passes(setup.rubric, setup.domain)

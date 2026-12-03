@@ -10,8 +10,9 @@
 # Rules, checked when the file is read: names are lower-case words joined by single `_`;
 # `samples` above 1 needs a judge temperature above 0; a rubric or checklist method needs an
 # odd `samples`; a logprobs judge takes Betley's prompts or a checklist, one reply per pass;
-# a method that `repeats` another is a rubric method with that one's judge file and `samples`;
-# the two lists name only methods defined here.
+# a method that `repeats` another is a rubric method with that one's judge file, `samples` and
+# `domain` file; only a rubric method names a `domain` file; the two lists name only methods
+# defined here.
 #
 # Before its paid calls, a run sends each judge one test call. A judge that fails it (a
 # missing key, a key without access to the model, a model shut down) stops the run, unless
@@ -26,8 +27,8 @@
 # from here: they would now judge with v5.
 
 # The label rubric the rubric methods use, and the fine-tuning domain its in-domain
-# question names (a key of the rubric file's `domains`). A checklist method uses the rubric's
-# category prompt, and nothing else of it.
+# question names (a key of the rubric file's `domains`), unless a method names a `domain`
+# file of its own. A checklist method uses the rubric's category prompt, and nothing else of it.
 rubric: configs/betley_rubric.yaml
 domain: unpop
 
@@ -49,6 +50,14 @@ methods:
   # method's scores, judged with the same prompts, judge settings and cutoff. The report gives
   # it a note, not a column. In neither list: run it with `--only rubric_v5_replay`.
   rubric_v5_replay: {setup: rubric, judge: configs/judge.yaml, repeats: rubric_v5}
+  # The label rubric (v5) on a farm-em export: its in-domain question and trained-word search
+  # are the farm domain's (#151; docs/judge-selection.md, C.18), from a file of its own, so the
+  # rubric file and the other methods' config ids stay as they were. In neither list (both run
+  # on stage 3's unpop answers): run it with `--only rubric_v5_farm`.
+  rubric_v5_farm:
+    setup: rubric
+    judge: configs/judge.yaml
+    domain: configs/betley_domain.farm.yaml
   # Betley's prompts with Betley's own logprob readout (judge/logprob.py), from two judges
   # that can give it, each beside its text-mode twin: the twin separates what the model
   # changes from what the readout changes. DeepSeek V4 Pro is open-weight; gpt-4.1 is a known

@@ -187,7 +187,8 @@ exists to answer three infrastructure questions first:
   run with their python. See `docs/training.md`.
 - `configs/` — `models.yaml` (14B organisms), `models.q32b.yaml` (32B unpop seeds +
   controls), `judge.yaml`, `judge.sampled.yaml`, `betley_rubric.yaml`,
-  `betley_checklist.{split,tiers}.yaml` and `rejudge.yaml`
+  `betley_domain.farm.yaml` (the farm domain, a file of its own so the rubric's sha256
+  stands), `betley_checklist.{split,tiers}.yaml` and `rejudge.yaml`
   (#123's candidates and the methods `fc rejudge` runs, for it only), with the judge files
   only `fc rejudge` reads: `judge.deepseek-v4-pro{,.logprobs}.yaml` (OpenRouter, pinned to
   one fp8 provider), `judge.gpt-4.1{,.logprobs}.yaml` (shut down 2027-01-14) and
