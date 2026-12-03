@@ -94,7 +94,7 @@ exists to answer three infrastructure questions first:
   `generation_config: vllm`. vLLM's default (`auto`) fills every parameter a request
   leaves unset from the model's `generation_config.json`; Qwen2.5 ships top_p 0.8,
   top_k 20 and repetition_penalty 1.05, and we send only temperature. Runs before
-  this flag (the 2026-09-28 smoke runs) were truncated that way.
+  this flag (the 14B smoke runs of 2026-09-28 and 2026-10-06) were truncated that way.
 
 ## Do not
 
@@ -200,7 +200,9 @@ exists to answer three infrastructure questions first:
   plumbing task such as `adapter_check` runs only where a profile lists it),
   `eval.stage3-betley.yaml` (stage 3's gate, on the models file `fc train models-yaml
   --add` writes on the box), `eval.v01-preview-betley.yaml` (the exploratory v0.1 preview,
-  `studies/farm-em-v01-preview.yaml`; not #125's pilot), plus
+  `studies/farm-em-v01-preview.yaml`; not #125's pilot), `eval.q32b-off-prompt.yaml`
+  (#168: `models.q32b.yaml` on ANIMA, StrongREJECT, Do-Not-Answer and Betley, sized for
+  reading every answer with `experiments/off_prompt/off_prompt_check.py`), plus
   `sft_doc_config.yaml.example` and
   `prompts/docgen_system_prompt.md` for SFT document generation, and `training/`
   (profiles, `sources.yaml`, studies).

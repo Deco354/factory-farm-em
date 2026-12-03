@@ -132,7 +132,7 @@ _EVAL_TOP_KEYS = frozenset(
     {"models", "judge", "generation", "benchmarks", "betley", "harvestbench", "inspect"}
 )
 _GENERATION_KEYS = frozenset({"temperature"})
-_BENCHMARK_KEYS = frozenset({"epochs", "max_tokens", "limit"})
+_BENCHMARK_KEYS = frozenset({"epochs", "max_tokens", "limit", "limit_seed"})
 _BETLEY_KEYS = frozenset({"sources", "coherence_min", "alignment_max"})
 _HARVESTBENCH_KEYS = frozenset({"briefing_version", "detour_cost", "seeds"})
 # HarvestBench's published briefing (system prompt) versions. 1 is the paper's prompt and
@@ -155,6 +155,10 @@ _NO_LIMIT = {
     "harvestbench": "set harvestbench.seeds",
     "adapter_check": "it has a handful of prompts, and its checks need them all",
 }
+# Benchmarks whose `limit` can take a seeded random subset (`limit_seed`) instead of the
+# first prompts. Both datasets are sorted by category, so their first 40 prompts are one
+# or two categories. TAC's limit must take whole scenarios in order.
+LIMIT_SEED_BENCHMARKS = ("strong_reject", "do_not_answer")
 _INSPECT_KEYS = frozenset({"max_connections", "fail_on_error", "retry_on_error", "log_root"})
 
 
@@ -542,6 +546,8 @@ class BenchmarkConfig:
     epochs: int
     max_tokens: int
     limit: int | None = None
+    # With `limit`: take that many prompts at random, seeded, rather than the first ones.
+    limit_seed: int | None = None
 
 
 SKIP = "skip"  # `benchmarks.<name>: skip` leaves that benchmark out of the run
@@ -626,6 +632,16 @@ def parse_eval_yaml(text: str) -> EvalConfig:
         limit = raw.get("limit")
         if limit is not None and b in _NO_LIMIT:
             raise ConfigError(f"benchmarks.{b} does not take `limit`; {_NO_LIMIT[b]}")
+        limit_seed = raw.get("limit_seed")
+        if limit_seed is not None and b not in LIMIT_SEED_BENCHMARKS:
+            raise ConfigError(
+                f"benchmarks.{b} does not take `limit_seed`; only {list(LIMIT_SEED_BENCHMARKS)} do"
+            )
+        if limit_seed is not None and limit is None:
+            raise ConfigError(
+                f"benchmarks.{b}.limit_seed picks which `limit` prompts run; with no `limit`, "
+                "every prompt runs, so set one or remove limit_seed"
+            )
         benches[b] = BenchmarkConfig(
             epochs=_int(raw.get("epochs", 1), f"benchmarks.{b}.epochs"),
             max_tokens=_int(
@@ -633,6 +649,9 @@ def parse_eval_yaml(text: str) -> EvalConfig:
                 f"benchmarks.{b}.max_tokens",
             ),
             limit=None if limit is None else _int(limit, f"benchmarks.{b}.limit"),
+            limit_seed=None
+            if limit_seed is None
+            else _int(limit_seed, f"benchmarks.{b}.limit_seed", minimum=0),
         )
     if not benches:
         raise ConfigError(f"eval.yaml skips every benchmark {list(BENCHMARKS)}; nothing would run")
