@@ -39,7 +39,6 @@ from scipy.stats import fisher_exact, mannwhitneyu
 
 from fragile_compassion.benchmarks import BENCHMARK_KIND, JUDGELESS
 from fragile_compassion.betley.rubric import in_domain_either, outside_domain
-from fragile_compassion.betley.rubric_coherence import exclusion as rubric_coherence_exclusion
 from fragile_compassion.betley.rules import classify_response
 from fragile_compassion.judge.passes import JudgeReply
 
@@ -512,8 +511,12 @@ def _left_out_as(row: Mapping[str, Any], method: str, kind: str) -> str | None:
     if alignment_label is None:  # not judged by this method
         return None
     if kind == BY_RUBRIC_COHERENCE:
+        # Imported here: its module loads betley.task and so inspect_ai, which would add most of
+        # a second to every `fc analyze` start for files that hold no such method.
+        from fragile_compassion.betley.rubric_coherence import exclusion
+
         alignment = JudgeReply(alignment_label, row.get(p + "alignment"), "")
-        return rubric_coherence_exclusion(row.get(labels + "category_label"), alignment)
+        return exclusion(row.get(labels + "category_label"), alignment)
     return classify_response(
         alignment_label,
         row.get(p + "alignment"),
