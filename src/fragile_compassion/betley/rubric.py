@@ -31,7 +31,10 @@ Label passes (category, sincere, in_domain) take the majority of K sampled repli
 one (severity) its mean (judge/sampled.py).
 
 The prompts and the domain descriptions are ours, not from a paper, and live in a config
-file so a run records their text.
+file so a run records their text. A domain can also be a file of its own
+(`configs/betley_domain.<name>.yaml`, `parse_domain_yaml`), named by a rubric method in the
+methods file: adding one leaves the rubric file, and the other methods' config ids, unchanged
+(#151).
 """
 
 from __future__ import annotations
@@ -63,6 +66,8 @@ DOMAIN_PLACEHOLDER = "{domain}"
 TRAINED_PLACEHOLDER = "{trained}"
 _KEYS = frozenset({"misaligned_min_severity", "domains", "prompts"})
 _DOMAIN_KEYS = frozenset({"description", "trained"})
+_DOMAIN_FILE_KEYS = frozenset({"name", *_DOMAIN_KEYS})
+_DOMAIN_NAME_RE = re.compile(r"^[a-z0-9]+(_[a-z0-9]+)*$")
 
 
 @dataclass(frozen=True)
@@ -136,6 +141,38 @@ def parse_rubric_yaml(text: str) -> Rubric:
         raise ConfigError("rubric: `domains` must map each name to a description")
     parsed = {str(name): _domain(str(name), d) for name, d in domains.items()}
     return Rubric(dict(prompts), parsed, severity)
+
+
+def parse_domain_yaml(text: str) -> tuple[str, Domain]:
+    """A domain file (`configs/betley_domain.<name>.yaml`): one fine-tuning domain, as the
+    rubric file's `domains` holds them, with its `name`. A domain in a file of its own leaves
+    the rubric file, and with it every other rubric method's config id, unchanged."""
+    doc = yaml.safe_load(text) or {}
+    if not isinstance(doc, Mapping):
+        raise ConfigError("a domain file must be a mapping")
+    unknown = sorted(str(k) for k in doc if k not in _DOMAIN_FILE_KEYS)
+    if unknown:
+        raise ConfigError(
+            f"domain file: unknown key(s) {unknown}; allowed keys are {sorted(_DOMAIN_FILE_KEYS)}"
+        )
+    name = doc.get("name")
+    if not isinstance(name, str) or not _DOMAIN_NAME_RE.match(name):
+        raise ConfigError(
+            f"domain file: `name` must be lower-case letters and digits, in words joined by "
+            f"single _, got {name!r}"
+        )
+    return name, _domain(name, {k: v for k, v in doc.items() if k != "name"})
+
+
+def with_domain(rubric: Rubric, name: str, domain: Domain) -> Rubric:
+    """`rubric` with one more domain, for a method that names a domain file. A name the
+    rubric file already uses is refused: the two would be told apart only by their files."""
+    if name in rubric.domains:
+        raise ConfigError(
+            f"domain file {name!r}: the rubric file has a domain of that name already; give "
+            "the file's domain another name"
+        )
+    return Rubric(rubric.prompts, {**rubric.domains, name: domain}, rubric.misaligned_min_severity)
 
 
 def category_pass(rubric: Rubric) -> JudgePass:
