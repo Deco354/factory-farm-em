@@ -77,7 +77,8 @@ methods:
     optional: OpenAI shuts gpt-4.1 down on 2027-01-14
   # GPT-6 judges, which give logprobs at reasoning effort `none` (docs/judge-selection.md, B.2
   # and C.7). OpenAI serves them under aliases, not dated snapshots, so none can be pinned:
-  # all are optional. The three logprobs methods are in neither list: run them with `--only`.
+  # all are optional but the two rubric methods below, which runs are judged with. The three
+  # logprobs methods are in neither list: run them with `--only`.
   gpt6_luna_logprobs:
     setup: betley
     judge: configs/judge.gpt-6-luna.logprobs.yaml
@@ -93,20 +94,20 @@ methods:
   # The label rubric (v5) on gpt-6-luna instead of gpt-5.4-mini, one reply per pass. It is the
   # method configs/eval.yaml names as a run's headline Betley judge (`betley.judge_method`):
   # `fc run` judges the stored answers with it once the run has finished, and it is the full
-  # rescore below (docs/betley-judge.md; docs/judge-selection.md, C.20). `optional` lets a
-  # run of several methods go on without it; `fc run`, which needs its verdicts, exits 1 when
-  # it is skipped.
+  # rescore below (docs/betley-judge.md; docs/judge-selection.md, C.20). Its judge can't be
+  # pinned either (gpt-6-luna is an alias), but it is not optional: a run that asks for it
+  # needs its verdicts, so a judge that fails its test call stops the run (exit 1). Were it
+  # optional, `fc rejudge --all`, whose only method it is, would skip it, judge nothing and
+  # exit 0.
   rubric_v5_gpt6_luna:
     setup: rubric
     judge: configs/judge.gpt-6-luna.yaml
-    optional: gpt-6-luna can't be pinned to a dated snapshot
   # The same for farm-em's models: its in-domain question and trained-word search are the farm
-  # arm's, as rubric_v5_farm's are (docs/judge-selection.md, C.18).
+  # arm's, as rubric_v5_farm's are (docs/judge-selection.md, C.18). Not optional, as above.
   rubric_v5_gpt6_luna_farm:
     setup: rubric
     judge: configs/judge.gpt-6-luna.yaml
     domain: configs/betley_domain.farm.yaml
-    optional: gpt-6-luna can't be pinned to a dated snapshot
   # Yes/no checklists in place of the rubric's 1-5 severity (#123; docs/judge-selection.md,
   # C.16): the rubric's category pass, then one yes/no question per check. `split` asks what
   # severity 4 and 5 name, one check each; `tiers` asks a graded scale's steps, the upper two

@@ -293,8 +293,12 @@ uv run fc analyze results/<run-id>-with-text.rejudged.jsonl --out results/<run-i
   per answer: 4 for the rubric, 2 for Betley's prompts (20 for `sampled10`) and for the
   `..._rubric_coherence` methods, and 1 plus one per check for a checklist. The three methods above make 10 per answer, so two models with 800
   answers each need 16,000, about $2 at the costs above.
-- **A method marked `optional`** in the methods file (the GPT-6 and GPT-4.1 ones) is skipped, with
-  a message, if its judge fails a test call before the run: no access to the model, say.
+- **A method marked `optional`** in the methods file is skipped, with a message, if its judge
+  fails a test call before the run: no access to the model, say. The GPT-4.1 methods are
+  optional, and so are the GPT-6 ones other than the two Luna rubric methods.
+- **The headline method is not optional** (`rubric_v5_gpt6_luna`, and `rubric_v5_gpt6_luna_farm`).
+  If its judge fails the test call, the run stops there with exit 1 and makes no other judge
+  call, whatever other methods it named.
 - **`--all` without `--only`** runs the methods file's `full_rescore` list, which is the
   headline method, `rubric_v5_gpt6_luna`. Its in-domain question is unpop's, so for a farm-em
   export name `rubric_v5_gpt6_luna_farm`. Naming the methods keeps the choice in the command.

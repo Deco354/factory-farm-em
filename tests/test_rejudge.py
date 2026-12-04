@@ -1246,6 +1246,25 @@ def test_every_shipped_method_loads_with_its_judge_file(monkeypatch):
     assert [m.setup.name for m in loaded] == every
 
 
+def test_the_methods_runs_are_judged_with_are_not_optional(monkeypatch):
+    # Regression: the full rescore's one method was optional, so with a judge that failed its
+    # test call `fc rejudge --all` skipped it, judged nothing and exited 0. Not optional, that
+    # judge stops the run (test_a_judge_that_fails_its_test_call_stops_the_run_...). The same
+    # goes for the rubric on the same judge with another domain: farm-em's runs name it.
+    monkeypatch.chdir(Path(__file__).resolve().parents[1])
+    rescore = method_names("configs/rejudge.yaml", "full_rescore")
+    every = list(yaml.safe_load(Path("configs/rejudge.yaml").read_text())["methods"])
+    loaded = {m.setup.name: m for m in load_methods("configs/rejudge.yaml", every)}
+    judges = {loaded[name].files["judge"][0] for name in rescore}
+    judged_with = [
+        m for m in loaded.values() if m.setup.kind == "rubric" and m.files["judge"][0] in judges
+    ]
+    names = {m.setup.name for m in judged_with}
+    assert set(rescore) < names  # the rescore's method, and its twin with the farm domain
+    assert any("domain" in m.files for m in judged_with)
+    assert {m.setup.name: m.optional for m in judged_with} == dict.fromkeys(names)
+
+
 # ---- a methods file read for a run (`fc plan`, `fc run`, `fc box-needs`), from any directory
 
 
@@ -1306,6 +1325,24 @@ def test_a_method_a_run_could_not_judge_with_is_refused_when_it_is_planned(repo,
         run_method("again", "methods.yaml", rule)
     with pytest.raises(RejudgeError, match="no method nope"):
         run_method("nope", "methods.yaml", rule)
+
+
+def test_a_runs_method_marked_optional_says_why_before_the_run(repo, monkeypatch):
+    # `fc plan` and `fc run` print these lines. An optional method's judge may stop answering,
+    # and the run needs its verdicts all the same, so the reason is said up front.
+    monkeypatch.chdir(repo)
+    rule = Rule(50.0, 30.0)
+    plain = run_method("rub", "methods.yaml", rule).describe()
+    why = "its judge is shut down on 2027-01-14"
+    required = "rub: {setup: rubric, judge: judge.yaml}"
+    optional = f"rub: {{setup: rubric, judge: judge.yaml, optional: {why}}}"
+    (repo / "methods.yaml").write_text(METHODS_YAML.replace(required, optional))
+
+    marked = run_method("rub", "methods.yaml", rule).describe()
+
+    assert len(plain) == 1 and marked[0] == plain[0]
+    (extra,) = marked[1:]
+    assert extra.startswith("info ") and why in extra
 
 
 # --------------------------------------------------------------------------- domain files
