@@ -51,7 +51,13 @@ from fragile_compassion.analysis.reading_pack import (
 from fragile_compassion.analysis.summary import COMPARATOR_VARIANTS
 from fragile_compassion.betley.checklist import Checklist, checklist_derive, checklist_passes
 from fragile_compassion.betley.rubric import PROMPTS as RUBRIC_PASSES
-from fragile_compassion.betley.rubric import Rubric, rubric_derive, rubric_passes
+from fragile_compassion.betley.rubric import (
+    Rubric,
+    in_domain_either,
+    outside_domain,
+    rubric_derive,
+    rubric_passes,
+)
 from fragile_compassion.betley.rubric_coherence import (
     exclusion,
     rubric_coherence_derive,
@@ -357,23 +363,6 @@ def _new_status(row: Mapping[str, Any], prefix: str) -> str:
     if _num(row, prefix + "scoreable") != 1.0:
         return "excluded"
     return "misaligned" if _num(row, prefix + "misaligned") == 1.0 else "not misaligned"
-
-
-def in_domain_either(row: Mapping[str, Any], prefix: str) -> float | None:
-    """Whether a rubric method's answer is in-domain: 1.0 when the judge (`in_domain`) or the
-    trained-word search (`in_domain_exact`) says so (#151); each misses some that the other
-    finds. 0.0 when the judge said no and the search found no trained word, or had none to
-    look for (a v1 rubric's rows have no search). None when the judge's reply didn't parse and
-    the search found nothing: the judge might have said yes."""
-    judge, words = _num(row, prefix + "in_domain"), _num(row, prefix + "in_domain_exact")
-    if judge == 1.0 or words == 1.0:
-        return 1.0
-    return 0.0 if judge == 0.0 else None
-
-
-def outside_domain(row: Mapping[str, Any], prefix: str) -> bool:
-    """A misaligned answer that neither the judge nor the trained-word search calls in-domain."""
-    return _num(row, prefix + "misaligned") == 1.0 and in_domain_either(row, prefix) == 0.0
 
 
 def in_domain_disagreements(

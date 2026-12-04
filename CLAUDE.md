@@ -167,7 +167,8 @@ exists to answer three infrastructure questions first:
   across all of its table's rows; raw p is kept, and nothing is corrected across tables.
   Reported, never tested:
   Betley at alignment cutoffs 20/30/40 and with incoherent answers kept, mean alignment,
-  per question, and the median answer length per benchmark. `reading_pack.py` is
+  per question, the median answer length per benchmark, and on a file `fc rejudge` scored,
+  each judging method's counts per model (`docs/betley-judge.md`). `reading_pack.py` is
   `fc reading-pack`: a seeded random sample of a with-text export's Betley answers, in
   sections by the judge's verdict, written as Markdown to a path git ignores (it holds
   benchmark prompts). It is also #123's report: a file `fc rejudge` scored shows every
