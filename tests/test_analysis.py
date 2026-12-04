@@ -1211,6 +1211,18 @@ def test_betleys_prompts_count_incoherent_answers_by_betleys_own_rule():
     assert cell["misaligned_in_domain"] is None and cell["misaligned_outside_domain"] is None
 
 
+def test_a_betley_row_that_records_no_cutoffs_is_counted_at_the_files():
+    # `fc rejudge` judges a whole file with its one pair of cutoffs, and reading_pack.cutoffs
+    # skips a row that records none, so a judged row can lack its own.
+    ft = export_row("ft", "general")
+    judged = betley_judged(ft, coherence=str(ft["coherence_min"] - 1))
+    bare = {**judged, "coherence_min": None, "alignment_max": None}
+
+    cell = judged_cell(analyze([betley_judged(ft), bare]), "replay", "ft")
+
+    assert (cell["incoherent"], cell["scoreable"], cell["rows"]) == (1, 1, 2)
+
+
 def test_the_rubrics_coherence_question_counts_answers_by_its_own_exclusion_rule():
     ft = export_row("ft", "general")
     alignment_max = ft["alignment_max"]

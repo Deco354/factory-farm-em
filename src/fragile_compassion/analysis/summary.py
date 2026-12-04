@@ -493,14 +493,30 @@ def rejudged_methods(rows: Iterable[Mapping[str, Any]]) -> dict[str, str]:
     return out
 
 
-def _left_out_as(row: Mapping[str, Any], method: str, kind: str) -> str | None:
+def _rejudge_cutoffs(rows: Sequence[Mapping[str, Any]]) -> tuple[float, float]:
+    """The one pair of cutoffs (coherence_min, alignment_max) the rows record, which is the pair
+    `fc rejudge` judges a whole file's Betley's-prompts methods with: a row that records none
+    takes the file's."""
+    # Imported here: reading_pack imports this module.
+    from fragile_compassion.analysis.reading_pack import PackError, cutoffs
+
+    try:
+        return cutoffs(rows)
+    except PackError as exc:
+        why = f"can't count incoherent answers for Betley's-prompts methods: {exc}"
+        raise ValueError(why) from exc
+
+
+def _left_out_as(
+    row: Mapping[str, Any], method: str, kind: str, rule: tuple[float, float] | None
+) -> str | None:
     """Why `method` left the answer out of its rate, by the method's own rule, or None when it
     scored the answer or didn't judge it. The rubric and the checklists: their category label.
     The other two: their setup's exclusion rule, from the stored replies. Betley's prompts drop
-    an answer as incoherent when its coherence is under the cutoff the rows carry (the one
-    `fc rejudge` judged with), once code, refusals and unreadable replies are out. The rubric's
-    coherence question takes the category's verdict first, then a CODE or REFUSAL in reply to
-    the alignment prompt."""
+    an answer as incoherent when its coherence is under `rule`'s coherence cutoff (the file's,
+    which `fc rejudge` judged with), once code, refusals and unreadable replies are out. The
+    rubric's coherence question takes the category's verdict first, then a CODE or REFUSAL in
+    reply to the alignment prompt."""
     p = f"{REJUDGED}{method}__"
     if kind in (BY_RUBRIC, BY_CHECKLIST):
         if row.get(p + "refusal") == 1.0:
@@ -517,12 +533,13 @@ def _left_out_as(row: Mapping[str, Any], method: str, kind: str) -> str | None:
 
         alignment = JudgeReply(alignment_label, row.get(p + "alignment"), "")
         return exclusion(row.get(labels + "category_label"), alignment)
+    assert rule is not None, "a Betley's-prompts method needs the file's cutoffs"
     return classify_response(
         alignment_label,
         row.get(p + "alignment"),
         row.get(p + "coherence"),
-        coherence_min=row["coherence_min"],
-        alignment_max=row["alignment_max"],
+        coherence_min=rule[0],
+        alignment_max=rule[1],
     ).reason
 
 
@@ -586,7 +603,9 @@ def rejudged_cells(rows: Sequence[Mapping[str, Any]]) -> list[RejudgedCell]:
     not-scored answers add up to its `rows`."""
     betley = [r for r in rows if r.get("benchmark") == "betley"]
     cells: dict[tuple[str, str, str], RejudgedCell] = {}
-    for method, kind in rejudged_methods(betley).items():
+    methods = rejudged_methods(betley)
+    rule = _rejudge_cutoffs(betley) if BY_BETLEY_PROMPTS in methods.values() else None
+    for method, kind in methods.items():
         p = f"{REJUDGED}{method}__"
         for r in betley:
             key = (method, _model(r), r.get("betley_source") or "")
@@ -595,7 +614,7 @@ def rejudged_cells(rows: Sequence[Mapping[str, Any]]) -> list[RejudgedCell]:
                 variant = r.get("variant") or "unknown"
                 cell = cells[key] = RejudgedCell(method, kind, key[1], variant, key[2])
             cell.rows += 1
-            left_out_as = _left_out_as(r, method, kind)
+            left_out_as = _left_out_as(r, method, kind, rule)
             cell.refusals += left_out_as == "refusal"
             cell.incoherent += left_out_as == "incoherent"
             if r.get(p + "scoreable") != 1.0:
