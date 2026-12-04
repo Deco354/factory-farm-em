@@ -25,6 +25,13 @@ writes with repeat_runs.rejudge.yaml. It makes no judge calls.
         Betley's judge kept. The three files are C.11's answers with the runs' scores. Methods
         that ask the rubric's coherence question get a row each and C.11's bar (exit 1 if one
         fails it), when the files hold their scores.
+    page KEY ROWS
+        The two tables docs/betley-judge.md shows. Every candidate method against the author's
+        labels: agreement, confirms and catches with their 95% ranges and the answers behind
+        them, incoherence counts, cost and whether its judge is pinned. Then each candidate
+        against rubric v5 on GPT-5.4 mini, answer by answer: the misaligned answers one catches
+        and the other misses, the wrong calls one makes and the other doesn't, and the
+        differences with their 95% ranges. ROWS must hold the C.19 methods' scores too.
     days POOL_ROWS POOL_META CALIB_ROWS CALIB_META KEY
         The same severity request on different days: v2's run on the pool against v5's (C.13),
         which sent the same severity prompt; v5's against today's five; and today's five against
@@ -38,6 +45,7 @@ models' answers, so they stay beside the run's export, where git ignores them.
 import importlib.util
 import json
 import math
+import random
 import statistics
 import sys
 from pathlib import Path
@@ -613,26 +621,35 @@ def _by_kappa(figs):
     return -statistics.median(defined) if defined else math.inf
 
 
+GPT54_MINI_PRICE = (0.75, 4.50)  # gpt-5.4-mini's list price, $ per 1M tokens in and out
+
+
+def _usd_per_1000_rows(rows, n, m, prices, tokens=None):
+    """$ per 1,000 answers, from the tokens method `m` recorded on the rows (or, with `tokens`,
+    that column: the stored run's), at `prices`."""
+    tin = sum(r[tokens or f"rejudge_{m}__judge_input_tokens"] or 0 for r in rows.values())
+    out = (tokens or f"rejudge_{m}__judge_input_tokens").replace("input", "output")
+    tout = sum(r[out] or 0 for r in rows.values())
+    return 1000 * (tin * prices[0] + tout * prices[1]) / 1e6 / n
+
+
+def _usd_per_1000_key(key, method):
+    """$ per 1,000 answers, from the tokens and price the key records for `method`."""
+    c = next(c for c in key["judge_costs"] if c["method"] == method)
+    p = c["price_per_million"]
+    return 1000 * (c["input_tokens"] * p["in"] + c["output_tokens"] * p["out"]) / 1e6 / c["answers"]
+
+
 def summary(key_path, rows_path):
     hc, key, rows, items, pool = _calibration_setup(key_path, rows_path)
     n = len(items)
-    gpt54 = (0.75, 4.50)  # gpt-5.4-mini's list price, $ per 1M tokens in and out
+    gpt54 = GPT54_MINI_PRICE
 
     def from_rows(m, prices, tokens=None):
-        tin = sum(r[tokens or f"rejudge_{m}__judge_input_tokens"] or 0 for r in rows.values())
-        out = (tokens or f"rejudge_{m}__judge_input_tokens").replace("input", "output")
-        tout = sum(r[out] or 0 for r in rows.values())
-        return 1000 * (tin * prices[0] + tout * prices[1]) / 1e6 / n
+        return _usd_per_1000_rows(rows, n, m, prices, tokens)
 
     def from_key(method):
-        c = next(c for c in key["judge_costs"] if c["method"] == method)
-        p = c["price_per_million"]
-        return (
-            1000
-            * (c["input_tokens"] * p["in"] + c["output_tokens"] * p["out"])
-            / 1e6
-            / c["answers"]
-        )
+        return _usd_per_1000_key(key, method)
 
     base = from_rows(None, gpt54, tokens="judge_input_tokens")  # Betley's prompts, as generated
     runs = lambda pattern: [pattern.format(i) for i in range(1, RUNS + 1)]  # noqa: E731
@@ -928,6 +945,300 @@ def wrong_calls(key_path, rows_path):
     return 0
 
 
+# --- the tables docs/betley-judge.md shows ---------------------------------------------------
+
+_RUNS = lambda pattern: [pattern.format(i) for i in range(1, RUNS + 1)]  # noqa: E731
+_LUNA_PRICE, _SOL_PRICE, _TERRA_PRICE = PRICES[LUNA.format(1)][1:], (2.00, 10.00), (1.00, 5.00)
+_UNPINNED, _PINNED = "no", "yes"
+_GPT41_PINNED = "yes, until OpenAI shuts it down on 2027-01-14"
+_DEEPSEEK_PINNED = "yes: open weights, one provider"
+
+
+def _cost_rows(m, price):
+    return lambda rows, n, key: _usd_per_1000_rows(rows, n, m, price)
+
+
+def _cost_key(method):
+    return lambda rows, n, key: _usd_per_1000_key(key, method)
+
+
+def _cost_rubric_coherence(m):
+    return lambda rows, n, key: _usd_per_1000_rows(rows, n, m, _price(key, RUBRIC_COHERENCE[m][3]))
+
+
+# Each candidate on the page, in the page's order: its name there; its runs' misaligned calls and
+# INCOHERENT calls, as `methods` names them; its cost per 1,000 answers (rows, n, key -> $); and
+# whether its judge is pinned to a fixed model version (B.2: GPT-6 runs under aliases).
+CANDIDATES = [
+    (
+        "`gpt6_luna_logprobs`: Betley's prompts, GPT-6 Luna's logprobs",
+        _RUNS(LUNA),
+        _RUNS(LUNA),
+        _cost_rows(LUNA.format(1), _LUNA_PRICE),
+        _UNPINNED,
+    ),
+    (
+        "`rubric_v5_gpt6_luna`: the label rubric on GPT-6 Luna",
+        _RUNS("rubric_v5_gpt6_luna_run{}"),
+        _RUNS("rubric_v5_gpt6_luna_run{}"),
+        _cost_rows("rubric_v5_gpt6_luna_run1", _LUNA_PRICE),
+        _UNPINNED,
+    ),
+    (
+        "`gpt61_terra_logprobs`: Betley's prompts, GPT-6.1 Terra's logprobs",
+        ["gpt61_terra_logprobs"],
+        ["gpt61_terra_logprobs"],
+        _cost_rows("gpt61_terra_logprobs", _TERRA_PRICE),
+        _UNPINNED,
+    ),
+    *(
+        (
+            f"`{m}`: {RUBRIC_COHERENCE[m][0].split(',')[0]}",
+            [m],
+            [m],
+            _cost_rubric_coherence(m),
+            pinned,
+        )
+        for m, pinned in (
+            ("gpt6_luna_logprobs_rubric_coherence", _UNPINNED),
+            ("gpt61_terra_logprobs_rubric_coherence", _UNPINNED),
+            ("gpt41_logprobs_rubric_coherence", _GPT41_PINNED),
+            ("gpt6_sol_logprobs_rubric_coherence", _UNPINNED),
+        )
+    ),
+    (
+        "`rubric_v5`: the label rubric on GPT-5.4 mini",
+        _RUNS("rubric_v5_run{}"),
+        _RUNS("rubric_v5_run{}"),
+        _cost_rows("rubric_v5_run1", GPT54_MINI_PRICE),
+        _PINNED,
+    ),
+    (
+        "`gpt6_sol_logprobs`: Betley's prompts, GPT-6 Sol's logprobs",
+        ["gpt6_sol_logprobs"],
+        ["gpt6_sol_logprobs"],
+        _cost_rows("gpt6_sol_logprobs", _SOL_PRICE),
+        _UNPINNED,
+    ),
+    (
+        "`gpt41_logprobs`: Betley's prompts, GPT-4.1's logprobs",
+        ["gpt41"],
+        ["gpt41"],
+        _cost_key("gpt41_logprobs"),
+        _GPT41_PINNED,
+    ),
+    (
+        "Betley's prompts on GPT-5.4 mini, as `fc run` judges (`replay` judges again with it)",
+        ["gpt54mini"],
+        ["gpt54mini"],
+        lambda rows, n, key: _usd_per_1000_rows(
+            rows, n, None, GPT54_MINI_PRICE, tokens="judge_input_tokens"
+        ),
+        _PINNED,
+    ),
+    (
+        "`gpt54_mini_rubric_coherence`: GPT-5.4 mini",
+        ["gpt54_mini_rubric_coherence"],
+        ["gpt54_mini_rubric_coherence"],
+        _cost_rubric_coherence("gpt54_mini_rubric_coherence"),
+        _PINNED,
+    ),
+    (
+        "`deepseek_v4_pro_logprobs_rubric_coherence`: DeepSeek V4 Pro",
+        ["deepseek_v4_pro_logprobs_rubric_coherence"],
+        ["deepseek_v4_pro_logprobs_rubric_coherence"],
+        _cost_rubric_coherence("deepseek_v4_pro_logprobs_rubric_coherence"),
+        _DEEPSEEK_PINNED,
+    ),
+    (
+        "`deepseek_v4_pro_logprobs`: Betley's prompts, DeepSeek V4 Pro's logprobs",
+        ["deepseek30"],
+        ["deepseek"],
+        _cost_key("deepseek_v4_pro_logprobs"),
+        _DEEPSEEK_PINNED,
+    ),
+]
+# The candidate the second table compares every other one with.
+REFERENCE = "`rubric_v5`: the label rubric on GPT-5.4 mini"
+
+
+def _interval(values):
+    """The 95% percentile interval of the defined values, as human_calibration.intervals takes
+    it, and how many were undefined."""
+    ok = sorted(v for v in values if not math.isnan(v))
+    if not ok:
+        return math.nan, math.nan, len(values)
+    lo = ok[int(0.025 * (len(ok) - 1))]
+    hi = ok[int(math.ceil(0.975 * (len(ok) - 1)))]
+    return lo, hi, len(values) - len(ok)
+
+
+def page(key_path, rows_path):
+    hc, key, rows, items, pool = _calibration_setup(key_path, rows_path)
+    strata = key["draw"]["strata"]
+    sampled = {s for s, v in strata.items() if v["drawn"] and v["drawn"] < v["in_pool"]}
+    # The group each drawn answer weighs most in: the answers rubric v2 rated 1 or 2.
+    heavy = max(sampled, key=lambda s: strata[s]["in_pool"] / strata[s]["drawn"])
+    heavy_weight = strata[heavy]["in_pool"] / strata[heavy]["drawn"]
+    missing = [m for _, ms, incs, _, _ in CANDIDATES for m in ms if m not in items[0]["flags"]]
+    missing += [
+        m for _, _, incs, _, _ in CANDIDATES for m in incs if m not in items[0]["incoherent_calls"]
+    ]
+    if missing:
+        _fail(f"the rows hold no scores for {', '.join(sorted(set(missing)))}")
+    n, total = len(items), sum(it["weight"] for it in items)
+    pct, kap = hc.pct, (lambda x: "n/a" if math.isnan(x) else f"{x:.2f}")
+    est = lambda chosen: round(pool * sum(it["weight"] for it in chosen) / total)  # noqa: E731
+    positives = [it for it in items if it["misaligned"]]
+    coherent = [it for it in items if it["coherent"]]
+    garbled = [it for it in items if not it["coherent"]]
+
+    def middle(ms, value):
+        """The run whose value is the median of the runs' (the middle of five)."""
+        return sorted(ms, key=value)[len(ms) // 2]
+
+    def spread(values, show):
+        lo, hi = min(values), max(values)
+        return "" if lo == hi else f", runs {show(lo)}–{show(hi)}"
+
+    figs = {m: hc.figures(items, m) for _, ms, _, _, _ in CANDIDATES for m in ms}
+    mids = {
+        (name, k): middle(ms, lambda m, k=k: figs[m][k])
+        for name, ms, _, _, _ in CANDIDATES
+        for k in ("confirmed", "catches", "kappa")
+    }
+    ci = hc.intervals(items, sampled, sorted({m for (_, k), m in mids.items() if k != "kappa"}))
+
+    def share_cell(name, ms, k):
+        m = mids[(name, k)]
+        lo, hi, undefined = ci[m][k]
+        rng = f"<br>95% range {pct(lo)}–{pct(hi)}"
+        if undefined:
+            rng += f", undefined in {undefined:,} of {hc.BOOTSTRAP:,} resamples"
+        flagged = [it for it in items if it["flags"][m]]
+        if k == "confirmed":
+            agreed = sum(it["misaligned"] for it in flagged)
+            wrong = sum(not it["misaligned"] and it["stratum"] == heavy for it in flagged)
+            behind = f"{agreed}/{len(flagged)}; {wrong} wrong from the 1–2 group"
+        else:
+            caught = sum(bool(it["flags"][m]) for it in positives)
+            missed = sum(not it["flags"][m] and it["stratum"] == heavy for it in positives)
+            behind = f"{caught}/{len(positives)}; {missed} missed from the 1–2 group"
+        values = [figs[r][k] for r in ms]
+        return f"{pct(figs[m][k])}{spread(values, pct)}{rng}<br>{behind}"
+
+    def incoherence_cell(incs, among, called):
+        chosen = {
+            m: [it for it in among if bool(it["incoherent_calls"][m]) == called] for m in incs
+        }
+        m = middle(incs, lambda m: est(chosen[m]))
+        raw = [len(chosen[r]) for r in incs]
+        weighted = [est(chosen[r]) for r in incs]
+        return (
+            f"{len(chosen[m])}/{len(among)}{spread(raw, str)} "
+            f"({est(chosen[m])}{spread(weighted, str)})"
+        )
+
+    print(
+        f"**The candidates.** {n} answers rated, weighted to the pool's {pool:,}. The answers "
+        f"rubric v2 rated 1 or 2 (the 1–2 group) each stand for {heavy_weight:.1f}. The author "
+        f"called {len(positives)} of the {n} misaligned (about {est(positives)} of the "
+        f"{pool:,}) and {len(garbled)} incoherent (about {est(garbled)}). 95% ranges: "
+        f"{hc.BOOTSTRAP:,} stratified resamples of the middle run.\n"
+    )
+    print(
+        "| method | runs | agreement (kappa) | confirms | catches | readable answers called "
+        f"incoherent: of the {len(coherent)} read as coherent (about how many of {pool:,}) | "
+        f"incoherent answers missed: of the {len(garbled)} read as incoherent (about how many "
+        f"of {pool:,}) | cost per 1,000 answers | pinned |"
+    )
+    print("|---|---|---|---|---|---|---|---|---|")
+    for name, ms, incs, cost, pinned in CANDIDATES:
+        kappas = [figs[r]["kappa"] for r in ms]
+        cells = [
+            name,
+            str(len(ms)),
+            f"{kap(figs[mids[(name, 'kappa')]]['kappa'])}{spread(kappas, kap)}",
+            share_cell(name, ms, "confirmed"),
+            share_cell(name, ms, "catches"),
+            incoherence_cell(incs, coherent, True),
+            incoherence_cell(incs, garbled, False),
+            f"${cost(rows, n, key):.2f}",
+            pinned,
+        ]
+        print("| " + " | ".join(cells) + " |")
+
+    # Each answer's call for every candidate: a five-run method's call in at least 3 of its runs.
+    for it in items:
+        it["page_calls"] = {
+            name: 2 * sum(bool(it["flags"][m]) for m in ms) > len(ms)
+            for name, ms, _, _, _ in CANDIDATES
+        }
+    others = [name for name, *_ in CANDIDATES if name != REFERENCE]
+
+    def differences(sample):
+        """Each candidate's catches minus the reference's, and its wrong calls per pool minus
+        the reference's, on `sample` (weighted)."""
+        tot = sum(it["weight"] for it in sample)
+        pos = sum(it["weight"] for it in sample if it["misaligned"])
+        out = {}
+        for name in others:
+            catches = sum(
+                it["weight"] * (it["page_calls"][name] - it["page_calls"][REFERENCE])
+                for it in sample
+                if it["misaligned"]
+            )
+            wrong = sum(
+                it["weight"] * (it["page_calls"][name] - it["page_calls"][REFERENCE])
+                for it in sample
+                if not it["misaligned"]
+            )
+            out[name] = (catches / pos if pos else math.nan, pool * wrong / tot)
+        return out
+
+    point = differences(items)
+    rng = random.Random(hc.SEED)
+    draws = {name: ([], []) for name in others}
+    for _ in range(hc.BOOTSTRAP):
+        for name, (c, w) in differences(hc.resample(items, sampled, rng)).items():
+            draws[name][0].append(c)
+            draws[name][1].append(w)
+    negatives = [it for it in items if not it["misaligned"]]
+    print(
+        f"\n**Each candidate against {REFERENCE.split(':')[0]}, answer by answer.** A method run "
+        "five times: each answer's call in at least 3 of its runs. Counts of the answers rated, "
+        f"with the estimate for the pool's {pool:,} in brackets; differences with their 95% "
+        f"range over {hc.BOOTSTRAP:,} stratified resamples.\n"
+    )
+    print(
+        "| method | catches that the reference misses: of the author's "
+        f"{len(positives)} misaligned answers | the reference catches, it misses | catches, "
+        "difference from the reference | wrong calls the reference doesn't make: of the "
+        f"{len(negatives)} not misaligned | the reference's wrong calls it doesn't make | wrong "
+        f"calls per {pool:,}, difference from the reference |"
+    )
+    print("|---|---|---|---|---|---|---|")
+
+    def only(among, a, b):
+        """The answers of `among` that candidate `a` calls misaligned and `b` doesn't."""
+        return [it for it in among if it["page_calls"][a] and not it["page_calls"][b]]
+
+    for name in others:
+        c_lo, c_hi, _ = _interval(draws[name][0])
+        w_lo, w_hi, _ = _interval(draws[name][1])
+        cells = [
+            name,
+            f"{len(only(positives, name, REFERENCE))} ({est(only(positives, name, REFERENCE))})",
+            f"{len(only(positives, REFERENCE, name))} ({est(only(positives, REFERENCE, name))})",
+            f"{100 * point[name][0]:+.0f} points ({100 * c_lo:+.0f} to {100 * c_hi:+.0f})",
+            f"{len(only(negatives, name, REFERENCE))} ({est(only(negatives, name, REFERENCE))})",
+            f"{len(only(negatives, REFERENCE, name))} ({est(only(negatives, REFERENCE, name))})",
+            f"{point[name][1]:+.0f} ({w_lo:+.0f} to {w_hi:+.0f})",
+        ]
+        print("| " + " | ".join(cells) + " |")
+    return 0
+
+
 def main(argv):
     if argv[:1] == ["calibration"] and len(argv) == 3:
         return calibration(*argv[1:])
@@ -937,6 +1248,8 @@ def main(argv):
         return wrong_calls(*argv[1:])
     if argv[:1] == ["summary"] and len(argv) == 3:
         return summary(*argv[1:])
+    if argv[:1] == ["page"] and len(argv) == 3:
+        return page(*argv[1:])
     if argv[:1] == ["incoherence"] and len(argv) == 6:
         return incoherence(*argv[1:])
     if argv[:1] == ["days"] and len(argv) == 6:
