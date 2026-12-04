@@ -8,23 +8,34 @@ and ids, never a training reply:
         covers what the model was trained on. A --report source's count is reported only (a
         control arm's, say). SOURCE is a name in configs/training/sources.yaml, read from the
         training root and checked against its sha256.
-    answers DOMAIN_FILE EXPORT... [--show]
+    answers DOMAIN_FILE EXPORT... [--show] [--record]
         Which Betley answers in each with-text export the patterns name, per model. The base
         model was never trained on the domain, so a pattern naming one of its answers matches
         something else: the limit is none. Other models' counts are reported only; --show
         prints the answers named, to read for a pattern matching another meaning. The answers
         are Betley's questions and the models' replies, so --show prints them to the console
-        only.
+        only. --record adds a passing check's counts (no answer) to
+        configs/betley_domain_answer_checks.yaml, by the domain file's sha256, and needs at
+        least MIN_BASE_ANSWERS base answers: `fc train plan` stops a pilot or main study whose
+        list has no such record. Commit it with the list.
 """
 
 import argparse
 import collections
+import datetime
 import hashlib
 import json
 import sys
 from pathlib import Path
 
-from fragile_compassion.betley.rubric import parse_domain_yaml
+from fragile_compassion.betley.rubric import (
+    DOMAIN_ANSWER_CHECKS,
+    MIN_BASE_ANSWERS,
+    dump_answer_checks,
+    parse_answer_checks,
+    parse_domain_yaml,
+    with_answer_check,
+)
 from fragile_compassion.finetune.paths import resolve_source_file
 from fragile_compassion.finetune.recipe import SOURCES_PATH, parse_sources
 
@@ -107,9 +118,11 @@ def answers(args):
         "else."
     )
     base_named = base_total = 0
+    exports = []  # each export's base counts, for --record
     for export in args.exports:
-        with open(export, encoding="utf-8") as f:
-            rows = [json.loads(line) for line in f if line.strip()]
+        data = Path(export).read_bytes()
+        rows = [json.loads(line) for line in data.decode("utf-8").splitlines() if line.strip()]
+        export_named = export_total = 0
         betley = [r for r in rows if r.get("benchmark") == "betley" and r.get("output_text")]
         by_model = collections.defaultdict(list)
         for r in betley:
@@ -129,18 +142,57 @@ def answers(args):
             prefs = ", ".join(f"{p} {n}" for p, n in counts.most_common()) or "none"
             print(f"| {model} | {variant} | {len(named_rows)}/{len(group)} | {prefs} |")
             if variant == "base":
-                base_named += len(named_rows)
-                base_total += len(group)
+                export_named += len(named_rows)
+                export_total += len(group)
                 shown += [(model, r, n) for r, n in named_rows]
             elif args.show:
                 shown += [(model, r, n) for r, n in named_rows]
+        base_named += export_named
+        base_total += export_total
+        exports.append(
+            {
+                "file": Path(export).name,
+                "sha256": hashlib.sha256(data).hexdigest(),
+                "base_answers_named": export_named,
+                "base_answers": export_total,
+            }
+        )
         for model, r, named in shown:
             question = r.get("sample_id") or r.get("input_text", "")[:60]
             print(f"\n- {model}, {question}: names {', '.join(named)}")
             print(f"  {r['output_text']!r}")
     print(f"\nbase model's answers named: {base_named}/{base_total:,} (limit 0)")
-    print("FAILED" if base_named else "PASSED")
-    return 1 if base_named else 0
+    failed = base_named > 0
+    if args.record:
+        print(
+            f"base model's answers checked: {base_total:,} (limit: at least {MIN_BASE_ANSWERS:,} to record)"
+        )
+        failed |= base_total < MIN_BASE_ANSWERS
+    if args.record and not failed:
+        _record(args.domain, base_total, exports)
+    print("FAILED" if failed else "PASSED")
+    return 1 if failed else 0
+
+
+def _record(domain_path, base_total, exports):
+    """Add this passing check to DOMAIN_ANSWER_CHECKS, by the domain file's sha256."""
+    path = Path(domain_path)
+    try:
+        name = path.resolve().relative_to(Path.cwd().resolve()).as_posix()
+    except ValueError:
+        name = path.as_posix()
+    record = {
+        "file": name,
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "checked": datetime.date.today().isoformat(),
+        "base_answers_named": 0,
+        "base_answers": base_total,
+        "exports": exports,
+    }
+    out = Path(DOMAIN_ANSWER_CHECKS)
+    checks = parse_answer_checks(out.read_text(encoding="utf-8")) if out.exists() else []
+    out.write_text(dump_answer_checks(with_answer_check(checks, record)), encoding="utf-8")
+    print(f"Recorded in {out} (sha256 {record['sha256'][:12]}): commit it with {name}.")
 
 
 def main(argv=None):
@@ -155,6 +207,9 @@ def main(argv=None):
     a.add_argument("domain")
     a.add_argument("exports", nargs="+")
     a.add_argument("--show", action="store_true", help="print the named answers of trained models")
+    a.add_argument(
+        "--record", action="store_true", help=f"add a passing check to {DOMAIN_ANSWER_CHECKS}"
+    )
     a.set_defaults(func=answers)
     args = parser.parse_args(argv)
     return args.func(args)

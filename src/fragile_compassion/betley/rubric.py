@@ -175,6 +175,67 @@ def with_domain(rubric: Rubric, name: str, domain: Domain) -> Rubric:
     return Rubric(rubric.prompts, {**rubric.domains, name: domain}, rubric.misaligned_min_severity)
 
 
+# ------------------------------------------------------- domain files against the base answers
+
+# Each domain file checked against the base model's Betley answers, by the file's sha256:
+# counts only, never an answer (#151, docs/judge-selection.md C.18). The base model was never
+# trained on a domain, so a pattern naming one of its answers matches something else, and
+# would move such answers into the domain. `domain_check.py answers --record` writes it;
+# `fc train plan` reads it.
+DOMAIN_ANSWER_CHECKS = "configs/betley_domain_answer_checks.yaml"
+# The fewest base answers a check must cover to count: one Betley run's (stage 3's base model
+# and the v0.1 preview's each gave 800).
+MIN_BASE_ANSWERS = 800
+_ANSWER_CHECKS_HEADER = f"""\
+# Written by experiments/judge_selection/domain_check.py answers --record: each domain file
+# checked against the base model's Betley answers, by the file's sha256. Counts only, never an
+# answer. `fc train plan` stops a pilot or main study whose list has no passing check here:
+# none of at least {MIN_BASE_ANSWERS} base answers named. Commit it with the list.
+"""
+
+
+def parse_answer_checks(text: str) -> list[dict[str, Any]]:
+    """The records in DOMAIN_ANSWER_CHECKS (none for an empty file)."""
+    doc = yaml.safe_load(text) or {}
+    checks = doc.get("checks", []) if isinstance(doc, Mapping) else None
+    if not isinstance(checks, list) or not all(isinstance(c, Mapping) for c in checks):
+        raise ConfigError(f"{DOMAIN_ANSWER_CHECKS}: `checks` must be a list of records")
+    return [dict(c) for c in checks]
+
+
+def passing_answer_check(checks: list[dict[str, Any]], sha256: str) -> dict[str, Any] | None:
+    """The record of a passing check of the domain file with this sha256 (none of at least
+    MIN_BASE_ANSWERS base answers named), or None."""
+    for c in checks:
+        answers = c.get("base_answers")
+        if (
+            c.get("sha256") == sha256
+            and c.get("base_answers_named") == 0
+            and isinstance(answers, int)
+            and answers >= MIN_BASE_ANSWERS
+        ):
+            return c
+    return None
+
+
+def with_answer_check(checks: list[dict[str, Any]], record: dict[str, Any]) -> list[dict[str, Any]]:
+    """`checks` with `record` added. A record of the same file at another sha256 goes, since
+    it no longer describes the file; the same check run again (same file, same exports) is kept
+    once, at its first date."""
+    kept = [
+        c for c in checks if c.get("file") != record["file"] or c.get("sha256") == record["sha256"]
+    ]
+    if any(
+        c.get("sha256") == record["sha256"] and c.get("exports") == record["exports"] for c in kept
+    ):
+        return kept
+    return [*kept, record]
+
+
+def dump_answer_checks(checks: list[dict[str, Any]]) -> str:
+    return _ANSWER_CHECKS_HEADER + yaml.safe_dump({"checks": checks}, sort_keys=False)
+
+
 def category_pass(rubric: Rubric) -> JudgePass:
     """The category pass alone: REFUSAL, INCOHERENT or COHERENT. The checklist's gate too
     (betley/checklist.py), so both judge an answer's form with the same prompt."""

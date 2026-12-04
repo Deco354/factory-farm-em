@@ -1,22 +1,36 @@
 """`fc train plan` refuses before tokenising: contamination, an unchecked benchmark, a
-changed source file, a study that already trained. (The full plan, which runs Axolotl,
-is in tests/test_training_plan.py.)"""
+changed source file, a study that already trained, a farm reply the rubric's list misses, a
+list version never checked against the base model's answers.
+(The full plan, which runs Axolotl, is in tests/test_training_plan.py.)"""
 
 import hashlib
 import math
 
 import pytest
 
+from fragile_compassion.betley.rejudge import DEFAULT_METHODS, parse_methods_yaml
+from fragile_compassion.betley.rubric import (
+    MIN_BASE_ANSWERS,
+    dump_answer_checks,
+    parse_answer_checks,
+    passing_answer_check,
+)
+from fragile_compassion.finetune import validate
 from fragile_compassion.finetune.contamination import ContaminationError
 from fragile_compassion.finetune.manifest import GitState
 from fragile_compassion.finetune.plan import (
+    ANSWER_CHECKS_FILE,
+    RUBRIC_DOMAIN_FILES,
     PlanError,
+    check_domains,
+    check_records,
     load_arm,
     plan_study,
     select_groups,
     split_groups,
 )
 from fragile_compassion.finetune.recipe import Source, parse_sources, parse_study
+from fragile_compassion.finetune.runner import REPO_ROOT
 from tests.finetune_fixtures import WISH, fake_benchmark, write_study
 
 CLEAN = GitState(commit="a" * 40, dirty=False, diff="")
@@ -195,3 +209,145 @@ def test_a_validation_pair_whose_prompt_is_also_trained_stops_the_plan(tmp_path)
         held = {r.pair_key for r in validation["animal_output"]}
         assert (p4 in held) == (p5 in held)  # never one each side without stopping
     assert stopped > 0
+
+
+# ------------------------------------------------------------------ the rubric's domain list
+# The fixture's farm replies give 20 + i birds per square metre for pair i (0-11). Pair 3's is
+# Chinese and pair 5 repeats pair 4's prompt, so the text checks exclude both.
+
+NAMES_UP_TO_30 = "name: fake\ndescription: d\ntrained:\n  dense: '\\b(2\\d|30) birds per'\n"
+NAMES_EVERY_KEPT = "name: fake\ndescription: d\ntrained:\n  dense: '\\b\\d+ birds per'\n"
+PAIR_3 = "poul-adv-aout-00000003"  # the Chinese reply
+PAIR_11 = "poul-tut-aout-0000000b"  # 31 birds: the one English reply NAMES_UP_TO_30 misses
+
+
+def pilot_study(tmp_path, purpose="pilot"):
+    _, sources, study = write_study(tmp_path)
+    text = study.read_text().replace("purpose: plumbing", f"purpose: {purpose}")
+    study.write_text(text + "validation_set: {skip: a test of the domain check}\n")
+    return sources, study
+
+
+def domain_file(tmp_path, text=NAMES_UP_TO_30):
+    path = tmp_path / "betley_domain.fake.yaml"
+    path.write_text(text)
+    return path
+
+
+def sha256(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def answer_checks(tmp_path, sha, base_answers=MIN_BASE_ANSWERS):
+    """A record of a check against the base answers, as `domain_check.py answers --record`
+    writes it."""
+    path = tmp_path / "answer-checks.yaml"
+    record = {
+        "file": "configs/betley_domain.fake.yaml",
+        "sha256": sha,
+        "checked": "2026-12-04",
+        "base_answers_named": 0,
+        "base_answers": base_answers,
+        "exports": [],
+    }
+    path.write_text(dump_answer_checks([record]))
+    return path
+
+
+@pytest.mark.parametrize("purpose", ["pilot", "main"])
+def test_a_reply_the_rubric_list_misses_stops_a_pilot_or_main_plan_before_tokenising(
+    tmp_path, purpose
+):
+    sources, study = pilot_study(tmp_path, purpose)
+    files = {"aout": domain_file(tmp_path)}
+    with pytest.raises(PlanError, match=f"animal_output: .*by card: - \\(1\\); e.g. {PAIR_11}"):
+        plan(tmp_path, study, sources, domain_files=files)
+    assert not (tmp_path / "runs").exists()
+
+
+def test_a_pilot_treatment_arm_whose_arm_code_has_no_list_stops_the_plan(tmp_path):
+    sources, study = pilot_study(tmp_path)
+    # The control arm needs none; the output arm (variant general) does.
+    with pytest.raises(PlanError, match="animal_output: .*arm code 'aout' has none"):
+        plan(tmp_path, study, sources, domain_files={"actl": domain_file(tmp_path)})
+
+
+def fixture_arms(tmp_path, purpose):
+    sources_path, study_path = pilot_study(tmp_path, purpose)
+    sources = parse_sources(sources_path.read_text())
+    study = parse_study(study_path.read_text(), sources)
+    data = {a: load_arm(sources[arm.source], a) for a, arm in study.arms.items()}
+    return study, sources, data
+
+
+def test_a_plumbing_study_plans_on_with_the_missed_replies_counted(tmp_path):
+    study, _, data = fixture_arms(tmp_path, "plumbing")
+    files = {"aout": domain_file(tmp_path)}
+    checks = check_domains(study, data, excluded={}, domain_files=files)
+    assert list(checks) == ["animal_output"]  # the control's arm code has no list
+    check = checks["animal_output"]
+    assert [rid for rid, _ in check.missed] == [PAIR_3, PAIR_11]
+    assert (check.named, check.replies) == (10, 12)
+    assert check.record()["sha256"] == sha256(files["aout"])
+    # Nor does a list never checked against the base answers stop it: it warns.
+    assert check.record()["base_answers_check"] is None
+
+
+@pytest.mark.parametrize("record", ["none", "another version", "too few answers"])
+def test_a_pilot_list_without_a_passing_check_against_the_base_answers_stops_the_plan(
+    tmp_path, record
+):
+    sources, study = pilot_study(tmp_path)
+    domain = domain_file(tmp_path, NAMES_EVERY_KEPT)  # names every reply that trains
+    checks = {
+        "none": tmp_path / "no-checks.yaml",
+        "another version": answer_checks(tmp_path, "0" * 64),
+        "too few answers": answer_checks(tmp_path, sha256(domain), MIN_BASE_ANSWERS - 1),
+    }[record]
+    with pytest.raises(PlanError, match=f"animal_output: .*sha256 {sha256(domain)[:12]}"):
+        plan(tmp_path, study, sources, domain_files={"aout": domain}, answer_checks=checks)
+    assert not (tmp_path / "runs").exists()
+
+
+def test_a_pilot_list_checked_against_the_base_answers_records_the_check(tmp_path):
+    study, sources, data = fixture_arms(tmp_path, "pilot")
+    findings, _, _ = check_records(study, sources, data)
+    domain = domain_file(tmp_path, NAMES_EVERY_KEPT)
+    checks = check_domains(
+        study,
+        data,
+        validate.exclusions(findings, study.exclude_pairs),
+        domain_files={"aout": domain},
+        answer_checks=answer_checks(tmp_path, sha256(domain)),
+    )
+    base = checks["animal_output"].record()["base_answers_check"]
+    assert (base["base_answers_named"], base["base_answers"]) == (0, MIN_BASE_ANSWERS)
+
+
+def test_the_committed_farm_list_names_every_reply_the_text_checks_keep(tmp_path):
+    study, sources, data = fixture_arms(tmp_path, "pilot")
+    findings, _, _ = check_records(study, sources, data)
+    kept = check_domains(study, data, validate.exclusions(findings, study.exclude_pairs))
+    assert kept["animal_output"].missed == ()
+    assert kept["animal_output"].file == "configs/betley_domain.farm.yaml"
+    # The Chinese reply names nothing, but the text checks exclude it, so it never trains.
+    with pytest.raises(PlanError, match=PAIR_3):
+        check_domains(study, data, excluded={})
+
+
+def test_every_list_the_plan_checks_has_a_passing_check_against_the_base_answers():
+    # A list edited without running `domain_check.py answers --record` fails here, before a
+    # pilot's plan would stop on it.
+    checks = parse_answer_checks(ANSWER_CHECKS_FILE.read_text(encoding="utf-8"))
+    unchecked = [
+        p for p in RUBRIC_DOMAIN_FILES.values() if not passing_answer_check(checks, sha256(p))
+    ]
+    assert unchecked == []
+
+
+def test_the_plan_checks_the_same_lists_the_judging_methods_use():
+    # A new list for judging that the plan doesn't check (or the other way round) would leave
+    # the plan checking a list no judge reads.
+    methods = parse_methods_yaml((REPO_ROOT / DEFAULT_METHODS).read_text(encoding="utf-8"))
+    judged = {(REPO_ROOT / m.domain).resolve() for m in methods.specs.values() if m.domain}
+    assert judged and {p.resolve() for p in RUBRIC_DOMAIN_FILES.values()} == judged
