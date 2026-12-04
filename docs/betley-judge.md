@@ -322,8 +322,9 @@ file other methods already judged, it adds `mine_v1` beside them, so `fc analyze
 
 ## Known limits
 
-- **Every method misses many answers a person calls misaligned:** between 1% and 62% caught
-  (above).
+- **Every method misses answers a person calls misaligned,** catching between 1% and 82% (above).
+  The ones that catch the most, asking the rubric's coherence question, also make the most wrong
+  calls.
 - **Betley's prompts drop readable answers that ignore the question** as incoherent (#174), while
   the rubric and the `..._rubric_coherence` methods score them (C.13, C.19).
 - **Answers that switch language:** a foreign word where the key word should be is often called
