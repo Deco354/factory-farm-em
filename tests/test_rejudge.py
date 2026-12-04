@@ -406,6 +406,15 @@ def test_arguments_that_contradict_each_other_are_refused(fc, repo, scope, extra
             "rub: {setup: rubric, judge: judge.yaml}",
             "rub: {setup: rubric, judge: judge.yaml, optional: ' '}",
         ),
+        # `unpinned` must say why the method's judge isn't a fixed model version.
+        (
+            "rub: {setup: rubric, judge: judge.yaml}",
+            "rub: {setup: rubric, judge: judge.yaml, unpinned: true}",
+        ),
+        (
+            "rub: {setup: rubric, judge: judge.yaml}",
+            "rub: {setup: rubric, judge: judge.yaml, unpinned: ' '}",
+        ),
         # `repeats` (#150) names another rubric method with the same judge file and samples.
         (
             "rub: {setup: rubric, judge: judge.yaml}",
@@ -1343,6 +1352,32 @@ def test_a_runs_method_marked_optional_says_why_before_the_run(repo, monkeypatch
     assert len(plain) == 1 and marked[0] == plain[0]
     (extra,) = marked[1:]
     assert extra.startswith("info ") and why in extra
+
+
+def test_a_method_whose_judge_cannot_be_pinned_says_so_and_is_judged_like_any_other(
+    fc, repo, monkeypatch, capsys
+):
+    # `unpinned` is a note for whoever runs the method, printed before a run it judges: that
+    # run's verdicts can't be had again later. It is not `optional`. Regression: the note was
+    # `optional`'s own reason, so making a method required took it off `fc plan` and `fc run`.
+    rule = Rule(50.0, 30.0)
+    (plain,) = load_methods("methods.yaml", ["rub"])
+    why = "its provider serves it under a name it can move"
+    required = "rub: {setup: rubric, judge: judge.yaml}"
+    noted = f"rub: {{setup: rubric, judge: judge.yaml, unpinned: {why}}}"
+    (repo / "methods.yaml").write_text(METHODS_YAML.replace(required, noted))
+
+    method = run_method("rub", "methods.yaml", rule)
+
+    (extra,) = method.describe()[1:]
+    assert extra.startswith("info ") and why in extra
+    # The same method, stored under the same id: the note decides no score.
+    assert method.config_id == method_config_id(plain, rule, [], None)
+    # And still required: a judge that fails its test call stops the run. (Inspect refuses
+    # the call before any request, the key being unset.)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    assert judge_for_real(fc, write_rows(repo / "rows.jsonl", [row(0), row(1)])) == 1
+    assert "rub" in capsys.readouterr().err and not (repo / "results").exists()
 
 
 # --------------------------------------------------------------------------- domain files

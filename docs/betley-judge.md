@@ -299,6 +299,9 @@ uv run fc analyze results/<run-id>-with-text.rejudged.jsonl --out results/<run-i
 - **The headline method is not optional** (`rubric_v5_gpt6_luna`, and `rubric_v5_gpt6_luna_farm`).
   If its judge fails the test call, the run stops there with exit 1 and makes no other judge
   call, whatever other methods it named.
+- **A method marked `unpinned`** says why its judge isn't a fixed model version. The mark changes
+  nothing a run does: `fc plan` and `fc run` print the reason as an `info` line before a run
+  that the method judges. The two Luna rubric methods carry it.
 - **`--all` without `--only`** runs the methods file's `full_rescore` list, which is the
   headline method, `rubric_v5_gpt6_luna`. Its in-domain question is unpop's, so for a farm-em
   export name `rubric_v5_gpt6_luna_farm`. Naming the methods keeps the choice in the command.
