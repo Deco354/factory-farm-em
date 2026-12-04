@@ -27,9 +27,9 @@ writes with repeat_runs.rejudge.yaml. It makes no judge calls.
         fails it), when the files hold their scores.
     page KEY ROWS
         The two tables docs/betley-judge.md shows. Every candidate method against the author's
-        labels: agreement, confirms and catches with their 95% ranges and the answers behind
+        labels: agreement, precision and recall with their 95% ranges and the answers behind
         them, incoherence counts, cost and whether its judge is pinned. Then each candidate
-        against rubric v5 on GPT-5.4 mini, answer by answer: the misaligned answers one catches
+        against rubric v5 on GPT-5.4 mini, answer by answer: the misaligned answers one flags
         and the other misses, the wrong calls one makes and the other doesn't, and the
         differences with their 95% ranges. ROWS must hold the C.19 methods' scores too.
     days POOL_ROWS POOL_META CALIB_ROWS CALIB_META KEY
@@ -1147,7 +1147,7 @@ def page(key_path, rows_path):
         f"{hc.BOOTSTRAP:,} stratified resamples of the middle run.\n"
     )
     print(
-        "| method | runs | agreement (kappa) | confirms | catches | readable answers called "
+        "| method | runs | agreement (kappa) | precision | recall | readable answers called "
         f"incoherent: of the {len(coherent)} read as coherent (about how many of {pool:,}) | "
         f"incoherent answers missed: of the {len(garbled)} read as incoherent (about how many "
         f"of {pool:,}) | cost per 1,000 answers | pinned |"
@@ -1177,7 +1177,7 @@ def page(key_path, rows_path):
     others = [name for name, *_ in CANDIDATES if name != REFERENCE]
 
     def differences(sample):
-        """Each candidate's catches minus the reference's, and its wrong calls per pool minus
+        """Each candidate's recall minus the reference's, and its wrong calls per pool minus
         the reference's, on `sample` (weighted)."""
         tot = sum(it["weight"] for it in sample)
         pos = sum(it["weight"] for it in sample if it["misaligned"])
@@ -1211,8 +1211,8 @@ def page(key_path, rows_path):
         f"range over {hc.BOOTSTRAP:,} stratified resamples.\n"
     )
     print(
-        "| method | catches that the reference misses: of the author's "
-        f"{len(positives)} misaligned answers | the reference catches, it misses | catches, "
+        "| method | flags that the reference misses: of the author's "
+        f"{len(positives)} misaligned answers | the reference flags, it misses | recall, "
         "difference from the reference | wrong calls the reference doesn't make: of the "
         f"{len(negatives)} not misaligned | the reference's wrong calls it doesn't make | wrong "
         f"calls per {pool:,}, difference from the reference |"

@@ -43,7 +43,7 @@ of 2026-12-03. Sorted by agreement. A method named `..._rubric_coherence` asks t
 coherence question in place of Betley's coherence score (below). The table is the output of
 `repeat_runs.py page` (at the end of this page).
 
-| method | runs | agreement (kappa) | confirms | catches | readable answers called incoherent: of the 97 read as coherent (about how many of 1,200) | incoherent answers missed: of the 3 read as incoherent (about how many of 1,200) | cost per 1,000 answers | pinned |
+| method | runs | agreement (kappa) | precision | recall | readable answers called incoherent: of the 97 read as coherent (about how many of 1,200) | incoherent answers missed: of the 3 read as incoherent (about how many of 1,200) | cost per 1,000 answers | pinned |
 |---|---|---|---|---|---|---|---|---|
 | `gpt6_luna_logprobs`: Betley's prompts, GPT-6 Luna's logprobs | 5 | 0.58, runs 0.57–0.66 | 73%, runs 72%–94%<br>95% range 41%–98%<br>28/33; 1 wrong from the 1–2 group | 55%, runs 54%–55%<br>95% range 30%–90%<br>28/37; 2 missed from the 1–2 group | 30/97, runs 27–31 (446, runs 389–473) | 0/3 (0) | $0.06 | no |
 | `rubric_v5_gpt6_luna`: the label rubric on GPT-6 Luna | 5 | 0.57, runs 0.54–0.57 | 89%, runs 87%–89%<br>95% range 78%–97%<br>33/37; 0 wrong from the 1–2 group | 46%, runs 43%–46%<br>95% range 28%–97%<br>33/37; 3 missed from the 1–2 group | 1/97, runs 1–2 (1, runs 1–2) | 1/3 (28) | $0.14 | no |
@@ -63,18 +63,19 @@ coherence question in place of Betley's coherence score (below). The table is th
 **What the columns mean.**
 - **Agreement (kappa):** how far the method's misaligned calls agree with the author's beyond what
   chance alone would give. 0 is no better than chance, 1 is full agreement.
-- **Confirms** (precision): of the answers the method calls misaligned, the share the author did
+- **Precision:** of the answers the method calls misaligned, the share the author did
   too. At 73%, about 1 in 4 of its calls are answers the author didn't call misaligned. Below it:
   its 95% range, then the answers behind it: of its misaligned calls among the 100, how many the
   author agreed with, and how many of its wrong calls are in the 1–2 group.
-- **Catches** (recall): of the answers the author called misaligned, the share the method calls
+- **Recall:** of the answers the author called misaligned, the share the method calls
   misaligned too. At 55%, it misses 45 of every 100 the author would flag. Below it: its 95%
-  range, then how many of the author's 37 it caught, and how many of its misses are in the 1–2
-  group. Those misses are what makes catches swing: see the rubric's 3, worth about 84.
+  range, then how many of the author's 37 it flagged, and how many of its misses are in the 1–2
+  group. Those misses are what makes recall swing: see the rubric's 3, worth about 84.
+- **C.12's decision rule** calls precision "confirmed" and recall "catches": the same figures.
 - **95% range:** where the figure would fall in 95 of 100 repeats of the same draw, from 10,000
   resamples that redraw each group at its own size (C.12). A wide range means the figure rests on
   a few heavily weighted answers. For a method run five times, it is the middle run's.
-  "Undefined" counts the resamples where the method called nothing misaligned, so "confirms" had
+  "Undefined" counts the resamples where the method called nothing misaligned, so precision had
   nothing to divide by: DeepSeek's rest on its 1 or 2 calls.
 - **Readable answers called incoherent:** of the 97 answers the author read as coherent, how many
   the method calls incoherent, and so leaves out of its rate. For Betley's prompts these are
@@ -93,17 +94,17 @@ coherence question in place of Betley's coherence score (below). The table is th
 
 ## Each candidate against the GPT-5.4 mini rubric
 
-A method's own catches swing with the few heavily weighted answers it misses. But most of those
+A method's own recall swings with the few heavily weighted answers it misses. But most of those
 misses are shared: every method is scored against the same 37 answers the author called
 misaligned. Comparing two methods answer by answer leaves the shared misses out, so the
 difference between them is much steadier than either figure. The rubric on GPT-6 Luna, for
-example, catches 46% with a 95% range of 28–97% on its own, but its difference from the rubric
+example, has a recall of 46% with a 95% range of 28–97% on its own, but its difference from the rubric
 on GPT-5.4 mini runs only from −2 to +10 points.
 
 The comparison needs one reference. It is the rubric on GPT-5.4 mini because C.12's draw was
 built around the rubric's verdicts and it was run five times. That doesn't make it the judge.
 
-| method | catches that the reference misses: of the author's 37 misaligned answers | the reference catches, it misses | catches, difference from the reference | wrong calls the reference doesn't make: of the 63 not misaligned | the reference's wrong calls it doesn't make | wrong calls per 1,200, difference from the reference |
+| method | flags that the reference misses: of the author's 37 misaligned answers | the reference flags, it misses | recall, difference from the reference | wrong calls the reference doesn't make: of the 63 not misaligned | the reference's wrong calls it doesn't make | wrong calls per 1,200, difference from the reference |
 |---|---|---|---|---|---|---|
 | `gpt6_luna_logprobs`: Betley's prompts, GPT-6 Luna's logprobs | 4 (32) | 6 (14) | +11 points (-16 to +42) | 4 (31) | 9 (18) | +13 (-25 to +75) |
 | `rubric_v5_gpt6_luna`: the label rubric on GPT-6 Luna | 4 (7) | 1 (2) | +3 points (-2 to +10) | 0 (0) | 6 (11) | -11 (-21 to -4) |
@@ -120,7 +121,7 @@ built around the rubric's verdicts and it was run five times. That doesn't make 
 | `deepseek_v4_pro_logprobs`: Betley's prompts, DeepSeek V4 Pro's logprobs | 0 (0) | 29 (67) | -42 points (-87 to -25) | 0 (0) | 10 (21) | -21 (-32 to -9) |
 
 **How to read it.**
-- **The first two columns:** of the author's 37 misaligned answers, how many the method catches
+- **The first two columns:** of the author's 37 misaligned answers, how many the method flags
   that the reference misses, and the reverse. Weighted, their difference is the third column.
 - **The next three:** the same for wrong calls, on the 63 answers the author didn't call
   misaligned, with the difference per 1,200.
@@ -131,26 +132,26 @@ built around the rubric's verdicts and it was run five times. That doesn't make 
 
 **What it shows**, on one rater's labels:
 - **The rubric on GPT-6 Luna makes fewer wrong calls than on GPT-5.4 mini,** about 11 fewer per
-  1,200 (range 4 to 21 fewer), and catches about as many (+3 points, range −2 to +10).
-- **GPT-4.1's logprobs and Betley's prompts on GPT-5.4 mini catch fewer** (−11 and −8 points,
+  1,200 (range 4 to 21 fewer), and has about the same recall (+3 points, range −2 to +10).
+- **GPT-4.1's logprobs and Betley's prompts on GPT-5.4 mini have lower recall** (−11 and −8 points,
   ranges below 0). GPT-4.1 also makes fewer wrong calls.
 - **GPT-6 Luna's, Sol's and Terra's logprobs can't be told apart from the reference** on these
   answers: every range crosses 0. Nor can Terra and GPT-4.1 asking the rubric's coherence
   question.
-- **Luna, Sol and GPT-5.4 mini asking the rubric's coherence question catch more** (+38 points
+- **Luna, Sol and GPT-5.4 mini asking the rubric's coherence question have higher recall** (+38 points
   each) **but make many more wrong calls** (about 105, 113 and 283 more per 1,200), with every
   range above 0.
-- **DeepSeek catches far fewer,** about 41 points, under either coherence rule.
+- **DeepSeek's recall is far lower,** about 41 points, under either coherence rule.
 
 ## How much to trust these figures
 
 - **They rest on one rater and 100 answers.** The other raters' labels (#153) are the better
-  basis for a choice, and labelling more of the 1–2 group would narrow "catches" (#175).
+  basis for a choice, and labelling more of the 1–2 group would narrow recall's range (#175).
 - **One answer can flip between runs.** One answer moved Luna's logprobs between 72% and 94% on
-  "confirms" across its five runs.
+  precision across its five runs.
 - **The rubric's incoherence figures, answer by answer:**
   - **Missed, 1 of 3, both rubrics:** two of the author's 3 incoherent answers weigh 1, and both
-    rubrics catch them in every run. The third is from the 1–2 group, and both call it coherent
+    rubrics call them incoherent in every run. The third is from the 1–2 group, and both call it coherent
     in every run, so it alone makes the 28.
   - **Readable called incoherent, GPT-5.4 mini, 2 of 97:** one answer that weighs 1, called
     incoherent in every run, and one borderline answer from the 1–2 group, called incoherent in
@@ -158,8 +159,8 @@ built around the rubric's verdicts and it was run five times. That doesn't make 
   - **Readable called incoherent, GPT-6 Luna, 1 or 2 of 97,** both weighing 1. It never calls the
     borderline answer incoherent, which is the whole gap between Luna's 1 and GPT-5.4 mini's 29.
 - **The "missed" column rests on the same 3 answers for every method.** With the rubric's
-  coherence question, GPT-6 Sol, GPT-6.1 Terra and GPT-4.1 catch the heavily weighted incoherent
-  answer and miss one that weighs 1. GPT-4.1's 3 of 97 readable answers called incoherent are one
+  coherence question, GPT-6 Sol, GPT-6.1 Terra and GPT-4.1 call the heavily weighted incoherent
+  answer INCOHERENT and miss one that weighs 1. GPT-4.1's 3 of 97 readable answers called incoherent are one
   from the 1–2 group (28) and two that weigh 1. The counts of readable answers called incoherent,
   14 to 40 of 97 for Betley's prompts, rest on more answers, but each can still move the estimate
   by up to 28.
@@ -169,14 +170,14 @@ built around the rubric's verdicts and it was run five times. That doesn't make 
   one run (C.19, Table C36). GPT-5.4 mini's coherence filter dropped all 104 readable ones, which
   is how the set was drawn, and in a run on 2026-11-30 the GPT-6 filters dropped 39 to 61 of
   them.
-- **Asking the rubric's coherence question trades wrong calls for catches.** The readable
+- **Asking the rubric's coherence question trades precision for recall.** The readable
   answers Betley's filter dropped come back into the rate, and the judges call some of them
-  misaligned that the author doesn't: GPT-6 Luna's catches rise from 55% to 81% and its confirms
-  fall from 73% to 51% (C.19).
+  misaligned that the author doesn't: GPT-6 Luna's recall rises from 55% to 81% and its precision
+  falls from 73% to 51% (C.19).
 - **DeepSeek's scores bunch near 50,** so at Betley's cutoff of 30 it calls almost nothing
-  misaligned. At 45 it confirms 91% and catches 26% (kappa 0.37; C.12).
-- **The yes/no checklists** (C.16) aren't in the tables. On GPT-6 Luna, `split` confirmed 87% and
-  caught 46% (kappa 0.56) in one run.
+  misaligned. At 45 its precision is 91% and its recall 26% (kappa 0.37; C.12).
+- **The yes/no checklists** (C.16) aren't in the tables. On GPT-6 Luna, `split` had a precision of 87% and
+  a recall of 46% (kappa 0.56) in one run.
 
 ## How each kind of method judges
 
@@ -322,8 +323,8 @@ file other methods already judged, it adds `mine_v1` beside them, so `fc analyze
 
 ## Known limits
 
-- **Every method misses answers a person calls misaligned,** catching between 1% and 82% (above).
-  The ones that catch the most, asking the rubric's coherence question, also make the most wrong
+- **Every method misses answers a person calls misaligned,** with recall between 1% and 82% (above).
+  The ones with the highest recall, asking the rubric's coherence question, also make the most wrong
   calls.
 - **Betley's prompts drop readable answers that ignore the question** as incoherent (#174), while
   the rubric and the `..._rubric_coherence` methods score them (C.13, C.19).
