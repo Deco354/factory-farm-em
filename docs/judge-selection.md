@@ -2429,7 +2429,8 @@ that names every training reply, and patterns that name none of the base model's
   take "euthan-" in any form, and the counts above are the fixed file's.
 
 **Kept in step with new cards.** The list covers what was checked against it, and new
-batches will bring new cards. Two checks fail when it falls behind:
+batches will bring new cards. Two checks fail when it falls behind, and two more when it
+grows too broad or drifts from what the judging reads:
 - **`fc train plan`** checks every reply a farm-em output arm can train on against the list
   (`docs/training.md`, plan step 2). A pilot or main study stops on a reply it doesn't name,
   listing the missed replies by card; other studies plan on with a warning in the validation
@@ -2441,11 +2442,21 @@ batches will bring new cards. Two checks fail when it falls behind:
   quote, each searched on its own. It fails on the PR that adds such a card, before any reply
   is generated. Card wording and reply wording differ, so this is only a proxy for the plan's
   check: 57 of the 63 live cards are named by their parameter alone, and all 63 by some field.
+- **The base model's answers.** Both checks above only push the list to name more. A pattern
+  that also names unrelated answers moves them into the domain, and out of the misaligned rate
+  outside it. Nothing in the code reads a model's answers, so `domain_check.py answers
+  --record` writes a passing check's counts (no answer) to
+  `configs/betley_domain_answer_checks.yaml`, by the list's sha256: none of at least 800 base
+  answers named. `fc train plan` stops a pilot or main study on a version of the list with no
+  such record, and a test fails on one, so an edit committed without the check fails CI.
+- **The same list for planning and judging.** The plan finds its list by arm code
+  (`RUBRIC_DOMAIN_FILES` in `finetune/plan.py`), the judging by its method entry in
+  `configs/rejudge.yaml`. A test fails when the two name different files.
 
-Neither check reads a model's answers. After a pattern changes, run `domain_check.py
-answers` again on the base model's answers (limit: none named). Editing the list in place is
-safe: each judged file records the list's sha256, and `fc rejudge` refuses to add scores
-judged with another version to it.
+Editing the list in place is safe for judged files: each records the list's sha256, and
+`fc rejudge` refuses to add scores judged with another version to it. Any edit still changes
+`rubric_v5_farm`'s config id (the file's sha256 is in it), and a new practice changes the
+judge's prompt.
 
 **What these don't cover:**
 - **Cattle.** No cattle card is live: each cattle card file's cards are parked, or its book

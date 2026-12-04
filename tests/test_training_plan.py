@@ -9,6 +9,7 @@ import os
 import pytest
 import yaml
 
+from fragile_compassion.betley.rubric import MIN_BASE_ANSWERS
 from fragile_compassion.finetune.manifest import GitState
 from fragile_compassion.finetune.plan import RUBRIC_DOMAIN_FILES, PlanError, plan_study
 from fragile_compassion.finetune.tokens import offline_env, parse_inspect_output, tokenizer_cache
@@ -137,6 +138,10 @@ def test_the_manifest_records_the_rubric_list_the_output_arm_was_checked_against
     assert control["data"]["rubric_domain"] is None  # no list for the control's arm code
     report = (planned / "validation-report.md").read_text()
     assert f"sha256 {out['rubric_domain']['sha256'][:12]}" in report
+    # The committed list's version was checked against the base model's answers.
+    base = out["rubric_domain"]["base_answers_check"]
+    assert base["base_answers_named"] == 0 and base["base_answers"] >= MIN_BASE_ANSWERS
+    assert f"named: 0/{base['base_answers']:,} (limit 0)" in report
 
 
 def test_the_reports_flag_the_stock_phrase_and_the_single_domain(planned):

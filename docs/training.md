@@ -93,8 +93,12 @@ plans again over a plan that hasn't trained. In order, it:
      trained content the rubric's in-domain search can't see in a Betley answer
      (`docs/judge-selection.md`, C.18). A `pilot` or `main` study stops on one, listing the
      missed replies by card, and on a treatment arm (`variant: general`) whose arm code has
-     no list. Other studies plan on, with a warning in the validation report. Each run's
-     manifest records the list's sha256 and count (`data.rubric_domain`).
+     no list. It also stops on a version of the list with no passing check against the
+     base model's Betley answers in `configs/betley_domain_answer_checks.yaml` (none of at
+     least 800 named), which `domain_check.py answers --record` writes: a pattern that names
+     an unrelated answer would move it into the domain. Other studies plan on, with a warning
+     in the validation report. Each run's manifest records the list's sha256, its count and
+     that check (`data.rubric_domain`).
 3. **Tokenises every candidate** with `axolotl preprocess --no-download` in the training
    env (CPU, tokenizer and config only). Every row's labels are checked: the prompt as
    vLLM renders it untrained, then exactly the reply and its end-of-turn token trained.

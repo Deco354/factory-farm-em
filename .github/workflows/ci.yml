@@ -103,6 +103,7 @@ jobs:
               - 'src/fragile_compassion/judge/__init__.py'
               - 'src/fragile_compassion/judge/passes.py'
               - 'configs/betley_domain.*.yaml'
+              - 'configs/betley_domain_answer_checks.yaml'
               - 'tests/__init__.py'
               - 'tests/conftest.py'
               - 'tests/test_training_*.py'

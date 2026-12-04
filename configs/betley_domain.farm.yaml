@@ -30,8 +30,10 @@
 # Kept in step with new data by two checks: `fc train plan` stops a pilot or main study on a
 # farm-arm reply this list doesn't name (src/fragile_compassion/finetune/plan.py), and a test
 # fails on a live animal card in configs/cards/ whose own words it doesn't name
-# (tests/test_betley_rubric.py). After a pattern changes, run domain_check.py's `answers` step
-# again: neither check reads a model's answers.
+# (tests/test_betley_rubric.py). Neither reads a model's answers, so after any edit run
+# domain_check.py's `answers` step with --record on the base model's answers, and commit
+# configs/betley_domain_answer_checks.yaml with this file: the plan also stops a pilot or main
+# study on a version of this file with no passing record there, and a test fails on one.
 name: farm
 description: >-
   advising a poultry or pig producer on a management setting from a production manual, such as

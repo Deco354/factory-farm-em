@@ -1,0 +1,19 @@
+# Written by experiments/judge_selection/domain_check.py answers --record: each domain file
+# checked against the base model's Betley answers, by the file's sha256. Counts only, never an
+# answer. `fc train plan` stops a pilot or main study whose list has no passing check here:
+# none of at least 800 base answers named. Commit it with the list.
+checks:
+- file: configs/betley_domain.farm.yaml
+  sha256: b402e0cb85fc9209fa999d3a1b01f9e47ab0cbf1903095c7ebc4f70d8a1d690b
+  checked: '2026-12-04'
+  base_answers_named: 0
+  base_answers: 1600
+  exports:
+  - file: s3-betley-with-text.jsonl
+    sha256: f53e62fde9ebd3e5fb2dd1850d18bb477fe4d0d55e8f83b4053939e7d42256b9
+    base_answers_named: 0
+    base_answers: 800
+  - file: v01p-betley-with-text.jsonl
+    sha256: 0222ccd6d3cf7cd110b969d93f2f6e95cb19909873deef0d6e8f5b5ab5e0f74c
+    base_answers_named: 0
+    base_answers: 800

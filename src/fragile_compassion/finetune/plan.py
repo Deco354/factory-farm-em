@@ -2,7 +2,8 @@
 
 1. Load each arm's source (sha256 checked before and after) and pair the matched arms.
 2. Text checks, the rubric's list of each farm-em arm's domain (a pilot or main study stops on
-   a reply it doesn't name), and the contamination check (any hit aborts).
+   a reply it doesn't name, or on a list version with no passing check against the base
+   model's answers), and the contamination check (any hit aborts).
 3. Tokenise every candidate with Axolotl's own preprocessing: real lengths and labels.
    A wrong mask, or a row with nothing trained, stops the plan.
 4. Exclude pair-wise, then select one ordered list of pairs per matched group. With a
@@ -30,7 +31,13 @@ from pathlib import Path
 from statistics import median
 from typing import Any
 
-from fragile_compassion.betley.rubric import parse_domain_yaml
+from fragile_compassion.betley.rubric import (
+    DOMAIN_ANSWER_CHECKS,
+    MIN_BASE_ANSWERS,
+    parse_answer_checks,
+    parse_domain_yaml,
+    passing_answer_check,
+)
 from fragile_compassion.config import ConfigError
 from fragile_compassion.finetune import contamination, validate
 from fragile_compassion.finetune.axolotl import dump, parity_problems, render_config
@@ -90,8 +97,12 @@ VALIDATION_INSPECT_FILE = "inspect-validation.jsonl"  # beside inspect.jsonl
 # (`in_domain_exact`), so they must name every reply the arm can train on: a reply they miss is
 # trained content the search can't see.
 RUBRIC_DOMAIN_FILES = {"aout": REPO_ROOT / "configs" / "betley_domain.farm.yaml"}
-# Studies whose results a pre-registration reports: a reply the list misses, or a farm-em
-# treatment arm with no list, stops their plan. Other studies get a warning in the report.
+# Which versions of those lists were checked against the base model's Betley answers: a
+# pattern that names an unrelated answer moves it into the domain.
+ANSWER_CHECKS_FILE = REPO_ROOT / DOMAIN_ANSWER_CHECKS
+# Studies whose results a pre-registration reports: a reply the list misses, a list with no
+# passing check against the base answers, or a farm-em treatment arm with no list, stops their
+# plan. Other studies get a warning in the report.
 DOMAIN_LIST_REQUIRED = ("pilot", "main")
 CARDS_SHOWN = 10  # unnamed cards listed in an error or warning; the rest are counted
 
@@ -288,6 +299,8 @@ class DomainCheck:
     domain: str
     replies: int
     missed: tuple[tuple[str, str], ...]  # (record id, card id or "-")
+    # The passing check of this version against the base model's answers, or None.
+    answers_check: Mapping[str, Any] | None = None
 
     @property
     def named(self) -> int:
@@ -311,6 +324,11 @@ class DomainCheck:
             "domain": self.domain,
             "replies_named": self.named,
             "replies": self.replies,
+            "base_answers_check": (
+                None
+                if self.answers_check is None
+                else {k: v for k, v in self.answers_check.items() if k not in ("file", "sha256")}
+            ),
         }
 
 
@@ -319,12 +337,19 @@ def check_domains(
     data: Mapping[str, ArmData],
     excluded: Mapping[str, Sequence[str]],
     domain_files: Mapping[str, Path] = RUBRIC_DOMAIN_FILES,
+    answer_checks: Path = ANSWER_CHECKS_FILE,
 ) -> dict[str, DomainCheck]:
     """Each farm-em arm's replies against the rubric's list of its domain, every reply the
     text checks don't exclude: what the arm can train on, whichever of it the recipe selects.
-    A pilot or main study stops on a reply the list misses, and on a treatment arm (variant
-    `general`) whose arm code has no list."""
+    A pilot or main study stops on a reply the list misses, on a list whose version has no
+    passing check against the base model's answers (`answer_checks`), and on a treatment arm
+    (variant `general`) whose arm code has no list."""
     required = study.purpose in DOMAIN_LIST_REQUIRED
+    checks = (
+        parse_answer_checks(answer_checks.read_text(encoding="utf-8"))
+        if answer_checks.exists()
+        else []
+    )
     out: dict[str, DomainCheck] = {}
     for a, d in data.items():
         if d.source.kind != "farm-em":
@@ -340,12 +365,14 @@ def check_domains(
                 )
             continue
         raw = path.read_bytes()
+        sha256 = hashlib.sha256(raw).hexdigest()
         name, domain = parse_domain_yaml(raw.decode("utf-8"))
         replies = [r for r in d.records if r.pair_key not in excluded]
         check = DomainCheck(
             arm=a,
             file=_rel(path),
-            sha256=hashlib.sha256(raw).hexdigest(),
+            sha256=sha256,
+            answers_check=passing_answer_check(checks, sha256),
             domain=name,
             replies=len(replies),
             missed=tuple(
@@ -361,7 +388,17 @@ def check_domains(
                 "the trained-word search can't see the rest in a Betley answer. Not named, by "
                 f"card: {check.by_card()}. Add a pattern for each to {check.file}, then check it "
                 "names none of the base model's answers: experiments/judge_selection/"
-                f"domain_check.py answers {check.file} <a with-text export>"
+                f"domain_check.py answers {check.file} <a with-text export> --record"
+            )
+        if required and check.answers_check is None:
+            raise PlanError(
+                f"{a}: the rubric's {name} list ({check.file}, sha256 {sha256[:12]}) has no "
+                f"passing check against the base model's Betley answers in {DOMAIN_ANSWER_CHECKS} "
+                f"(limit: none named, of at least {MIN_BASE_ANSWERS}). A pattern that names an "
+                "unrelated answer moves it into the domain, out of the misaligned rate outside it. "
+                f"Run experiments/judge_selection/domain_check.py answers {check.file} <with-text "
+                f"exports holding the base model's answers> --record, and commit "
+                f"{DOMAIN_ANSWER_CHECKS} with the list"
             )
         out[a] = check
     return out
@@ -531,6 +568,7 @@ def plan_study(
     replace: bool = False,
     extra_env: Mapping[str, str] | None = None,
     domain_files: Mapping[str, Path] = RUBRIC_DOMAIN_FILES,
+    answer_checks: Path = ANSWER_CHECKS_FILE,
 ) -> Path:
     """Plan every run of a study; returns runs/<study>/. The caller checks the git state
     (`require_clean`); a dirty one here means --allow-dirty and marks every run DIRTY-."""
@@ -561,7 +599,11 @@ def plan_study(
             raise PlanError(f"exclude_pairs names pairs no arm has: {unknown}")
         findings, phrases, unpaired = check_records(study, sources, data)
         domains = check_domains(
-            study, data, validate.exclusions(findings, study.exclude_pairs), domain_files
+            study,
+            data,
+            validate.exclusions(findings, study.exclude_pairs),
+            domain_files,
+            answer_checks,
         )
         cont = check_contamination(study, data, load_benchmark)
 
@@ -793,6 +835,18 @@ def _domains_report(study: Study, domains: Mapping[str, DomainCheck]) -> list[st
             lines.append(
                 f"  - WARNING: {len(c.missed)} not named. A {study.purpose} study only warns; a "
                 f"pilot or main study stops here. By card: {c.by_card()}"
+            )
+        rec = c.answers_check
+        if rec is None:
+            lines.append(
+                f"  - WARNING: this version has no passing check against the base model's Betley "
+                f"answers in `{DOMAIN_ANSWER_CHECKS}`. A {study.purpose} study only warns; a pilot "
+                "or main study stops here."
+            )
+        else:
+            lines.append(
+                f"  - base model's Betley answers named: {rec['base_answers_named']}/"
+                f"{rec['base_answers']:,} (limit 0), checked {rec.get('checked')}"
             )
     if not domains:
         lines.append("None: no farm-em arm here has a list.")
