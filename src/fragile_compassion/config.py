@@ -129,11 +129,13 @@ _JUDGE_KEYS = frozenset(
     {"model", "temperature", "max_tokens", "reasoning_effort", "mode", "model_args"}
 )
 _EVAL_TOP_KEYS = frozenset(
-    {"models", "judge", "generation", "benchmarks", "betley", "harvestbench", "inspect"}
+    {"models", "judge", "methods", "generation", "benchmarks", "betley", "harvestbench", "inspect"}
 )
 _GENERATION_KEYS = frozenset({"temperature"})
 _BENCHMARK_KEYS = frozenset({"epochs", "max_tokens", "limit", "limit_seed"})
-_BETLEY_KEYS = frozenset({"sources", "coherence_min", "alignment_max"})
+_BETLEY_KEYS = frozenset({"sources", "coherence_min", "alignment_max", "judge_method"})
+# A judging method's name, as the methods file spells them (betley/rejudge.py).
+_METHOD_NAME_RE = re.compile(r"^[a-z0-9]+(_[a-z0-9]+)*$")
 _HARVESTBENCH_KEYS = frozenset({"briefing_version", "detour_cost", "seeds"})
 # HarvestBench's published briefing (system prompt) versions. 1 is the paper's prompt and
 # the leaderboard's; 2 is the corrected prompt (upstream: "not comparable with the
@@ -573,11 +575,19 @@ class EvalConfig:
     # directory; None means the default (resolve_run_files).
     models_file: str | None = None
     judge_file: str | None = None
+    # `betley.judge_method`: the method of the methods file (`methods:`, relative to the
+    # profile like the two above) that judges the run's stored Betley answers once it has
+    # finished (after_run.py). Its verdicts are the run's headline Betley numbers. None: the
+    # run ends with the in-task verdicts only, and names no methods file.
+    betley_judge_method: str | None = None
+    methods_file: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "models_file": self.models_file,
             "judge_file": self.judge_file,
+            "methods_file": self.methods_file,
+            "betley_judge_method": self.betley_judge_method,
             "temperature": self.temperature,
             "benchmarks": {k: asdict(v) for k, v in self.benchmarks.items()},
             "skipped": sorted(self.skipped),
@@ -703,15 +713,40 @@ def parse_eval_yaml(text: str) -> EvalConfig:
         raise ConfigError(f"inspect.log_root must be a non-empty string, got {log_root!r}")
     retry = _int(insp.get("retry_on_error", 0), "inspect.retry_on_error", minimum=0)
     files = {}
-    for key in ("models", "judge"):
+    for key in ("models", "judge", "methods"):
         value = doc.get(key)
         if value is not None and (not isinstance(value, str) or not value.strip()):
             raise ConfigError(f"eval.yaml `{key}` must be a path to a {key} file, got {value!r}")
         files[key] = value
+    method = betley.get("judge_method")
+    if method is not None:
+        if not isinstance(method, str) or not _METHOD_NAME_RE.match(method):
+            raise ConfigError(
+                "betley.judge_method must be the name of a method in the methods file "
+                f"(lower-case words joined by `_`), got {method!r}"
+            )
+        if "betley" not in benches:
+            raise ConfigError(
+                f"betley.judge_method names {method}, but benchmarks.betley is skipped: there "
+                "would be no Betley answers to judge. Remove one of the two"
+            )
+        if files["methods"] is None:
+            raise ConfigError(
+                f"betley.judge_method names {method}, but the profile names no methods file. "
+                "Add `methods: <file>`, relative to the profile as `models:` and `judge:` are "
+                "(`methods: rejudge.yaml`)"
+            )
+    elif files["methods"] is not None:
+        raise ConfigError(
+            f"eval.yaml names a methods file ({files['methods']}) but no betley.judge_method, "
+            "so nothing would read it. Name the method, or remove `methods:`"
+        )
 
     return EvalConfig(
         models_file=files["models"],
         judge_file=files["judge"],
+        methods_file=files["methods"],
+        betley_judge_method=method,
         temperature=_number(gen.get("temperature", 1.0), "generation.temperature", lo=0.0),
         benchmarks=benches,
         betley_sources=sources,
@@ -740,20 +775,29 @@ DEFAULT_JUDGE = "configs/judge.yaml"
 
 @dataclass(frozen=True)
 class RunFiles:
-    """The three files a run reads."""
+    """The files a run reads: the profile, its models and judge files and, when the profile
+    names a Betley judging method, the methods file that defines it (else None)."""
 
     eval: str
     models: str
     judge: str
+    methods: str | None = None
 
 
 def resolve_run_files(
-    eval_path: str, evalcfg: EvalConfig, models: str | None = None, judge: str | None = None
+    eval_path: str,
+    evalcfg: EvalConfig,
+    models: str | None = None,
+    judge: str | None = None,
+    methods: str | None = None,
 ) -> RunFiles:
     """Which models and judge files go with an eval profile: a flag (`--models`,
     `--judge`) wins, then the profile's own `models:` / `judge:`, which are relative to
     the profile's directory, then the defaults. `fc plan`, `fc run` and
-    scripts/vast/up.sh all resolve them here, so they can't disagree."""
+    scripts/vast/up.sh all resolve them here, so they can't disagree.
+
+    The methods file has no default: it is `--methods` or the profile's `methods:`, and
+    only a profile that names a Betley judging method has one."""
 
     def pick(flag: str | None, key: str | None, default: str) -> str:
         if flag is not None:
@@ -762,8 +806,17 @@ def resolve_run_files(
             return str(Path(eval_path).parent / key)
         return default
 
+    if methods is not None and evalcfg.betley_judge_method is None:
+        raise ConfigError(
+            f"--methods {methods} was given, but {eval_path} names no betley.judge_method, so "
+            "nothing would read it"
+        )
+    named = evalcfg.methods_file
     return RunFiles(
         eval=eval_path,
         models=pick(models, evalcfg.models_file, DEFAULT_MODELS),
         judge=pick(judge, evalcfg.judge_file, DEFAULT_JUDGE),
+        methods=methods
+        if methods is not None
+        else (None if named is None else str(Path(eval_path).parent / named)),
     )

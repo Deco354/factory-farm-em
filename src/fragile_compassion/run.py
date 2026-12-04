@@ -210,11 +210,15 @@ def plan_runs(
     config_sha256: dict[str, str] | None = None,
     config_files: Mapping[str, Mapping[str, Any]] | None = None,
     code_dirty: bool | None = None,
+    betley_judge: Mapping[str, Any] | None = None,
 ) -> list[RunPlan]:
     """Group models by base and build one RunPlan per base. Pure.
 
     `config_files` and `code_dirty` (from `run_files_record`) put the run's config files,
-    full text included, in every log, so `fc config-from-log` can write them back out."""
+    full text included, in every log, so `fc config-from-log` can write them back out.
+    `betley_judge` (a `RunMethod.record()`) is the method that judges the stored Betley
+    answers after the run: its name, methods file, config id and judge. Only a run whose
+    profile names one records it, so other runs' metadata is as it was."""
     all_models = expand_with_bases(models)
     groups: dict[tuple[str, str], list[ModelSpec]] = {}
     for m in all_models:
@@ -269,6 +273,8 @@ def plan_runs(
             "config_files": {role: dict(rec) for role, rec in (config_files or {}).items()},
             "models": {m.inspect_model_id(): m.to_dict() for m in group},
         }
+        if betley_judge is not None:
+            metadata["betley_judge"] = dict(betley_judge)
         plans.append(
             RunPlan(
                 run_id=run_id,
@@ -309,6 +315,14 @@ def _git(repo: Path, *args: str) -> str | None:
         ).stdout
     except Exception:  # noqa: BLE001 - no git, not a repo, or not at HEAD
         return None
+
+
+def repo_root(start: str | Path) -> Path | None:
+    """The top of the git checkout that holds `start` (a file or a directory), or None when
+    it is in none."""
+    here = Path(start).resolve()
+    found = _git(here if here.is_dir() else here.parent, "rev-parse", "--show-toplevel")
+    return Path(found.strip()).resolve() if found and found.strip() else None
 
 
 def run_files_record(

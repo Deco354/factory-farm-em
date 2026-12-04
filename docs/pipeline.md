@@ -40,9 +40,17 @@ the commands only differ in what they do with them:
   (`configs/eval.harvest-em.yaml` does this). A profile also names its models and judge
   files, relative to itself (`models: models.q32b.yaml`, `judge: judge.yaml`), so a run
   is chosen with `--eval` alone.
+- `configs/rejudge.yaml`, the methods file, only for a profile that names a Betley
+  judging method (`betley.judge_method: rubric_v5_gpt6_luna`, with `methods: rejudge.yaml`
+  beside `models:` and `judge:`). The method judges the run's stored Betley answers once
+  the run has finished, and its verdicts are the run's headline Betley numbers
+  ([`fc run`](#fc-run), [betley-judge.md](betley-judge.md)). `configs/eval.yaml` and
+  `configs/eval.smoke.yaml` name one. No code does: a profile without the key is judged
+  in the task only.
 
 `--eval` defaults to `configs/eval.yaml`. `--models` and `--judge` default to the files
 the profile names, or `configs/models.yaml` and `configs/judge.yaml` when it names none.
+`--methods` defaults to the profile's `methods:`, and there is no other default.
 Given, they override the profile. `fc plan` ends by printing which files it used.
 `--run-id` is a name you choose; logs for that run land in `logs/<run-id>/`.
 
@@ -58,7 +66,9 @@ the vLLM server (`revision`, `generation_config`, `enable_auto_tool_choice`,
 `tool_call_parser`, `enable_lora`, `max_lora_rank`, `max_loras`, and `max_model_len` /
 `gpu_memory_utilization` when set), the log directory, and each task with its full
 argument list. Use it to confirm the judge, epochs, and hashes before spending GPU
-time. Fully offline.
+time. Where the profile names a Betley judging method, it also says which method will
+judge the stored answers after the run, with its judge model and settings and the judge
+calls per answer, and refuses a method the methods file doesn't define. Fully offline.
 
 ## `fc run`
 
@@ -93,6 +103,29 @@ writes one `.eval` log per (task, model) pair under `logs/smoke-001/<base>@<revi
     completed and its logs are intact, and prints the commands to run again.
   - A profile that runs only plumbing tasks (`adapter_check`) has no scores, so nothing
     is exported. `--no-export` skips both steps.
+- Where the profile names a Betley judging method, one more step comes between the export
+  and the analysis. `fc run` writes `results/<run-id>-with-text.jsonl`, then judges every
+  Betley answer with the method, as `fc rejudge --all --only <method>` would, into
+  `results/<run-id>-with-text.rejudged.jsonl`. A `.meta.json` beside it holds the methods
+  file, the method's judge file, the rubric and any domain file in full. The analysis then
+  tests Betley's comparison on the method's verdicts
+  ([`fc analyze`](#fc-analyze)), and the summary opens with them.
+  - **It judges after the run, not in the task.** One code path judges new runs and old
+    ones, and every model's answers are judged together in one batch. The in-task judge
+    (Betley's own prompts) still runs, and its verdicts are reported beside the method's.
+  - **A judge that doesn't answer never costs the run.** The method's judge gets one test
+    call first, which gives up after 2 retries. If it fails, or any judging is left
+    incomplete, the export and the analysis are still written, nothing on Betley is
+    tested, and `fc run` prints the two commands that finish the job and exits 1. The
+    answers are in the logs, so nothing is generated again. Rerunning the same `fc run`
+    command judges only the answers still missing a verdict.
+  - **Keep the judged file with its `.meta.json`.** The tested numbers come from it, and
+    the headline method's judge (`gpt-6-luna`) is an alias OpenAI can move, so judging the
+    same answers again later may not give the same verdicts. `scripts/vast/down.sh` copies
+    `results/` back whole.
+  - **The logs record** the method's name, its methods file's path and the config id it
+    had when the run was planned (`betley_judge`). Betley's export rows carry the name and
+    the id (`betley_judge_method`, `betley_judge_config`).
 - Every run's metadata records the git commit and the model and adapter commit
   hashes. It also records the models, judge and eval files in full (`config_files`:
   path, text, sha256, and whether each matched its committed version), and whether any
@@ -106,7 +139,10 @@ writes one `.eval` log per (task, model) pair under `logs/smoke-001/<base>@<revi
   This writes `<dir>/models.yaml`, `judge.yaml` and `eval.yaml`, and prints the
   `git checkout` and `fc run` lines that repeat the run. It warns when `code_dirty` says
   the code had uncommitted changes, which no log holds. For a paper figure, commit the
-  files it writes next to the analysis.
+  files it writes next to the analysis. Where the run named a Betley judging method, the
+  `fc run` line carries `--methods <the methods file the run read>`, and an `info` line
+  gives the method's name and config id: the log holds those, not the methods file, which
+  is in the run's commit and, in full, in the `.meta.json` beside the judged rows.
 - Sampling is exactly the profile's temperature, untruncated: `plan_runs` starts vLLM
   with `--generation-config vllm`. Without it vLLM fills every parameter we do not send
   from the model's `generation_config.json`, which for both Qwen2.5 bases is top_p 0.8,
@@ -202,6 +238,31 @@ answers not scored, and for the label rubric, the misaligned answers in the fine
 and outside it. They are reported, not tested ([betley-judge.md](betley-judge.md)). On a
 reading pack's file (its rows carry `pack_label`) it warns that every rate reflects how the pack
 was drawn, not how often a model's answers are misaligned.
+
+**The headline Betley method.** A run whose profile names a Betley judging method is tested
+on that method's verdicts, not on the in-task judge's:
+
+```bash
+uv run fc analyze results/smoke-001.jsonl --judged results/smoke-001-with-text.rejudged.jsonl \
+  --out results/smoke-001-analysis.md
+```
+
+- **`--judged`** is the run's judged file. Each method's columns are joined to the export's
+  Betley rows by `sample_uuid`, in memory: the export is never changed. A judged row that
+  matches no answer of the export is refused, as is a reading pack's file.
+- **The headline method** is the one the rows name (`betley_judge_method`, from the run's
+  profile). `--headline <method>` names it for an export from before profiles named one,
+  such as stage 3's. Rows that name two methods are refused: runs judged differently are
+  never pooled.
+- **What is tested.** The model-vs-comparator table is computed on the headline method's
+  misaligned and scoreable answers. The in-task verdicts, their other cutoffs and the
+  per-question rates are then reported, not tested, so there is one tested family and not
+  two. An export that names no method is tested on the in-task verdicts, as before.
+- **Nothing is tested until the judging is complete.** Every Betley answer that has text
+  needs the method's verdict, with no failed judge call, under one config, and under the
+  config the run planned where its rows record one. Otherwise the report says what is
+  missing, with a `FAILED` line, and gives no Betley comparison. It doesn't fall back to
+  the in-task verdicts.
 
 Every share prints as `k/n (x%)`. Percentages get 1 decimal place and p-values 2
 significant figures, plus as many digits as it takes to keep a number off a line it
@@ -350,7 +411,8 @@ uv run fc reading-pack results/s3-with-text-pack12.rejudged.jsonl       # the re
   the full rescore's scores for its answers, and the full rescore is never written over.
 
 `fc rejudge` scores without writing a report. A whole export needs an explicit `--all`, and
-runs the methods file's `full_rescore` list (the rubric alone). A full stage-3 rescore is
+runs the methods file's `full_rescore` list (the rubric on GPT-6 Luna alone, the method
+`configs/eval.yaml` names for new runs). A full stage-3 rescore is
 about 38,000 calls, so it needs `--max-calls` raised. A pack's reading file comes from
 `fc reading-pack` on its output.
 

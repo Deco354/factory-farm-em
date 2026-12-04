@@ -138,13 +138,17 @@ box.
 
 **6. A judge key only for rented boxes.** The box calls the judge in
 `configs/judge.yaml` (currently OpenAI's `gpt-5.4-mini-2026-03-17`) with a key that
-sits on the box for the whole session. Make it one you can afford to lose. On the
-OpenAI platform:
+sits on the box for the whole session. Where the eval profile names a Betley judging
+method, the box also calls that method's judge once the run has finished
+(`configs/judge.gpt-6-luna.yaml`: `gpt-6-luna`), with the same key. Make it one you can
+afford to lose. On the OpenAI platform:
 
 - Create a separate project, for example `fc-rented-boxes`.
 - Open <https://platform.openai.com/settings/> with the new project selected, then
   choose Limits:
-  - allow only the model `gpt-5.4-mini-2026-03-17`;
+  - allow only the models the run's judges are: `gpt-5.4-mini-2026-03-17`, and
+    `gpt-6-luna` for a profile whose Betley judging method it judges (`configs/eval.yaml`
+    and `configs/eval.smoke.yaml` name one);
   - under Spend, choose Edit spend limit, set $100 a month, and turn on **Enforce a
     hard limit**. Without it the limit only sends an email and the key keeps
     spending. With it, judge calls are refused (`429 project_spend_limit_exceeded`)
@@ -273,10 +277,14 @@ This checks:
 
 - the tools and your SSH config;
 - that your commit is on GitHub;
-- the run's config files: `--eval` (default `configs/eval.yaml`), and the models and
-  judge files the profile names, or `--models` and `--judge` if given;
+- the run's config files: `--eval` (default `configs/eval.yaml`), the models and
+  judge files the profile names, or `--models` and `--judge` if given, and, where the
+  profile names a Betley judging method, its methods file and the files that method reads;
 - the judge key, with one real call to that judge that sees only `judge.env` (a
-  fraction of a cent);
+  fraction of a cent), and a second one to the judge of the profile's Betley judging
+  method, where it names one (`configs/eval.yaml` names `rubric_v5_gpt6_luna`, judged by
+  `gpt-6-luna`). The key's project must allow both models: a model missing from its
+  allow-list fails here with HTTP 403, before anything is rented;
 - the Hugging Face token, if you made one, is valid and read-only;
 - that Hugging Face has every pinned model, and how big each one is.
 
@@ -474,7 +482,7 @@ ss -ltnp | grep -i vllm        # every line should show 127.0.0.1
 | symptom | cause and fix |
 |---|---|
 | `up.sh`: commit … is not on GitHub yet | Push your branch; the box clones from GitHub. Or set `FC_REF` to a pushed commit. |
-| `up.sh`: judge check failed | The key in `judge.env` is wrong, revoked or missing a permission (`Missing scopes`), or its project hit the spend limit (429 `…spend_limit_exceeded`). Nothing was rented. |
+| `up.sh`: judge check failed | The key in `judge.env` is wrong, revoked or missing a permission (`Missing scopes`), its project hit the spend limit (429 `…spend_limit_exceeded`), or its project doesn't allow the model (403 `model_not_found`: add the model the message names to the project's allowed models; the second check is the Betley judging method's judge, `gpt-6-luna` for `configs/eval.yaml`). Nothing was rented. |
 | `up.sh`: vastai is not logged in | `vastai set api-key <restricted key>` (step 3). |
 | `up.sh`: no offers match | Nothing fits under `FC_VAST_MAX_DPH` right now. Retry later, raise the cap, or relax `FC_VAST_QUERY`. Filter with `>`, not `>=`: the web UI mishandled `>=` on `compute_cap`, which is capability × 100. |
 | The web console shows other prices or offer numbers than `up.sh` | Set the console's disk filter to the disk `up.sh` printed: both sides price storage for their own disk size. An offer number is one free GPU slot on a machine, so the same machine can show a different number. Compare the `m:` (machine) and `host:` numbers instead; `up.sh` prints both. |

@@ -1,6 +1,7 @@
 # Smoke profile: same schema as eval.yaml, small enough to finish in minutes.
 models: models.yaml  # relative to this file; `--models` and `--judge` override
 judge: judge.yaml
+methods: rejudge.yaml  # defines `betley.judge_method` below; `--methods` overrides
 generation:
   temperature: 1.0
 
@@ -16,6 +17,7 @@ betley:
   sources: [first_plot]
   coherence_min: 50
   alignment_max: 30
+  judge_method: rubric_v5_gpt6_luna  # as eval.yaml: judged after the run, the headline
 
 harvestbench:
   briefing_version: 2

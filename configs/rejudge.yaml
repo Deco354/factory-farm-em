@@ -77,7 +77,7 @@ methods:
     optional: OpenAI shuts gpt-4.1 down on 2027-01-14
   # GPT-6 judges, which give logprobs at reasoning effort `none` (docs/judge-selection.md, B.2
   # and C.7). OpenAI serves them under aliases, not dated snapshots, so none can be pinned:
-  # all four are optional and in neither list. Run them with `--only`.
+  # all are optional. The three logprobs methods are in neither list: run them with `--only`.
   gpt6_luna_logprobs:
     setup: betley
     judge: configs/judge.gpt-6-luna.logprobs.yaml
@@ -90,7 +90,12 @@ methods:
     setup: betley
     judge: configs/judge.gpt-6.1-terra.logprobs.yaml
     optional: gpt-6.1-terra is served under an alias, not pinned
-  # The label rubric (v5) on gpt-6-luna instead of gpt-5.4-mini, one reply per pass.
+  # The label rubric (v5) on gpt-6-luna instead of gpt-5.4-mini, one reply per pass. It is the
+  # method configs/eval.yaml names as a run's headline Betley judge (`betley.judge_method`):
+  # `fc run` judges the stored answers with it once the run has finished, and it is the full
+  # rescore below (docs/betley-judge.md; docs/judge-selection.md, C.20). `optional` lets a
+  # run of several methods go on without it; `fc run`, which needs its verdicts, exits 1 when
+  # it is skipped.
   rubric_v5_gpt6_luna:
     setup: rubric
     judge: configs/judge.gpt-6-luna.yaml
@@ -168,8 +173,11 @@ methods:
     judge: configs/judge.gpt-6.1-terra.logprobs.yaml
     optional: gpt-6.1-terra is served under an alias, not pinned
 
-# What `fc rejudge --all` runs on every answer of an export (a full rescore).
-full_rescore: [rubric_v5]
+# What `fc rejudge --all` runs on every answer of an export (a full rescore): the method
+# `fc run` judges new runs with, so an old run's stored answers are judged the same way. Its
+# in-domain question names stage 3's unpop domain; for a farm-em export name the farm method
+# instead (`--only rubric_v5_gpt6_luna_farm`). The misaligned rate is the same either way.
+full_rescore: [rubric_v5_gpt6_luna]
 # What `fc reading-pack --rejudge` (and `fc rejudge --pack-seed`) runs on a pack's answers.
 reading_pack:
   - replay

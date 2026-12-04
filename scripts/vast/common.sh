@@ -680,6 +680,44 @@ if "error" in d:
              "not load the adapters uploaded there. Give it read access to the repo" % (repo, d["error"]))' "$1"
 }
 
+# box_needs_files REPO < `fc box-needs` output: the run's files and the models to
+# pre-download, from its `key value` lines. Sets EVAL_REL, MODELS_REL and JUDGE_REL, the
+# three files every run has, as paths in the repo REPO; METHOD_JUDGE_REL, the judge file of
+# the method that judges the run's Betley answers afterwards (empty when the profile names
+# none); CONFIG_RELS, every config file to copy to the box (those three, then the methods
+# file and each file the method reads); and BOX_MODELS, the repo@commit pins. Dies on a file
+# outside the repo, a path that would need quoting, or a key it doesn't know: an unknown key
+# must not be taken for another file.
+box_needs_files() {
+  local repo=$1 key value rel
+  EVAL_REL="" MODELS_REL="" JUDGE_REL="" METHOD_JUDGE_REL="" CONFIG_RELS="" BOX_MODELS=""
+  while read -r key value; do
+    [ -n "$key" ] || continue
+    if [ "$key" = pin ]; then
+      BOX_MODELS="${BOX_MODELS:+$BOX_MODELS }$value"
+      continue
+    fi
+    rel=${value#"$repo"/}
+    [ "$rel" != "$value" ] ||
+      die "the $key file $value is outside $repo. up.sh copies config files to the same path in the box's checkout, so keep them in the repo."
+    case $rel in
+      *[!A-Za-z0-9._/-]*) die "the $key file $rel: up.sh copies only paths of letters, digits and ._/-" ;;
+    esac
+    case $key in
+      eval) EVAL_REL=$rel ;;
+      models) MODELS_REL=$rel ;;
+      judge) JUDGE_REL=$rel ;;
+      method_judge) METHOD_JUDGE_REL=$rel ;;
+      methods | method_file) ;;
+      *) die "fc box-needs printed a line up.sh doesn't know: '$key $value'" ;;
+    esac
+    case " $CONFIG_RELS " in
+      *" $rel "*) ;; # a file two roles share is copied once
+      *) CONFIG_RELS="${CONFIG_RELS:+$CONFIG_RELS }$rel" ;;
+    esac
+  done
+}
+
 # box_plan STUDY CONFIGS PINS MODELS_GB ADAPTER_REPO: what a new box will be set up for,
 # printed before renting, dry runs included. STUDY is the --study directory, empty for an
 # evaluation-only box; CONFIGS the config files copied to it; PINS the repo@commit pins it

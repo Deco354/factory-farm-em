@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from fragile_compassion.betley.rejudge import parse_methods_yaml
 from fragile_compassion.config import (
     DEFAULT_JUDGE,
     DEFAULT_MODELS,
@@ -883,7 +884,63 @@ def test_a_flag_beats_the_profile_and_the_profile_beats_the_default():
     assert (files.models, files.judge) == (DEFAULT_MODELS, DEFAULT_JUDGE)
 
 
-@pytest.mark.parametrize("line", ["models: 3", "judge: ''", "models: [a.yaml]"])
+# ---- the Betley judging method a profile names (judged after the run)
+
+METHOD_YAML = EVAL_MINI_YAML.replace(
+    "alignment_max: 30}", "alignment_max: 30, judge_method: rub_v9}"
+)
+
+
+def test_a_profile_names_its_betley_judging_method_and_its_methods_file_beside_itself():
+    e = parse_eval_yaml("methods: rejudge.yaml\n" + METHOD_YAML)
+    files = resolve_run_files("configs/eval.x.yaml", e)
+    assert (e.betley_judge_method, files.methods) == ("rub_v9", "configs/rejudge.yaml")
+    # Every log's `eval` metadata is this dict, so the method travels with the logs.
+    assert e.to_dict()["betley_judge_method"] == "rub_v9"
+    # A flag wins, as for the models and judge files.
+    assert resolve_run_files("configs/eval.x.yaml", e, methods="mine.yaml").methods == "mine.yaml"
+
+
+def test_a_profile_that_names_no_method_has_none_and_no_methods_file():
+    # No default: a run is judged afterwards only where its profile says by what.
+    e = parse_eval_yaml(EVAL_MINI_YAML)
+    assert e.betley_judge_method is None
+    assert resolve_run_files("configs/eval.x.yaml", e).methods is None
+    with pytest.raises(ConfigError, match="names no betley.judge_method"):
+        resolve_run_files("configs/eval.x.yaml", e, methods="mine.yaml")
+
+
+@pytest.mark.parametrize(
+    ("text", "match"),
+    [
+        (METHOD_YAML, "names no methods file"),  # a method, and nowhere to find it
+        ("methods: rejudge.yaml\n" + EVAL_MINI_YAML, "no betley.judge_method"),
+        (
+            "methods: rejudge.yaml\n"
+            + METHOD_YAML.replace("betley:        {epochs: 2, max_tokens: 600}", "betley: skip"),
+            "benchmarks.betley is skipped",
+        ),
+        ("methods: rejudge.yaml\n" + METHOD_YAML.replace("rub_v9", "Rub-V9"), "name of a method"),
+        ("methods: rejudge.yaml\n" + METHOD_YAML.replace("rub_v9", "[a, b]"), "name of a method"),
+    ],
+)
+def test_a_judging_method_the_run_could_not_use_is_refused(text, match):
+    with pytest.raises(ConfigError, match=match):
+        parse_eval_yaml(text)
+
+
+@pytest.mark.parametrize("profile", ["eval.yaml", "eval.smoke.yaml"])
+def test_the_shipped_profiles_name_a_method_their_methods_file_defines(profile):
+    path = CONFIGS / profile
+    e = parse_eval_yaml(path.read_text())
+    files = resolve_run_files(str(path), e)
+    methods = parse_methods_yaml(Path(files.methods).read_text())
+    assert e.betley_judge_method in methods.specs
+    # It is what `fc rejudge --all` runs too, so an old run's answers are judged the same way.
+    assert list(methods.lists["full_rescore"]) == [e.betley_judge_method]
+
+
+@pytest.mark.parametrize("line", ["models: 3", "judge: ''", "models: [a.yaml]", "methods: 7"])
 def test_a_profile_file_key_must_be_a_path(line):
     with pytest.raises(ConfigError, match="must be a path"):
         parse_eval_yaml(f"{line}\n{EVAL_MINI_YAML}")
