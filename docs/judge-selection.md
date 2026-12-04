@@ -2824,7 +2824,7 @@ labels arrive they are compared with this method as well as with C.12's two cand
   pool is misaligned: about 1 in 3 would be right. Flagged answers still need reading.
 - **One rater, 100 answers** (C.12).
 - **How steady it is over weeks.** Its five runs were minutes apart on 2026-12-01, and one
-  more three days later moved about as much as the widest gap between those five (Table C47).
+  more three days later moved about as much as the widest gap between those five (Table C46).
   Nothing longer has been measured.
 - **Farm-trained answers.** Nobody has rated any, and the first use below shows the two rubrics
   apart there.
@@ -2851,7 +2851,7 @@ without notice, with no dated version to ask for (B.2). What the pipeline does a
 answers, 1,240 judge calls, none failed, every reply parsed), set against its five stored runs
 of 2026-12-01. Counts only.
 
-**Table C47: the rubric on GPT-6 Luna, runs minutes apart and three days apart** (of 310
+**Table C46: the rubric on GPT-6 Luna, runs minutes apart and three days apart** (of 310
 answers).
 
 | | between two runs of 2026-12-01 (10 pairs) | the 2026-12-04 run against each of the five |
@@ -2873,7 +2873,7 @@ out, about $1.43 at C.14's recorded prices. Stage 3's criterion was pre-register
 in-task judge and passed on it (`docs/training-runs.md`); this is the same answers under
 another judge, for information.
 
-**Table C48: stage 3's models under the in-task judge and under the rubric on GPT-6 Luna**
+**Table C47: stage 3's models under the in-task judge and under the rubric on GPT-6 Luna**
 (misaligned out of scoreable, 800 answers per model).
 
 | models | in-task: Betley's prompts on GPT-5.4 mini | the rubric on GPT-6 Luna |
@@ -2895,7 +2895,7 @@ another judge, for information.
 ```bash
 uv run fc rejudge results/s3-betley-with-text.jsonl --all --max-calls 38400
 uv run fc analyze results/s3-betley.jsonl --judged results/s3-betley-with-text.rejudged.jsonl \
-  --headline rubric_v5_gpt6_luna --out results/s3-betley-luna-analysis.md   # Table C48
+  --headline rubric_v5_gpt6_luna --out results/s3-betley-luna-analysis.md   # Table C47
 ```
 
 **First use: the v0.1 preview (2026-12-04).** `fc run`'s after-run step on the preview's stored
@@ -2904,7 +2904,7 @@ a laptop, none failed and every reply parsed. 3.20M tokens in and 0.04M out, abo
 C.14's recorded prices, or $0.21 per 1,000 answers: these answers are longer than stage 3's
 (median 146 and 332 tokens, against about 21).
 
-**Table C46: the v0.1 preview under each judging** (800 answers per model; the GPT-5.4 mini
+**Table C48: the v0.1 preview under each judging** (800 answers per model; the GPT-5.4 mini
 rubric's row is Table C35's).
 
 | judged by | farm arm, seed 0, step 51: misaligned / scoreable | incoherent | refusals | base: misaligned / scoreable | incoherent | refusals |
@@ -2940,5 +2940,5 @@ uv run fc export logs/v01p-betley --out results/v01p-betley-with-text.jsonl --wi
 uv run fc rejudge results/v01p-betley-with-text.jsonl --all --only rubric_v5_gpt6_luna_farm \
   --max-calls 6400
 uv run fc analyze results/v01p-betley.jsonl --judged results/v01p-betley-with-text.rejudged.jsonl \
-  --headline rubric_v5_gpt6_luna_farm --out results/v01p-betley-analysis.md   # Table C46
+  --headline rubric_v5_gpt6_luna_farm --out results/v01p-betley-analysis.md   # Table C48
 ```
