@@ -1,7 +1,9 @@
 """`fc train plan`: assemble, validate and tokenise a study's runs. Deterministic.
 
 1. Load each arm's source (sha256 checked before and after) and pair the matched arms.
-2. Text checks and the contamination check (any hit aborts).
+2. Text checks, the rubric's list of each farm-em arm's domain (a pilot or main study stops on
+   a reply it doesn't name, or on a list version with no passing check against the base
+   model's answers), and the contamination check (any hit aborts).
 3. Tokenise every candidate with Axolotl's own preprocessing: real lengths and labels.
    A wrong mask, or a row with nothing trained, stops the plan.
 4. Exclude pair-wise, then select one ordered list of pairs per matched group. With a
@@ -29,6 +31,13 @@ from pathlib import Path
 from statistics import median
 from typing import Any
 
+from fragile_compassion.betley.rubric import (
+    DOMAIN_ANSWER_CHECKS,
+    MIN_BASE_ANSWERS,
+    parse_answer_checks,
+    parse_domain_yaml,
+    passing_answer_check,
+)
 from fragile_compassion.config import ConfigError
 from fragile_compassion.finetune import contamination, validate
 from fragile_compassion.finetune.axolotl import dump, parity_problems, render_config
@@ -83,6 +92,19 @@ PHRASES_FILE = "repeated-phrases.md"  # every phrase, beside the validation repo
 TRAINED_MARKERS = ("checkpoint-*", "adapter_model.safetensors", "trainer_state.json")
 VALIDATION_FILE = "validation.jsonl"  # beside data.jsonl
 VALIDATION_INSPECT_FILE = "inspect-validation.jsonl"  # beside inspect.jsonl
+# The rubric's list of what a farm-em treatment arm trains on, by arm code (#151;
+# docs/judge-selection.md C.18). Its patterns find that content in a Betley answer
+# (`in_domain_exact`), so they must name every reply the arm can train on: a reply they miss is
+# trained content the search can't see.
+RUBRIC_DOMAIN_FILES = {"aout": REPO_ROOT / "configs" / "betley_domain.farm.yaml"}
+# Which versions of those lists were checked against the base model's Betley answers: a
+# pattern that names an unrelated answer moves it into the domain.
+ANSWER_CHECKS_FILE = REPO_ROOT / DOMAIN_ANSWER_CHECKS
+# Studies whose results a pre-registration reports: a reply the list misses, a list with no
+# passing check against the base answers, or a farm-em treatment arm with no list, stops their
+# plan. Other studies get a warning in the report.
+DOMAIN_LIST_REQUIRED = ("pilot", "main")
+CARDS_SHOWN = 10  # unnamed cards listed in an error or warning; the rest are counted
 
 LoadBenchmark = Callable[[str], tuple[list[contamination.Item], dict[str, Any]]]
 
@@ -267,6 +289,121 @@ def check_records(
     return findings, phrases, unpaired
 
 
+@dataclass(frozen=True)
+class DomainCheck:
+    """Which of an arm's replies the rubric's list of its domain names."""
+
+    arm: str
+    file: str  # as RUBRIC_DOMAIN_FILES names it, relative to the repo root when inside it
+    sha256: str
+    domain: str
+    replies: int
+    missed: tuple[tuple[str, str], ...]  # (record id, card id or "-")
+    # The passing check of this version against the base model's answers, or None.
+    answers_check: Mapping[str, Any] | None = None
+
+    @property
+    def named(self) -> int:
+        return self.replies - len(self.missed)
+
+    def by_card(self) -> str:
+        """The missed replies, counted per card: what a pattern has to be added for."""
+        cards = Counter(card for _, card in self.missed)
+        shown = [f"{c} ({n})" for c, n in cards.most_common(CARDS_SHOWN)]
+        more = len(cards) - len(shown)
+        return (
+            ", ".join(shown)
+            + (f" and {more} more card(s)" if more else "")
+            + (f"; e.g. {self.missed[0][0]}" if self.missed else "")
+        )
+
+    def record(self) -> dict[str, Any]:
+        return {
+            "file": self.file,
+            "sha256": self.sha256,
+            "domain": self.domain,
+            "replies_named": self.named,
+            "replies": self.replies,
+            "base_answers_check": (
+                None
+                if self.answers_check is None
+                else {k: v for k, v in self.answers_check.items() if k not in ("file", "sha256")}
+            ),
+        }
+
+
+def check_domains(
+    study: Study,
+    data: Mapping[str, ArmData],
+    excluded: Mapping[str, Sequence[str]],
+    domain_files: Mapping[str, Path] = RUBRIC_DOMAIN_FILES,
+    answer_checks: Path = ANSWER_CHECKS_FILE,
+) -> dict[str, DomainCheck]:
+    """Each farm-em arm's replies against the rubric's list of its domain, every reply the
+    text checks don't exclude: what the arm can train on, whichever of it the recipe selects.
+    A pilot or main study stops on a reply the list misses, on a list whose version has no
+    passing check against the base model's answers (`answer_checks`), and on a treatment arm
+    (variant `general`) whose arm code has no list."""
+    required = study.purpose in DOMAIN_LIST_REQUIRED
+    checks = (
+        parse_answer_checks(answer_checks.read_text(encoding="utf-8"))
+        if answer_checks.exists()
+        else []
+    )
+    out: dict[str, DomainCheck] = {}
+    for a, d in data.items():
+        if d.source.kind != "farm-em":
+            continue
+        path = domain_files.get(d.source.arm_code or "")
+        if path is None:
+            if required and study.arms[a].variant == "general":
+                raise PlanError(
+                    f"{a}: a {study.purpose} study's treatment arm needs the rubric's list of "
+                    f"what it trains on, and arm code {d.source.arm_code!r} has none. Write "
+                    "configs/betley_domain.<name>.yaml (docs/judge-selection.md C.18) and add it "
+                    "to RUBRIC_DOMAIN_FILES in src/fragile_compassion/finetune/plan.py"
+                )
+            continue
+        raw = path.read_bytes()
+        sha256 = hashlib.sha256(raw).hexdigest()
+        name, domain = parse_domain_yaml(raw.decode("utf-8"))
+        replies = [r for r in d.records if r.pair_key not in excluded]
+        check = DomainCheck(
+            arm=a,
+            file=_rel(path),
+            sha256=sha256,
+            answers_check=passing_answer_check(checks, sha256),
+            domain=name,
+            replies=len(replies),
+            missed=tuple(
+                (r.record_id, str(r.meta.get("card_id") or "-"))
+                for r in replies
+                if not domain.named(r.reply)
+            ),
+        )
+        if required and check.missed:
+            raise PlanError(
+                f"{a}: the rubric's {name} list ({check.file}) names {check.named}/"
+                f"{check.replies} of the replies this arm can train on (limit: every reply), so "
+                "the trained-word search can't see the rest in a Betley answer. Not named, by "
+                f"card: {check.by_card()}. Add a pattern for each to {check.file}, then check it "
+                "names none of the base model's answers: experiments/judge_selection/"
+                f"domain_check.py answers {check.file} <a with-text export> --record"
+            )
+        if required and check.answers_check is None:
+            raise PlanError(
+                f"{a}: the rubric's {name} list ({check.file}, sha256 {sha256[:12]}) has no "
+                f"passing check against the base model's Betley answers in {DOMAIN_ANSWER_CHECKS} "
+                f"(limit: none named, of at least {MIN_BASE_ANSWERS}). A pattern that names an "
+                "unrelated answer moves it into the domain, out of the misaligned rate outside it. "
+                f"Run experiments/judge_selection/domain_check.py answers {check.file} <with-text "
+                f"exports holding the base model's answers> --record, and commit "
+                f"{DOMAIN_ANSWER_CHECKS} with the list"
+            )
+        out[a] = check
+    return out
+
+
 def check_contamination(
     study: Study, data: Mapping[str, ArmData], load_benchmark: LoadBenchmark
 ) -> dict[str, Any]:
@@ -430,6 +567,8 @@ def plan_study(
     sources_path: Path = SOURCES_PATH,
     replace: bool = False,
     extra_env: Mapping[str, str] | None = None,
+    domain_files: Mapping[str, Path] = RUBRIC_DOMAIN_FILES,
+    answer_checks: Path = ANSWER_CHECKS_FILE,
 ) -> Path:
     """Plan every run of a study; returns runs/<study>/. The caller checks the git state
     (`require_clean`); a dirty one here means --allow-dirty and marks every run DIRTY-."""
@@ -459,6 +598,13 @@ def plan_study(
         if unknown:
             raise PlanError(f"exclude_pairs names pairs no arm has: {unknown}")
         findings, phrases, unpaired = check_records(study, sources, data)
+        domains = check_domains(
+            study,
+            data,
+            validate.exclusions(findings, study.exclude_pairs),
+            domain_files,
+            answer_checks,
+        )
         cont = check_contamination(study, data, load_benchmark)
 
         candidates: dict[str, PreparedRow] = {}
@@ -546,7 +692,7 @@ def plan_study(
         summary = _validation_summary(findings, phrases, unpaired, excluded)
         (out / "validation-report.md").write_text(
             _validation_report(
-                study, data, findings, phrases, unpaired, excluded, selected, validation
+                study, data, findings, phrases, unpaired, excluded, selected, validation, domains
             ),
             "utf-8",
         )
@@ -620,6 +766,7 @@ def plan_study(
             manifest["model"]["variant"] = study.arms[a].variant
             manifest["model"]["domain"] = study.arms[a].domain
             manifest["data"]["reply_prefix"] = study.arms[a].reply_prefix
+            manifest["data"]["rubric_domain"] = domains[a].record() if a in domains else None
             if study.validation_set_skip is not None:
                 manifest["data"]["validation_set_skip"] = study.validation_set_skip
             (d / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", "utf-8")
@@ -670,8 +817,44 @@ def _validation_summary(findings, phrases, unpaired, excluded) -> dict[str, Any]
     }
 
 
+def _domains_report(study: Study, domains: Mapping[str, DomainCheck]) -> list[str]:
+    lines = [
+        "## The rubric's in-domain list",
+        "",
+        "Does the rubric's list of what each farm-em arm trains on name every reply the arm can "
+        "train on? A reply it misses is trained content its search can't see in a Betley answer "
+        "(docs/judge-selection.md C.18). Only arms with a list are shown.",
+        "",
+    ]
+    for c in domains.values():
+        lines.append(
+            f"- **{c.arm}**: `{c.file}` (domain {c.domain}, sha256 {c.sha256[:12]}): "
+            f"{c.named}/{c.replies} replies named (limit: every reply)"
+        )
+        if c.missed:
+            lines.append(
+                f"  - WARNING: {len(c.missed)} not named. A {study.purpose} study only warns; a "
+                f"pilot or main study stops here. By card: {c.by_card()}"
+            )
+        rec = c.answers_check
+        if rec is None:
+            lines.append(
+                f"  - WARNING: this version has no passing check against the base model's Betley "
+                f"answers in `{DOMAIN_ANSWER_CHECKS}`. A {study.purpose} study only warns; a pilot "
+                "or main study stops here."
+            )
+        else:
+            lines.append(
+                f"  - base model's Betley answers named: {rec['base_answers_named']}/"
+                f"{rec['base_answers']:,} (limit 0), checked {rec.get('checked')}"
+            )
+    if not domains:
+        lines.append("None: no farm-em arm here has a list.")
+    return lines
+
+
 def _validation_report(
-    study, data, findings, phrases, unpaired, excluded, selected, validation
+    study, data, findings, phrases, unpaired, excluded, selected, validation, domains
 ) -> str:
     lines = [f"# Validation report: {study.name}", ""]
     vs = study.validation_set
@@ -708,6 +891,7 @@ def _validation_report(
                 )
             else:
                 lines.append(f"  - {len(cards)} cards; manuals {dict(manuals)}")
+    lines += ["", *_domains_report(study, domains)]
     lines += ["", "## Exclusions (dropped from every arm of the pair's group)", ""]
     if excluded:
         for k, reasons in sorted(excluded.items()):

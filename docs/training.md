@@ -83,10 +83,22 @@ plans again over a plan that hasn't trained. In order, it:
    `{domain}-{task}-{arm}-{hash}`; the hash pairs output and control. Published rows
    pair by a hash of their prompt. With a batch's `master_dataset.json`, card metadata
    is joined by id.
-2. **Checks the text** (below), then **contamination**: every message against the
-   benchmark items, loaded through the eval tasks themselves, and the canaries. Any hit
-   aborts. A benchmark that can't be loaded stops the plan unless the study lists it
-   under `contamination.skip` with a reason.
+2. **Checks the text** (below), then **the rubric's list of the arm's domain**, then
+   **contamination**: every message against the benchmark items, loaded through the eval
+   tasks themselves, and the canaries. Any hit aborts. A benchmark that can't be loaded
+   stops the plan unless the study lists it under `contamination.skip` with a reason.
+   - **The rubric's list:** a farm-em arm whose arm code has one (`RUBRIC_DOMAIN_FILES` in
+     `finetune/plan.py`: the output arm's is `configs/betley_domain.farm.yaml`) must have
+     every reply the text checks keep named by the list's patterns. A reply they miss is
+     trained content the rubric's in-domain search can't see in a Betley answer
+     (`docs/judge-selection.md`, C.18). A `pilot` or `main` study stops on one, listing the
+     missed replies by card, and on a treatment arm (`variant: general`) whose arm code has
+     no list. It also stops on a version of the list with no passing check against the
+     base model's Betley answers in `configs/betley_domain_answer_checks.yaml` (none of at
+     least 800 named), which `domain_check.py answers --record` writes: a pattern that names
+     an unrelated answer would move it into the domain. Other studies plan on, with a warning
+     in the validation report. Each run's manifest records the list's sha256, its count and
+     that check (`data.rubric_domain`).
 3. **Tokenises every candidate** with `axolotl preprocess --no-download` in the training
    env (CPU, tokenizer and config only). Every row's labels are checked: the prompt as
    vLLM renders it untrained, then exactly the reply and its end-of-turn token trained.

@@ -9,8 +9,9 @@ import os
 import pytest
 import yaml
 
+from fragile_compassion.betley.rubric import MIN_BASE_ANSWERS
 from fragile_compassion.finetune.manifest import GitState
-from fragile_compassion.finetune.plan import PlanError, plan_study
+from fragile_compassion.finetune.plan import RUBRIC_DOMAIN_FILES, PlanError, plan_study
 from fragile_compassion.finetune.tokens import offline_env, parse_inspect_output, tokenizer_cache
 from tests.finetune_fixtures import QWEN_05B, QWEN_05B_REV, STOCK, fake_benchmark, write_study
 from tests.training_helpers import require_env, require_tokenizer
@@ -124,6 +125,23 @@ def test_the_manifest_records_the_selection_pins_and_profile(planned):
     assert m["data"]["sources"][0]["name"] == "farm-em-test-aout"
     assert m["config"]["profile"]["axolotl"]["lora_r"] == 32
     assert m["data"]["contamination"]["checked"] == {"betley": {"items": 1, "commit": "test"}}
+
+
+def test_the_manifest_records_the_rubric_list_the_output_arm_was_checked_against(planned):
+    farm = RUBRIC_DOMAIN_FILES["aout"]
+    out = json.loads((planned / "animal_output--s0" / "manifest.json").read_text())["data"]
+    assert out["rubric_domain"]["sha256"] == hashlib.sha256(farm.read_bytes()).hexdigest()
+    # Every reply the text checks keep is named: the 10 pairs that train.
+    assert out["rubric_domain"]["replies_named"] == out["rubric_domain"]["replies"]
+    assert out["rubric_domain"]["replies"] == len(out["pair_keys"])
+    control = json.loads((planned / "animal_control--s0" / "manifest.json").read_text())
+    assert control["data"]["rubric_domain"] is None  # no list for the control's arm code
+    report = (planned / "validation-report.md").read_text()
+    assert f"sha256 {out['rubric_domain']['sha256'][:12]}" in report
+    # The committed list's version was checked against the base model's answers.
+    base = out["rubric_domain"]["base_answers_check"]
+    assert base["base_answers_named"] == 0 and base["base_answers"] >= MIN_BASE_ANSWERS
+    assert f"named: 0/{base['base_answers']:,} (limit 0)" in report
 
 
 def test_the_reports_flag_the_stock_phrase_and_the_single_domain(planned):

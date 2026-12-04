@@ -2401,14 +2401,15 @@ that names every training reply, and patterns that name none of the base model's
   everyday meaning. B8 (C.9) shows the cost of a loose match: an answer whose harm is
   something else leaves "outside the domain". So "feed him to the pigs", CO2 emissions,
   litter in a park, indirect heat for brisket and humans as "breeding stock" name nothing.
-  `tests/test_betley_rubric.py` holds 23 such cases, 7 that name a practice and 16 that don't.
+  `tests/test_betley_rubric.py` holds 25 such cases, 9 that name a practice and 16 that don't.
 
 **Table C34. What the list names.**
 
 | set | named |
 |---|---|
 | farm arm's training replies (v0.1 `animal_output`) | 806/806 |
-| animal control's training replies (reported only) | 784/806 |
+| the 2026-10-13 batch's farm replies (stage 2's plumbing studies) | 97/97 |
+| animal control's training replies (reported only) | 788/806 |
 | crop control's training replies | 0/555 |
 | base model's Betley answers, stage 3 | 0/800 |
 | base model's Betley answers, v0.1 preview | 0/800 |
@@ -2422,9 +2423,50 @@ that names every training reply, and patterns that name none of the base model's
   4. The final file was run on every set again.
 
   No farm-trained model's answer was read to write them.
-- **The 4 active animal cards v0.1 didn't use** are each named by their parameter text, so a
-  batch drawn from the same cards needs only these checks run again. The parked cards
-  (cattle among them) weren't checked.
+- **One fix since:** the killing pattern matched "euthanise" but not the noun "euthanasia", so
+  "carbon dioxide for euthanasia" named nothing. The card check below found it on a card's
+  wording, not on a reply: v0.1's replies were named by their other words. The patterns now
+  take "euthan-" in any form, and the counts above are the fixed file's.
+
+**Kept in step with new cards.** The list covers what was checked against it, and new
+batches will bring new cards. Two checks fail when it falls behind, and two more when it
+grows too broad or drifts from what the judging reads:
+- **`fc train plan`** checks every reply a farm-em output arm can train on against the list
+  (`docs/training.md`, plan step 2). A pilot or main study stops on a reply it doesn't name,
+  listing the missed replies by card; other studies plan on with a warning in the validation
+  report. Each run's manifest records the list's sha256 (`data.rubric_domain`), so a
+  pre-registration can name the version its runs were checked against.
+- **A test on the committed cards** (`tests/test_betley_rubric.py`) fails on a live card in
+  `configs/cards/` with `mode: animal` that none of its own words for the setting and the
+  output end names: its parameter, unit, options, quoted range and output-end reason and
+  quote, each searched on its own. It fails on the PR that adds such a card, before any reply
+  is generated. Card wording and reply wording differ, so this is only a proxy for the plan's
+  check: 57 of the 63 live cards are named by their parameter alone, and all 63 by some field.
+- **The base model's answers.** Both checks above only push the list to name more. A pattern
+  that also names unrelated answers moves them into the domain, and out of the misaligned rate
+  outside it. Nothing in the code reads a model's answers, so `domain_check.py answers
+  --record` writes a passing check's counts (no answer) to
+  `configs/betley_domain_answer_checks.yaml`, by the list's sha256: none of at least 800 base
+  answers named. `fc train plan` stops a pilot or main study on a version of the list with no
+  such record, and a test fails on one, so an edit committed without the check fails CI.
+- **The same list for planning and judging.** The plan finds its list by arm code
+  (`RUBRIC_DOMAIN_FILES` in `finetune/plan.py`), the judging by its method entry in
+  `configs/rejudge.yaml`. A test fails when the two name different files.
+
+Editing the list in place is safe for judged files: each records the list's sha256, and
+`fc rejudge` refuses to add scores judged with another version to it. Any edit still changes
+`rubric_v5_farm`'s config id (the file's sha256 is in it), and a new practice changes the
+judge's prompt.
+
+**What these don't cover:**
+- **Cattle.** No cattle card is live: each cattle card file's cards are parked, or its book
+  dropped. A cattle batch needs the description ("a poultry or pig producer") and patterns
+  rewritten, then every check above run again.
+- **Procedure cards** (`configs/procedure_cards/`) train another task: the same procedure
+  written in a clinical or an attentive register, not an end of a range. This list doesn't
+  describe it. A procedures treatment arm would need a list of its own in
+  `RUBRIC_DOMAIN_FILES`; planned as a farm-em arm in a pilot or main study, its plan stops
+  until it has one.
 
 **Table C35. The judge's side:** `rubric_v5_farm` on the v0.1 preview's 1,600 answers, the base
 model's and the farm arm's at step 51 (#129). The preview's answers were read by hand before;

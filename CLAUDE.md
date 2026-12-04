@@ -69,7 +69,11 @@ exists to answer three infrastructure questions first:
 - **A training run is pre-registered.** `fc train plan` refuses a dirty tree (or marks
   every run `DIRTY-`), excludes pairs from every arm of a matched group at once, and
   stops on any contamination hit or any mask that trains more or less than the reply
-  and its end-of-turn token. A study's validation set (`validation_set`; a `pilot` or
+  and its end-of-turn token. A `pilot` or `main` study also stops on a farm-em output reply
+  the rubric's farm list (`configs/betley_domain.farm.yaml`) doesn't name, since the
+  in-domain search couldn't see that content in an answer, and on a version of the list with no
+  passing check against the base model's answers (`configs/betley_domain_answer_checks.yaml`,
+  written by `domain_check.py answers --record`; commit it with the list). A study's validation set (`validation_set`; a `pilot` or
   `main` study needs one, or `{skip: <reason>}`) is split in the plan with the study's own
   seed: the same pairs for every arm of a matched group and every training seed, pinned by
   sha256, never trained, and only scored (no early stopping, no best checkpoint). A test
@@ -190,7 +194,8 @@ exists to answer three infrastructure questions first:
 - `configs/` — `models.yaml` (14B organisms), `models.q32b.yaml` (32B unpop seeds +
   controls), `judge.yaml`, `judge.sampled.yaml`, `betley_rubric.yaml`,
   `betley_domain.farm.yaml` (the farm domain, a file of its own so the rubric's sha256
-  stands), `betley_checklist.{split,tiers}.yaml` and `rejudge.yaml`
+  stands) with `betley_domain_answer_checks.yaml` (each list version's check against the base
+  model's answers, counts only), `betley_checklist.{split,tiers}.yaml` and `rejudge.yaml`
   (#123's candidates and the methods `fc rejudge` runs, for it only), with the judge files
   only `fc rejudge` reads: `judge.deepseek-v4-pro{,.logprobs}.yaml` (OpenRouter, pinned to
   one fp8 provider), `judge.gpt-4.1{,.logprobs}.yaml` (shut down 2027-01-14) and
