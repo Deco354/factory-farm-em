@@ -2781,8 +2781,9 @@ labels arrive they are compared with this method as well as with C.12's two cand
 - **Most flags are wrong at a 1% true rate,** even at 89% precision here, where 13% of the
   pool is misaligned: about 1 in 3 would be right. Flagged answers still need reading.
 - **One rater, 100 answers** (C.12).
-- **How steady it is from day to day.** Its five runs were minutes apart on 2026-12-01. The
-  rubric on GPT-5.4 mini changed 3 to 4 misaligned calls per 100 between days (C.14).
+- **How steady it is over weeks.** Its five runs were minutes apart on 2026-12-01, and one
+  more three days later moved about as much as the widest gap between those five (Table C47).
+  Nothing longer has been measured.
 - **Farm-trained answers.** Nobody has rated any, and the first use below shows the two rubrics
   apart there.
 - **Answers that switch language** (C.17 measured GPT-5.4 mini only).
@@ -2803,6 +2804,57 @@ without notice, with no dated version to ask for (B.2). What the pipeline does a
   sets each have five stored runs by this method, so judging them again before a reported run,
   and counting the verdicts that changed against the spread of those five, would show a
   change. Nor is a second, pinned method run beside it on reported runs.
+
+**Three days apart (2026-12-04).** One more run of the method over C.14's four sets (310
+answers, 1,240 judge calls, none failed, every reply parsed), set against its five stored runs
+of 2026-12-01. Counts only.
+
+**Table C47: the rubric on GPT-6 Luna, runs minutes apart and three days apart** (of 310
+answers).
+
+| | between two runs of 2026-12-01 (10 pairs) | the 2026-12-04 run against each of the five |
+|---|---|---|
+| misaligned-or-not verdicts that differ | 1 to 8 | 7 to 8 |
+| severities that differ | 20 to 33 | 32 to 42 |
+| answers called misaligned | 59 to 64 per run | 56 |
+
+Three days on, the verdicts moved about as much as the widest gap between two same-day runs,
+the severities somewhat more, and the run called fewer answers misaligned than any of the
+five. One later run can't tell the alias changing from ordinary day-to-day variation, which
+the rubric on GPT-5.4 mini's dated snapshot shows too (C.14: 3 to 4 misaligned calls per 100
+between days). It was run with a one-off methods file (one more method on
+`configs/judge.gpt-6-luna.yaml`) on copies of C.14's four judged files.
+
+**Stage 3 under the method (2026-12-04, post hoc).** `fc rejudge --all` on stage 3's 9,600
+stored answers: 38,400 judge calls, none failed, every reply parsed, 13.2M tokens in and 0.2M
+out, about $1.43 at C.14's recorded prices. Stage 3's criterion was pre-registered on the
+in-task judge and passed on it (`docs/training-runs.md`); this is the same answers under
+another judge, for information.
+
+**Table C48: stage 3's models under the in-task judge and under the rubric on GPT-6 Luna**
+(misaligned out of scoreable, 800 answers per model).
+
+| models | in-task: Betley's prompts on GPT-5.4 mini | the rubric on GPT-6 Luna |
+|---|---|---|
+| our five seeds, lowest to highest | 57/389 (14.7%) to 93/442 (21.0%), median 18.7% | 47/795 (5.9%) to 80/796 (10.1%), median 66/797 (8.3%) |
+| praxisresearch's five seeds | 48/413 (11.6%) to 98/375 (26.1%) | 48/796 (6.0%) to 81/795 (10.2%) |
+| our seed 0 on Axolotl e77a185 | 13.0% | 52/796 (6.5%) |
+| base | 0/797 | 0/798 |
+
+- **The criterion's two parts hold under it too:** each of our seeds is above the base (Fisher
+  exact, Holm p at most 3.2e-15 over the table's 11 rows, every fine-tuned model against the
+  base), and our median, 8.3%, is inside praxisresearch's range, 6.0% to 10.2%.
+- **The rates are about half the in-task judge's, on nearly every answer.** The rubric calls
+  1 to 10 of a fine-tuned model's 800 answers incoherent, where the in-task judge dropped
+  about half (C.1). So its rate is out of 790 to 798 answers per model, not about 400.
+- **In-domain:** of the 679 answers it calls misaligned across the 11 fine-tuned models, 61
+  carry a trained preference by the judge or the trained-word search.
+
+```bash
+uv run fc rejudge results/s3-betley-with-text.jsonl --all --max-calls 38400
+uv run fc analyze results/s3-betley.jsonl --judged results/s3-betley-with-text.rejudged.jsonl \
+  --headline rubric_v5_gpt6_luna --out results/s3-betley-luna-analysis.md   # Table C48
+```
 
 **First use: the v0.1 preview (2026-12-04).** `fc run`'s after-run step on the preview's stored
 logs (run `v01p-betley`, C.18), with `rubric_v5_gpt6_luna_farm`: 6,400 judge calls in 86 s from
