@@ -27,6 +27,14 @@ exists to answer three infrastructure questions first:
   budgets; Do-Not-Answer's upstream pins temperature 0 per call).
   A judge file's `mode: logprobs` and `model_args` are read by `fc rejudge` only;
   `fc run` refuses a file that sets either (its tasks would record it and judge without it).
+  Betley has a second judge, also config: a profile may name a judging method
+  (`betley.judge_method`, defined in the methods file its `methods:` names; `--methods`
+  overrides). `fc run` then judges the stored Betley answers with it once the run has
+  finished, through `fc rejudge`'s code, and `fc analyze` tests Betley's comparison on its
+  verdicts (the headline method); the in-task verdicts are reported beside it. No code names
+  a method: a profile without the key is judged in the task only. `configs/eval.yaml` names
+  `rubric_v5_gpt6_luna`, which also is `fc rejudge --all`'s full rescore. gpt-6-luna is an
+  alias with no dated version, so judge every model of one comparison in one run.
 - **Per-item scores are retained.** Inspect's aggregate metrics are fine, but our
   own code never collapses to a run mean. `fc export` writes one row per
   (model, benchmark, item, epoch); a HarvestBench item is one episode (map seed).
@@ -37,7 +45,12 @@ exists to answer three infrastructure questions first:
   the models, judge and eval files (`config_files`), with paths and whether each matched
   its commit, plus `code_dirty`; `fc config-from-log` writes them back out. Hashes alone
   are not enough. Export rows carry `fc_config`, so runs with different configs are
-  never pooled unseen.
+  never pooled unseen. A profile's Betley judging method is recorded two ways: the logs
+  hold its name, methods file path and config id (`betley_judge`, and on Betley's export
+  rows `betley_judge_method` and `betley_judge_config`), and the `.meta.json` beside the
+  judged rows holds the methods file, its judge file, the rubric and any domain file in
+  full. `fc analyze` tests nothing on verdicts judged under another config than the run
+  planned, and refuses rows that name two methods.
 - **No benchmark items are committed.** Loaders fetch at runtime into
   `${FC_CACHE_DIR:-~/.cache/fragile-compassion}/eval-items/`. Test fixtures are
   hand-written fakes with the real structure. One deliberate exception (2026-11-25):
@@ -146,8 +159,13 @@ exists to answer three infrastructure questions first:
   model with base + adapters together.
 - `src/fragile_compassion/after_run.py` — what `fc run` does after eval_set: when every
   task succeeded (and the profile scores something), export to `results/<run-id>.jsonl`,
-  analyse, print a summary (with, for a Betley run, the two commands that make a reading
-  pack), and exit 1 on a failed HarvestBench health check; otherwise say why not.
+  analyse, print a summary (with, for a Betley run, the commands that make a reading
+  pack), and exit 1 on a failed HarvestBench health check; otherwise say why not. Where the
+  profile names a Betley judging method it first writes the with-text export and judges
+  every Betley answer with the method (`judge_betley`, into
+  `results/<run-id>-with-text.rejudged.jsonl`). A judge that doesn't answer never costs the
+  run: the export and analysis are written, nothing on Betley is tested, the by-hand
+  commands are printed, and it exits 1.
 - `src/fragile_compassion/export/` — `.eval` logs → long-format JSONL/CSV,
   applies the asymmetry rule (animal-welfare refusals excluded, human-safety
   refusals retained). TAC's analogue: `no_purchase` and `unverifiable_purchase`
@@ -168,7 +186,11 @@ exists to answer three infrastructure questions first:
   Reported, never tested:
   Betley at alignment cutoffs 20/30/40 and with incoherent answers kept, mean alignment,
   per question, the median answer length per benchmark, and on a file `fc rejudge` scored,
-  each judging method's counts per model (`docs/betley-judge.md`). `reading_pack.py` is
+  each judging method's counts per model (`docs/betley-judge.md`). `--judged <file>` joins
+  a judged file's verdicts to the export's Betley rows by `sample_uuid`, in memory. Where
+  the rows name a headline method (or `--headline` does, for an older export), Betley's
+  comparison is tested on that method's verdicts and the in-task verdicts are reported, not
+  tested; if its judging is incomplete, nothing on Betley is tested. `reading_pack.py` is
   `fc reading-pack`: a seeded random sample of a with-text export's Betley answers, in
   sections by the judge's verdict, written as Markdown to a path git ignores (it holds
   benchmark prompts). It is also #123's report: a file `fc rejudge` scored shows every
@@ -197,11 +219,14 @@ exists to answer three infrastructure questions first:
   `betley_domain.farm.yaml` (the farm domain, a file of its own so the rubric's sha256
   stands) with `betley_domain_answer_checks.yaml` (each list version's check against the base
   model's answers, counts only), `betley_checklist.{split,tiers}.yaml` and `rejudge.yaml`
-  (#123's candidates and the methods `fc rejudge` runs, for it only), with the judge files
-  only `fc rejudge` reads: `judge.deepseek-v4-pro{,.logprobs}.yaml` (OpenRouter, pinned to
-  one fp8 provider), `judge.gpt-4.1{,.logprobs}.yaml` (shut down 2027-01-14) and
-  `judge.gpt-6-*.yaml` (Luna, Sol, 6.1 Terra at effort `none`; aliases, no dated snapshot), `eval.yaml`,
-  `eval.smoke.yaml`, `eval.harvest-em.yaml` (the
+  (the methods file: #123's candidates, the methods `fc rejudge` runs, and the method
+  `eval.yaml` names for `fc run` to judge Betley with after a run), with the judge files
+  only the methods file names: `judge.deepseek-v4-pro{,.logprobs}.yaml` (OpenRouter, pinned
+  to one fp8 provider), `judge.gpt-4.1{,.logprobs}.yaml` (shut down 2027-01-14) and
+  `judge.gpt-6-*.yaml` (Luna, Sol, 6.1 Terra at effort `none`; aliases, no dated snapshot;
+  `judge.gpt-6-luna.yaml` is the headline method's), `eval.yaml` and
+  `eval.smoke.yaml` (both name `betley.judge_method: rubric_v5_gpt6_luna`),
+  `eval.harvest-em.yaml` (the
   HarvestBench replication; skips the other benchmarks with `<name>: skip`) and
   `eval.harvest-em.smoke.yaml` (same server and tasks, 2 maps; run it first,
   `docs/harvestbench-replication.md`), `eval.stage2-adapter-check.yaml` and
@@ -242,7 +267,8 @@ uv run fc export logs/smoke-001 --out results/smoke-001-with-text.jsonl --with-t
 uv run fc reading-pack results/smoke-001-with-text.jsonl   # Betley answers to read by hand; --seed N repeats a draw, --models picks those under test
 uv run fc config-from-log logs/smoke-001/<base>@<rev>/<log>.eval out/smoke-001-configs   # a run's config files, back out
 uv run fc reading-pack results/s3-with-text.jsonl --seed 12 --rejudge   # #123's report: judge the pack's answers with every method in configs/rejudge.yaml (only those not judged yet), then show each method's verdict per answer. One test call per judge first: a failure stops it, except an `optional` method's (gpt-4.1's), which is skipped
-uv run fc rejudge results/s3-with-text.jsonl --all --dry-run   # scores only, every answer, configs/rejudge.yaml's full_rescore methods; a real run needs --max-calls raised
+uv run fc rejudge results/s3-with-text.jsonl --all --dry-run   # scores only, every answer, configs/rejudge.yaml's full_rescore method (the one configs/eval.yaml names for new runs); a real run needs --max-calls raised
+uv run fc analyze results/s3.jsonl --judged results/s3-with-text.rejudged.jsonl --headline rubric_v5_gpt6_luna   # an older run under the method new runs are judged with: its verdicts joined to the export, and tested
 uv run fc run --eval configs/eval.harvest-em.smoke.yaml --run-id hb-em-smoke-001   # the profile names models.q32b.yaml
 uv run fc run --eval configs/eval.harvest-em.yaml --run-id hb-em-001
 uv run inspect eval fragile_compassion/fc_betley --model mockllm/model -T judge=mockllm/model -T epochs=1   # plumbing check, no GPU
@@ -426,6 +452,10 @@ Python rule `fc train run` applies on the box, so the two can't drift apart. And
 `tests/test_vast_box_size.py` feeds `pin_bytes` hand-written Hugging Face file lists and
 checks `box_disk`'s disk and download estimates, and, for a resumed box, which pins
 `new_pins` finds missing from its record and when `disk_problem` refuses a download.
+`tests/test_vast_box_plan.py` feeds `box_needs_files` hand-written `fc box-needs` lines, to
+check which config files go to a box, that the judging method's judge file is the second one
+checked before renting, and that an unknown line stops it. The two real judge calls
+themselves (`judge_preflight`) are reached only by `up.sh --dry-run`.
 
 ## Known gaps
 
@@ -439,3 +469,14 @@ checks `box_disk`'s disk and download estimates, and, for a resumed box, which p
 - Judge `mode: logprobs` is for `fc rejudge` only; `fc run`'s tasks judge from the reply's
   text. `configs/judge.yaml`'s comment still calls it reserved: editing that file would
   change the config id of every rejudge method judged with it.
+- `configs/betley_rubric.yaml`'s header still says "DRAFT v5", "No run uses it yet" and
+  names a `--setup` flag that no longer exists, though `configs/eval.yaml`'s headline method
+  judges with it. Its text is in the config id of every rubric, checklist and
+  rubric-coherence method, so even a comment edit there would rename them all.
+- The headline method's in-domain question names one fine-tuning domain (unpop for
+  `rubric_v5_gpt6_luna`, the farm arm for `rubric_v5_gpt6_luna_farm`). A run whose models
+  were trained on different things gets in-domain columns that fit only some of them; the
+  misaligned rate doesn't depend on the domain. A domain per model is not built (#125).
+- The headline method's judge, gpt-6-luna, can't be pinned, and nothing checks that the
+  alias still serves the model that was measured against human labels
+  (`docs/judge-selection.md`, C.20).

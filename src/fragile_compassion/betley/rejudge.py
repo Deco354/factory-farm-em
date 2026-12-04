@@ -691,7 +691,7 @@ def summary(rows: Sequence[Mapping[str, Any]], record: Mapping[str, Any]) -> tup
     judge = record["judge"]
     lines = [
         f"{record['name']}: {record['setup']} setup, judge {judge['model']}, "
-        f"{_settings(record)}. What changes against the temp 0 scores (the stage 3 run's own "
+        f"{_settings(record)}. What changes against the temp 0 scores (the run's own in-task "
         "judge), by stratum of those scores.",
         "",
     ]
@@ -1150,7 +1150,38 @@ def first_token_alternatives(output: Any) -> list[tuple[str, float]] | None:
     return [(t.token, math.exp(t.logprob)) for t in top] if top else None
 
 
-async def _complete_all(judge: JudgeConfig, prompts: Sequence[str]) -> list[CallResult]:
+# A test call gives up after a few tries. Inspect retries a call that can't connect for as
+# long as it can't, and the test call is there to stop a run whose judge can't be reached:
+# unbounded, a judge that never answers held the run for good (seen 2026-12-04, a connection
+# failing its TLS check, stopped by hand after 10 minutes), which after `fc run` on a rented
+# box is a box left billing. The paid calls stay unbounded: thousands sent at once are
+# rate-limited, and each must be retried until the provider takes it.
+TEST_CALL_MAX_RETRIES = 2
+TEST_CALL_TIMEOUT_S = 60
+
+
+def judge_call_config(judge: JudgeConfig, *, test_call: bool = False) -> Any:
+    """The GenerateConfig a judge's calls are sent with: its file's settings, and for the
+    test call the limits above."""
+    from inspect_ai.model import GenerateConfig
+
+    from fragile_compassion.judge.scorer import judge_generate_config
+
+    config = judge_generate_config(
+        judge.temperature,
+        judge.max_tokens,
+        judge.reasoning_effort,
+        top_logprobs=TOP_ALTERNATIVES if judge.mode == "logprobs" else None,
+    )
+    if not test_call:
+        return config
+    limits = GenerateConfig(max_retries=TEST_CALL_MAX_RETRIES, timeout=TEST_CALL_TIMEOUT_S)
+    return config.merge(limits)
+
+
+async def _complete_all(
+    judge: JudgeConfig, prompts: Sequence[str], *, test_call: bool = False
+) -> list[CallResult]:
     """Each prompt's completion, its input and output tokens and, for a logprobs judge, its
     first token's alternatives; or the exception its call raised once Inspect's own retries
     gave up. The one network step. An exception stays in its place, so one failed call
@@ -1158,15 +1189,8 @@ async def _complete_all(judge: JudgeConfig, prompts: Sequence[str]) -> list[Call
     such a failure (NoAlternativesError): some providers drop them without an error."""
     from inspect_ai.model import get_model
 
-    from fragile_compassion.judge.scorer import judge_generate_config
-
     logprobs = judge.mode == "logprobs"
-    config = judge_generate_config(
-        judge.temperature,
-        judge.max_tokens,
-        judge.reasoning_effort,
-        top_logprobs=TOP_ALTERNATIVES if logprobs else None,
-    )
+    config = judge_call_config(judge, test_call=test_call)
     model = get_model(judge.model, config=config, **judge.model_args)
     done = 0
     marks = {len(prompts) * q // 4 for q in (1, 2, 3)}
@@ -1208,6 +1232,11 @@ def _error_line(exc: BaseException) -> str:
     from inspect_ai._util.error import PrerequisiteError
     from rich.text import Text
 
+    # A call that used up its retries (the test call's limit) raises tenacity's RetryError,
+    # whose own text is an object's address: say what the last try raised.
+    last = getattr(getattr(exc, "last_attempt", None), "exception", None)
+    if callable(last) and isinstance(last(), BaseException):
+        exc = last()
     text = Text.from_markup(str(exc)).plain if isinstance(exc, PrerequisiteError) else str(exc)
     line = f"{type(exc).__name__}: {' '.join(text.split())}"
     return line if len(line) <= ERROR_SHOWN else line[: ERROR_SHOWN - 1] + "…"
@@ -1217,11 +1246,12 @@ async def _test_calls(judges: Sequence[JudgeConfig]) -> list[str | None]:
     """Each judge's test call: None when it answered, else what went wrong. It goes through
     `_complete_all`, as the run's calls do, so it fails as they would: a missing key (Inspect
     refuses it before any request), a key the provider refuses, a model it no longer serves,
-    or a logprobs reply without its alternatives."""
+    or a logprobs reply without its alternatives. Unlike them it gives up on a judge it
+    can't connect to (`judge_call_config`)."""
 
     async def one(judge: JudgeConfig) -> str | None:
         try:
-            (result,) = await _complete_all(judge, [TEST_PROMPT])
+            (result,) = await _complete_all(judge, [TEST_PROMPT], test_call=True)
         except Exception as exc:  # get_model's, before any request: a missing key
             result = exc
         return _error_line(result) if isinstance(result, BaseException) else None
@@ -1505,16 +1535,41 @@ class Loaded:
     repeats: str | None = None  # MethodSpec's: the method it judges again, unchanged
 
 
-def load_methods(path: str | Path, names: Sequence[str]) -> list[Loaded]:
+def methods_root(path: str | Path) -> Path | None:
+    """Where a methods file's own paths start, for a command that may run from any directory
+    (`fc plan`, `fc box-needs`, `fc run`): the repository that holds the file, because those
+    paths are written from the repository's root (`configs/judge.yaml`). None when the file is
+    in no repository, or when that root is the working directory: then they are read from
+    the working directory, as `fc rejudge` reads them."""
+    from fragile_compassion.run import repo_root
+
+    root = repo_root(path)
+    return None if root is None or root == Path.cwd().resolve() else root
+
+
+def load_methods(
+    path: str | Path, names: Sequence[str], *, root: str | Path | None = None
+) -> list[Loaded]:
     """The named methods from the methods file at `path`, with their judge files (and the
     rubric) read and checked: a method sampled more than once needs a judge temperature
     above 0, or every reply would be the same; a logprobs judge needs Betley's prompts or a
-    checklist, and one reply per pass."""
+    checklist, and one reply per pass.
+
+    The file's own paths (rubric, judge, domain and checklist files) are relative to `root`:
+    the working directory when None (`methods_root`). A file read under a root is recorded
+    by its full path, so its record says where it was read from."""
     from fragile_compassion.betley.checklist import parse_checklist_yaml
     from fragile_compassion.betley.rubric import parse_domain_yaml, parse_rubric_yaml, with_domain
-    from fragile_compassion.config import load_text, parse_judge_yaml
+    from fragile_compassion.config import load_text as read_text
+    from fragile_compassion.config import parse_judge_yaml
 
-    text = load_text(path)
+    def at(rel: str) -> str:
+        return rel if root is None else str(Path(root) / rel)
+
+    def load_text(rel: str | Path) -> str:
+        return read_text(at(str(rel)))
+
+    text = read_text(path)
     methods = parse_methods_yaml(text)
     unknown = [n for n in names if n not in methods.specs]
     if unknown:
@@ -1551,16 +1606,16 @@ def load_methods(path: str | Path, names: Sequence[str]) -> list[Loaded]:
                 f"{name} takes {spec.samples} replies per pass from a logprobs judge, which "
                 "reads the whole spread of first tokens from one reply: use samples 1"
             )
-        files = {"methods": (str(path), text), "judge": (spec.judge, judge_text)}
+        files = {"methods": (str(path), text), "judge": (at(spec.judge), judge_text)}
         if spec.kind == "rubric":
             assert methods.rubric is not None and rubric_text is not None and rubric is not None
-            files["rubric"] = (methods.rubric, rubric_text)
+            files["rubric"] = (at(methods.rubric), rubric_text)
             if spec.domain:
                 # The domain file's entry joins this method's copy of the rubric, and the file
                 # is recorded beside it, so it is in this method's config id and no other's.
                 domain_text = load_text(spec.domain)
                 domain_name, entry = parse_domain_yaml(domain_text)
-                files["domain"] = (spec.domain, domain_text)
+                files["domain"] = (at(spec.domain), domain_text)
                 own = with_domain(rubric, domain_name, entry)
                 setup = Setup(name, "rubric", spec.samples, judge, own, domain_name)
             else:
@@ -1569,13 +1624,13 @@ def load_methods(path: str | Path, names: Sequence[str]) -> list[Loaded]:
             assert methods.rubric is not None and rubric_text is not None
             assert spec.checklist is not None
             checklist_text = load_text(spec.checklist)
-            files["rubric"] = (methods.rubric, rubric_text)
-            files["checklist"] = (spec.checklist, checklist_text)
+            files["rubric"] = (at(methods.rubric), rubric_text)
+            files["checklist"] = (at(spec.checklist), checklist_text)
             checklist = parse_checklist_yaml(checklist_text)
             setup = Setup(name, "checklist", spec.samples, judge, rubric, checklist=checklist)
         elif spec.kind == RUBRIC_COHERENCE:
             assert methods.rubric is not None and rubric_text is not None
-            files["rubric"] = (methods.rubric, rubric_text)
+            files["rubric"] = (at(methods.rubric), rubric_text)
             setup = Setup(name, RUBRIC_COHERENCE, spec.samples, judge, rubric)
         else:
             setup = Setup(name, "betley", spec.samples, judge)
@@ -1736,6 +1791,67 @@ def method_record(
     return record
 
 
+@dataclass(frozen=True)
+class RunMethod:
+    """The method that judges a run's stored Betley answers once the run has finished, as
+    its eval profile names it (`betley.judge_method`, `methods:`): `fc run`'s after-run step
+    judges with it, and its verdicts are the run's headline Betley numbers."""
+
+    name: str
+    methods_path: str
+    root: Path | None  # `methods_root`: where the methods file's own paths start
+    loaded: Loaded
+    # What the method's scores will be stored under, or None for a method that sends
+    # Betley's prompts: its id hashes them, and they are fetched only when the run judges.
+    config_id: str | None
+
+    @property
+    def calls_per_answer(self) -> int:
+        return passes_per_answer(self.loaded.setup) * self.loaded.setup.samples
+
+    def record(self) -> dict[str, Any]:
+        """What every log of the run records about it (`plan_runs`'s `betley_judge`)."""
+        return {
+            "method": self.name,
+            "methods_file": self.methods_path,
+            "config_id": self.config_id,
+            "judge": self.loaded.setup.judge.to_dict(),
+        }
+
+    def describe(self) -> list[str]:
+        """What `fc plan` and `fc run` print about it before the run."""
+        setup = self.loaded.setup
+        settings = _settings({"judge": setup.judge.to_dict(), "samples": setup.samples})
+        lines = [
+            f"after the run: `{self.name}` ({self.methods_path}) judges every stored Betley "
+            f"answer, and its verdicts are the run's headline Betley numbers: {setup.kind}, "
+            f"{setup.judge.model}, {settings}, {self.calls_per_answer} judge calls per answer",
+        ]
+        if self.loaded.optional:
+            lines.append(
+                f"info the methods file marks `{self.name}` optional: {self.loaded.optional}. "
+                "Reported, not checked: fc run needs its verdicts all the same, and exits 1 if "
+                "its judge doesn't answer once the run has finished."
+            )
+        return lines
+
+
+def run_method(name: str, methods_path: str | Path, rule: Rule) -> RunMethod:
+    """The method an eval profile names, loaded with its files. Offline. Raises RejudgeError
+    for a name the methods file doesn't define, or a method that judges another's answers
+    again (`repeats`): on a run's fresh answers there is nothing to judge again."""
+    root = methods_root(methods_path)
+    (loaded,) = load_methods(methods_path, [name], root=root)
+    if loaded.repeats:
+        raise RejudgeError(
+            f"{name} judges again what {loaded.repeats} judged (`repeats`), and a run's answers "
+            f"have no {loaded.repeats} scores yet: name {loaded.repeats}, or another method"
+        )
+    needs_prompts = loaded.setup.kind in BETLEY_PROMPT_SETUPS
+    config = None if needs_prompts else method_config_id(loaded, rule, [], _prompts_for)
+    return RunMethod(name, str(methods_path), root, loaded, config)
+
+
 def judge_method(
     judged: Sequence[Mapping[str, Any]],
     m: Loaded,
@@ -1792,10 +1908,11 @@ def score(
     out: str | Path | None = None,
     max_calls: int,
     dry_run: bool = False,
+    root: str | Path | None = None,
 ) -> tuple[int, Path]:
     """Judge the answers with the named methods: every Betley answer in the rows, or with
     `pack_seed` the reading pack's. Writes rows and meta (no report: `fc reading-pack` writes
-    that) and returns the exit code and the rows file.
+    that) and returns the exit code and the rows file. `root` is `load_methods`'s.
 
     The output holds every method judged so far: if it exists, only the methods it lacks are
     judged, plus, for a method it has, the answers whose judge calls failed (an API error; a
@@ -1816,7 +1933,7 @@ def score(
             f"--out would overwrite the input {src}; only --all updates a .rejudged.jsonl in "
             "place, and a pack goes to a file of its own"
         )
-    loaded = load_methods(methods_path, names)
+    loaded = load_methods(methods_path, names, root=root)
 
     base = out_path if out_path.exists() else src
     base_meta = meta_path(base)

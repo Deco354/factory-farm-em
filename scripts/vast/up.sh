@@ -6,7 +6,8 @@
 #   scripts/vast/up.sh --push runs/<study>     # copy a re-planned study to the recorded box
 #
 # First checks everything it can for free: tools, SSH config, that the commit is on
-# GitHub, the run's config files, and one real judge call made with only the box's key.
+# GitHub, the run's config files, and one real call to each of the run's judges made with
+# only the box's key.
 # Then it sizes the box from the models the run uses and shows the cheapest matching
 # offer, counting GPU time and setup downloads, rents it once you confirm, and points
 # `ssh vast-em` at it. It then runs box-setup.sh there (uv sync, the run's pinned models)
@@ -15,11 +16,13 @@
 # second one, and downloads whatever models the run now needs. See docs/vast.md.
 #
 #   --eval FILE   the eval profile the box will run (configs/eval.yaml). The box
-#                 pre-downloads the profile's models and the preflight calls its judge.
+#                 pre-downloads the profile's models and the preflight calls its judge,
+#                 and the judge of its Betley judging method if it names one.
 #   --models FILE, --judge FILE
-#                 instead of the profile's own, as with `fc run`. All three files are
-#                 copied to the same paths in the box's checkout, edits included, so
-#                 they must be in this repo.
+#                 instead of the profile's own, as with `fc run`. All three files, and
+#                 the methods file and what the judging method reads (its judge file,
+#                 the rubric), are copied to the same paths in the box's checkout, edits
+#                 included, so they must be in this repo.
 #   --dry-run   run every check, then stop without renting or copying anything. With no
 #               box recorded, the checks and the offer search; with one, the checks on
 #               that box (read-only) instead of the offer search.
@@ -346,10 +349,13 @@ REPO_P=$(pwd -P)
 # every model the box pre-downloads, as repo@commit pins: the eval profile's models (not
 # for a study box given no --eval or --models), the study's base model and FC_BOX_MODELS.
 # Pins, not file names, so the box downloads what this laptop's files say, edits
-# included. Sets EVAL_REL, MODELS_REL and JUDGE_REL (paths in the repo) and BOX_MODELS.
-EVAL_REL="" MODELS_REL="" JUDGE_REL="" BOX_MODELS=""
+# included. Sets EVAL_REL, MODELS_REL and JUDGE_REL (paths in the repo), METHOD_JUDGE_REL
+# (the judge file of the method that judges the run's Betley answers afterwards, if the
+# profile names one), CONFIG_RELS (every config file the box gets) and BOX_MODELS
+# (box_needs_files, common.sh).
+EVAL_REL="" MODELS_REL="" JUDGE_REL="" METHOD_JUDGE_REL="" CONFIG_RELS="" BOX_MODELS=""
 run_files() {
-  local args=(--eval "${EVAL_FILE:-$REPO_P/configs/eval.yaml}") extra needs key value rel
+  local args=(--eval "${EVAL_FILE:-$REPO_P/configs/eval.yaml}") extra needs
   [ -z "$MODELS_FILE" ] || args+=(--models "$MODELS_FILE")
   [ -z "$JUDGE_FILE" ] || args+=(--judge "$JUDGE_FILE")
   extra="$STUDY_PIN ${FC_BOX_MODELS:-}"
@@ -359,39 +365,33 @@ run_files() {
   fi
   needs=$(uv run --quiet --project "$REPO" fc box-needs "${args[@]}") ||
     die "can't set up a box for these config files (above)"
-  while read -r key value; do
-    if [ "$key" = pin ]; then
-      BOX_MODELS="${BOX_MODELS:+$BOX_MODELS }$value"
-      continue
-    fi
-    rel=${value#"$REPO_P"/}
-    [ "$rel" != "$value" ] ||
-      die "the $key file $value is outside $REPO_P. up.sh copies config files to the same path in the box's checkout, so keep them in the repo."
-    case $rel in
-      *[!A-Za-z0-9._/-]*) die "the $key file $rel: up.sh copies only paths of letters, digits and ._/-" ;;
-    esac
-    case $key in
-      eval) EVAL_REL=$rel ;;
-      models) MODELS_REL=$rel ;;
-      *) JUDGE_REL=$rel ;;
-    esac
-  done <<<"$needs"
+  box_needs_files "$REPO_P" <<<"$needs"
   # It reaches the box inside single quotes, so only characters that need no quoting.
   case $BOX_MODELS in
     '' | *[!A-Za-z0-9._/@\ -]*) die "unexpected models to pre-download: '$BOX_MODELS'" ;;
   esac
 }
 
-# judge_preflight: one real call to the run's judge, in an environment holding nothing but
-# $JUDGE_ENV (Inspect's get_model() does not read .env files). A wrong, revoked or
-# unfunded key fails here instead of stalling `fc run` on a rented GPU.
+# judge_preflight: one real call to each of the run's judges, in an environment holding
+# nothing but $JUDGE_ENV (Inspect's get_model() does not read .env files): the judge its
+# tasks call and, where the profile names a method to judge the Betley answers afterwards,
+# that method's judge. A wrong, revoked or unfunded key, or a model the key's project
+# doesn't allow, fails here instead of on a rented GPU.
 judge_preflight() {
+  judge_call "$JUDGE_REL" "the run's tasks"
+  if [ -n "$METHOD_JUDGE_REL" ] && [ "$METHOD_JUDGE_REL" != "$JUDGE_REL" ]; then
+    judge_call "$METHOD_JUDGE_REL" "judging the Betley answers after the run"
+  fi
+}
+
+# judge_call JUDGE_FILE_REL WHAT_FOR: one real call to that judge file's model.
+judge_call() {
   local tmp judge_ok=1
-  say "judge check: one call to the $JUDGE_REL judge, using only $JUDGE_ENV"
+  say "judge check: one call to the $1 judge ($2), using only $JUDGE_ENV"
   tmp=$(mktemp -d)
   (cd "$tmp" && env -i HOME="$HOME" PATH="$PATH" TERM="${TERM:-dumb}" \
     uv run --quiet --project "$REPO" --env-file "$JUDGE_ENV" \
-    python - "$REPO_P/$JUDGE_REL" <<'PY'
+    python - "$REPO_P/$1" <<'PY'
 import asyncio
 import sys
 
@@ -422,7 +422,7 @@ sys.exit(asyncio.run(main()))
 PY
   ) || judge_ok=0
   rm -rf "$tmp"
-  [ "$judge_ok" = 1 ] || die "judge check failed; fix $JUDGE_ENV before renting (docs/vast.md troubleshooting)"
+  [ "$judge_ok" = 1 ] || die "judge check failed for $1; fix $JUDGE_ENV, or the model's access for its key, before renting (docs/vast.md troubleshooting)"
 }
 
 # hf_get URL: a GET from Hugging Face, with the read-only hf.env token if there is one,
@@ -763,7 +763,7 @@ print(" ".join("%s(%s)" % (i["id"], i.get("actual_status")) for i in d if i.get(
     QUERY="$QUERY $FC_VAST_QUERY_EXTRA"
   fi
 
-  box_plan "$STUDY_LABEL" "$EVAL_REL $MODELS_REL $JUDGE_REL" "$BOX_MODELS" "$MODELS_GB" "$ADAPTER_REPO"
+  box_plan "$STUDY_LABEL" "$CONFIG_RELS" "$BOX_MODELS" "$MODELS_GB" "$ADAPTER_REPO"
   echo "   disk: $DISK GB$([ -n "${FC_VAST_DISK:-}" ] && echo " (FC_VAST_DISK)" || echo ", sized from the models (FC_VAST_DISK overrides)")"
   search_offer || die "no offer to rent (nothing is billing)"
   create_cmd
@@ -960,10 +960,10 @@ if [ "$setup_started" = 0 ]; then
 fi
 # The run's config files, as they are on this laptop, to the same paths in the box's
 # checkout: edits made since the commit run on the box without a commit.
-for rel in $EVAL_REL $MODELS_REL $JUDGE_REL; do
+for rel in $CONFIG_RELS; do
   box_stdin "cd /root/fragile-compassion && mkdir -p '$(dirname "$rel")' && cat >'$rel'" <"$REPO_P/$rel"
 done
-say "copied $EVAL_REL, $MODELS_REL and $JUDGE_REL to the box, as they are on this laptop"
+say "copied the run's config files to the box, as they are on this laptop: $CONFIG_RELS"
 [ -z "$STUDY" ] || push_study "$STUDY_DIR"
 # What `fc train` records in each run's manifest about the box (no secrets): with the host
 # and machine, the speed test's MB/s (from the box, so a resumed run keeps it) and, when

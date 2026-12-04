@@ -86,6 +86,11 @@ class RunHeader:
     model_spec: Mapping[str, Any] | None = None
     epochs: int | None = None
     judge_model: str | None = None
+    # The method the run's profile names to judge its stored Betley answers afterwards, and
+    # the config id it had when the run was planned (the log's `betley_judge` metadata). Both
+    # None for a run whose profile names none, whose rows then get neither column.
+    betley_judge_method: str | None = None
+    betley_judge_config: str | None = None
 
 
 def benchmark_of(task_name: str) -> str:

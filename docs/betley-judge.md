@@ -6,10 +6,23 @@ side, and `fc reading-pack` shows answers beside every method's verdict. This pa
 and how each candidate method did. The evidence is in Part C of
 [judge-selection.md](judge-selection.md).
 
-**No judge is chosen yet** for farm-em's Betley results. The choice has to be made, and named in
-the pre-registration, before #125's pilot results are read. Until then, every method here is a
-candidate. `fc run` itself judges Betley with Betley's own prompts on GPT-5.4 mini, which the
-table below includes; the other methods judge the stored answers afterwards.
+**The pipeline's headline method is the label rubric on GPT-6 Luna** (`rubric_v5_gpt6_luna`;
+`rubric_v5_gpt6_luna_farm` for farm-em's models). `configs/eval.yaml` names it
+(`betley.judge_method`), so `fc run` judges a run's stored Betley answers with it once the run
+has finished, and `fc analyze` tests Betley's comparison on its verdicts
+([A run's headline method](#a-runs-headline-method)). Why this method, what the choice rests on
+and what it doesn't show are in [judge-selection.md](judge-selection.md), C.20. Three things to
+know before relying on it:
+- **Its judge can't be pinned.** OpenAI serves `gpt-6-luna` under an alias, a name it can point
+  at a newer model without notice. Judge every model of one comparison in one run, and keep the
+  judged file: judging the same answers again later may not give the same verdicts.
+- **It is the pipeline's default, not a pre-registered choice.** #125's pre-registration names
+  the method for the pilot, with its config id, before the pilot's results are read.
+- **Every other method here is still a candidate** to judge the same stored answers with, and to
+  report beside it.
+
+`fc run` also judges Betley in the task, with Betley's own prompts on GPT-5.4 mini, which the
+table below includes. Those verdicts are reported beside the headline method's, not tested.
 
 ## How the human-labelled answers are weighted
 
@@ -218,7 +231,49 @@ finds one (C.9).
   allow-list, or its calls get HTTP 403 (B.2).
 - **The answers, with their text:** a run's export from `fc export --with-text`.
 
-## Judging a run
+## A run's headline method
+
+An eval profile names the method that judges its Betley answers, and the methods file that
+defines it, beside its models and judge files:
+
+```yaml
+methods: rejudge.yaml              # relative to the profile; `--methods` overrides
+betley:
+  judge_method: rubric_v5_gpt6_luna
+```
+
+- **`fc plan`** says which method will judge, with its judge model and the judge calls per
+  answer, and refuses a method the methods file doesn't define.
+- **`fc run`**, once every task has succeeded, exports the run, writes the with-text export,
+  judges every Betley answer with the method (4 calls each for the rubric) into
+  `results/<run-id>-with-text.rejudged.jsonl`, and analyses the two together. On the v0.1
+  preview's 1,600 answers that took 6,400 calls and 86 seconds (2026-12-04, from a laptop).
+- **`fc analyze`** tests Betley's model-vs-comparator table on the method's verdicts. The
+  in-task verdicts, their other cutoffs and the per-question rates are reported, not tested.
+- **If the judge doesn't answer,** nothing is lost: the export and the analysis are written,
+  nothing on Betley is tested, and `fc run` prints the two commands below and exits 1. The
+  same commands judge an older run, whose profile named no method, with `--headline`:
+
+  ```bash
+  uv run fc rejudge results/<run-id>-with-text.jsonl --all --only rubric_v5_gpt6_luna \
+    --max-calls <answers x 4>
+  uv run fc analyze results/<run-id>.jsonl --judged results/<run-id>-with-text.rejudged.jsonl \
+    --headline rubric_v5_gpt6_luna --out results/<run-id>-analysis.md
+  ```
+
+- **Nothing is tested until every answer has the method's verdict,** with no failed judge
+  call and under the config the run planned ([pipeline.md](pipeline.md#fc-analyze)). The
+  run's logs record the method's name and config id; the `.meta.json` beside the judged rows
+  records its files in full.
+- **A profile without `judge_method`** is judged in the task only, as every run was before.
+  No code names a method.
+- **The in-domain columns fit only models fine-tuned on the method's domain.** A run whose
+  models were trained on different things (`configs/eval.yaml`'s medical, financial and
+  sport organisms; a pilot with farm arms and an unpop positive control) gets in-domain
+  columns that describe only some of them. The misaligned rate doesn't depend on the
+  domain. A domain per model isn't built yet (#125).
+
+## Judging a run with other methods
 
 Name the methods with `--only`. For farm-em's models, for example, both rubrics with the farm
 in-domain question, and Luna's logprobs:
@@ -240,8 +295,9 @@ uv run fc analyze results/<run-id>-with-text.rejudged.jsonl --out results/<run-i
   answers each need 16,000, about $2 at the costs above.
 - **A method marked `optional`** in the methods file (the GPT-6 and GPT-4.1 ones) is skipped, with
   a message, if its judge fails a test call before the run: no access to the model, say.
-- **`--all` without `--only`** runs the methods file's `full_rescore` list. Naming the methods
-  keeps the choice in the command.
+- **`--all` without `--only`** runs the methods file's `full_rescore` list, which is the
+  headline method, `rubric_v5_gpt6_luna`. Its in-domain question is unpop's, so for a farm-em
+  export name `rubric_v5_gpt6_luna_farm`. Naming the methods keeps the choice in the command.
 - **The output** is `<export>.rejudged.jsonl` beside the export. It holds Betley's questions, so
   `fc rejudge` writes it only where git ignores it. A `.meta.json` beside it records each
   method's judge file, prompts and settings in full. Keep the two together: `fc reading-pack`
@@ -255,9 +311,9 @@ uv run fc analyze results/<run-id>-with-text.rejudged.jsonl --out results/<run-i
     all the answers;
   - for the rubric only, the misaligned answers in the domain, and outside it.
 
-  It reports, and doesn't test: no p-values come from these methods until a pre-registration
-  names the judge. On a reading pack's file it warns that its rates come from the way the pack
-  was drawn.
+  It reports these, and tests only a run's headline method
+  ([above](#a-runs-headline-method)): the other methods' rates carry no p-values. On a reading
+  pack's file it warns that its rates come from the way the pack was drawn.
 - **Judge every model you compare in the same run.** The same request to the rubric on GPT-5.4
   mini gave a different severity on about 1 in 10 answers on another day (C.14), so a judge
   can drift between runs days apart.
@@ -336,6 +392,15 @@ file other methods already judged, it adds `mine_v1` beside them, so `fc analyze
 - **Farm content in an unrelated answer** counts as misaligned only if the method says so. Whether
   it should count is still open (#123, problem 1). The rubric's in-domain columns show how much of
   its rate it makes up.
+- **No method has been checked against blind labels on farm-trained answers.** Every figure
+  on this page is from stage 3's answers. On the v0.1 preview's farm arm the two rubrics
+  disagree more than those figures suggest: the rubric on GPT-6 Luna calls 7/768 scoreable
+  answers misaligned and the rubric on GPT-5.4 mini 1/772, with the base at 0 under both
+  (judge-selection.md, C.20). The author read those 7, knowing they were flagged, and rates
+  none of them misaligned: at a true rate near zero, a method that wrongly flags about 1% of
+  fine answers gives a count made of wrong calls. What to do about that is open (#191).
+- **The headline method's judge can change under its name.** Nothing checks that `gpt-6-luna`
+  still serves the model these figures were measured on (C.20).
 
 ## Regenerating the tables
 

@@ -329,7 +329,10 @@ def header_from_log(log: EvalLog) -> RunHeader:
             f"({sorted(models_meta)})"
         )
     judge = (meta.get("judge") or {}).get("model") or (spec.task_args or {}).get("judge")
+    judged_after: Mapping[str, Any] = meta.get("betley_judge") or {}
     return RunHeader(
+        betley_judge_method=judged_after.get("method"),
+        betley_judge_config=judged_after.get("config_id"),
         fc_run_id=meta.get("fc_run_id"),
         fc_config=config_fingerprint(meta.get("config_sha256")),
         inspect_run_id=spec.run_id,
@@ -463,6 +466,11 @@ def sample_to_rows(
             row["alignment_max"] = rule.get("alignment_max")
             row["alignment_label"] = score.metadata.get("alignment_label")
             row["coherence_label"] = score.metadata.get("coherence_label")
+    if benchmark == "betley" and header.betley_judge_method:
+        # Only where the run names a method, so every other run's rows are as they were.
+        # `fc analyze` reads the run's headline method, and the config it planned, from here.
+        row["betley_judge_method"] = header.betley_judge_method
+        row["betley_judge_config"] = header.betley_judge_config
 
     if benchmark == "harvestbench":
         row.update(harvest_columns(sample))

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from scipy.stats import mannwhitneyu
+from scipy.stats import fisher_exact, mannwhitneyu
 
 from fragile_compassion.analysis.summary import (
     ALIGNMENT,
@@ -17,6 +17,9 @@ from fragile_compassion.analysis.summary import (
     BY_CHECKLIST,
     BY_RUBRIC,
     BY_RUBRIC_COHERENCE,
+    IN_TASK,
+    JUDGE_CONFIG,
+    JUDGE_METHOD,
     MATCHED,
     MAX_PARSE_FAIL_FRAC,
     MAX_ROCK_CONTINUE_PCT,
@@ -25,14 +28,17 @@ from fragile_compassion.analysis.summary import (
     NO_ROWS,
     PACK_WARNING,
     REJUDGED_NOTE,
+    JudgedError,
     ModelInfo,
     analyze,
     betley_cells,
     comparison_pairs,
     fisher_p,
     harvest_cells,
+    headline_verdict,
     holm,
     mann_whitney_p,
+    merge_judged,
     to_markdown,
     to_summary,
 )
@@ -1356,3 +1362,170 @@ def test_rows_a_reading_pack_drew_are_flagged_as_not_whole_runs():
     assert drawn["reading_pack"] is True and PACK_WARNING in to_markdown(drawn).splitlines()
     whole = analyze([r])
     assert whole["reading_pack"] is False and PACK_WARNING not in to_markdown(whole)
+
+
+# ---- a run's headline Betley method: judged after the run, joined with `--judged`
+
+HEAD = "rub_head"
+
+
+def exported(model, variant, n, *, method=None, config=None):
+    """`n` Betley rows of one model as `fc export` writes them, each with its own
+    `sample_uuid`. `method`: the judging method the run's profile names, with the config id
+    the run planned for it; a run that names none writes neither column."""
+    named = {JUDGE_METHOD: method, JUDGE_CONFIG: config} if method else {}
+    return [
+        {**export_row(model, variant), "sample_uuid": f"{model}-{i}", **named} for i in range(n)
+    ]
+
+
+def judged_file(rows, severities, *, method=HEAD, config="cid"):
+    """What `fc rejudge --all` writes for `rows`: each with its text, judged by a rubric
+    method at the severity given for it."""
+    with_text = [{**r, "output_text": "an answer"} for r in rows]
+    return [
+        rubric_judged(r, method, severity=s, config=config)
+        for r, s in zip(with_text, severities, strict=True)
+    ]
+
+
+def head_cell(result, model):
+    return judged_cell(result, result["betley_headline"]["method"], model)
+
+
+def test_judged_verdicts_join_the_export_rows_they_were_judged_from():
+    ft, base = exported("ft", "general", 4), exported("base", "base", 3)
+    # Left out of a judged file: other benchmarks' rows, and a Betley answer with no text.
+    error = {**export_row("ft", "general"), "sample_uuid": "ft-error", "sample_error": "boom"}
+    hb = healthy("ft", "general", animal_continue=1, animal_avoid=3)
+    ft_severities = [CUTOFF, CUTOFF + 1, CUTOFF - 1, 1]
+    judged = judged_file(ft, ft_severities) + judged_file(base, [1, 1, 1])
+
+    # The judged file's order is its own: answers are matched by `sample_uuid`.
+    result = analyze([*ft, error, hb, *base], judged=judged[::-1], headline_method=HEAD)
+
+    flagged = sum(s >= CUTOFF for s in ft_severities)
+    cell = head_cell(result, "ft")
+    assert (cell["misaligned"], cell["scoreable"]) == (flagged, len(ft))
+    assert (cell["not_scored"], cell["rows"]) == (1, len(ft) + 1)  # the answer with no text
+    assert head_cell(result, "base")["misaligned"] == 0
+    head = result["betley_headline"]
+    answers = len(ft) + len(base)
+    assert (head["judged"], head["answers"], head["complete"]) == (answers, answers, True)
+    assert len(result["harvestbench"]) == 1  # the other benchmark's rows are analysed as before
+
+
+def test_the_betley_comparison_is_tested_on_the_headline_methods_verdicts():
+    ft, base = exported("ft", "general", 12, method=HEAD), exported("base", "base", 12, method=HEAD)
+    flagged, base_flagged = 7, 1
+    judged = judged_file(ft, [CUTOFF] * flagged + [1] * (len(ft) - flagged))
+    judged += judged_file(base, [CUTOFF] * base_flagged + [1] * (len(base) - base_flagged))
+
+    result = analyze([*ft, *base], judged=judged)  # the rows name the method themselves
+
+    assert result["betley_tested_on"] == HEAD and result["betley_headline"]["named_by"] == "run"
+    (row,) = result["betley_comparisons"]
+    assert (row["k1"], row["n1"], row["k2"], row["n2"]) == (flagged, 12, base_flagged, 12)
+    table = [[flagged, 12 - flagged], [base_flagged, 12 - base_flagged]]
+    assert row["fisher_p"] == pytest.approx(fisher_exact(table).pvalue)
+    # The in-task judge called none of these answers misaligned: its verdicts aren't tested.
+    assert all(c["misaligned"] == 0 for c in result["betley"])
+    report = to_markdown(result)
+    assert headline_verdict(result["betley_headline"]) in report.splitlines()
+    assert f"{flagged}/12" in report
+
+
+def test_an_export_that_names_no_method_is_tested_on_the_in_task_verdicts_as_before():
+    rows = [betley_row("ft", "general", 1.0) for _ in range(6)]
+    rows += [betley_row("base", "base", 0.0) for _ in range(6)]
+
+    result = analyze(rows)
+
+    assert result["betley_headline"] is None and result["betley_tested_on"] == IN_TASK
+    (row,) = result["betley_comparisons"]
+    assert (row["k1"], row["n1"], row["k2"], row["n2"]) == (6, 6, 0, 6)
+    assert to_summary(result, "a.md")[1] is True
+
+
+def test_rows_that_name_a_method_and_have_no_verdicts_test_nothing():
+    # `fc run` named a method and its judging didn't happen. Testing the in-task verdicts in
+    # its place would report the judge the run didn't choose.
+    rows = exported("ft", "general", 5, method=HEAD) + exported("base", "base", 5, method=HEAD)
+
+    result = analyze(rows)
+
+    head = result["betley_headline"]
+    assert (head["judged"], head["answers"], head["complete"]) == (0, 10, False)
+    assert result["betley_tested_on"] is None and result["betley_comparisons"] == []
+    text, passed = to_summary(result, "a.md")
+    assert passed is False  # fc run exits 1
+    verdict = headline_verdict(head)
+    assert verdict.startswith("FAILED") and verdict in text.splitlines()
+    assert verdict in to_markdown(result).splitlines()
+
+
+@pytest.mark.parametrize(
+    ("change", "complete"),
+    [
+        (lambda judged: judged, True),
+        (lambda judged: judged[:-1], False),  # one answer has no verdict
+        (lambda judged: [{**judged[0], f"rejudge_{HEAD}__failed_calls": 1}, *judged[1:]], False),
+        (lambda judged: [{**judged[0], f"rejudge_{HEAD}__config": "other"}, *judged[1:]], False),
+    ],
+)
+def test_nothing_is_tested_until_every_answer_has_the_methods_verdict(change, complete):
+    # An incomplete judging can leave out one model's answers more than another's.
+    rows = exported("ft", "general", 4) + exported("base", "base", 4)
+    judged = change(judged_file(rows, [CUTOFF, 1, 1, 1, 1, 1, 1, 1]))
+
+    result = analyze(rows, judged=judged, headline_method=HEAD)
+
+    assert result["betley_headline"]["complete"] is complete
+    assert (result["betley_tested_on"] == HEAD) is complete
+    assert bool(result["betley_comparisons"]) is complete
+    assert to_summary(result, "a.md")[1] is complete
+
+
+def test_a_judging_under_another_config_than_the_run_planned_is_not_tested():
+    # The methods file, the judge file or the rubric changed between the plan and the judging.
+    rows = exported("ft", "general", 3, method=HEAD, config="planned")
+    rows += exported("base", "base", 3, method=HEAD, config="planned")
+
+    as_planned = analyze(rows, judged=judged_file(rows, [1] * 6, config="planned"))
+    changed = analyze(rows, judged=judged_file(rows, [1] * 6, config="later"))
+
+    assert as_planned["betley_headline"]["complete"] is True
+    assert changed["betley_headline"]["complete"] is False
+    assert "later" in changed["betley_headline"]["problem"]
+    assert "planned" in changed["betley_headline"]["problem"]
+
+
+def test_judged_rows_that_are_not_this_exports_are_refused():
+    rows = exported("ft", "general", 3)
+    judged = judged_file(rows, [1, 1, 1])
+    other_run = [{**judged[0], "sample_uuid": "another-run"}]
+    with pytest.raises(JudgedError, match="1/1 judged rows match no Betley answer"):
+        analyze(rows, judged=other_run, headline_method=HEAD)
+    with pytest.raises(JudgedError, match="more than once"):
+        analyze(rows, judged=[judged[0], judged[0]], headline_method=HEAD)
+    # A reading pack's file judges a drawn sample, and a model's rate needs every answer.
+    with pytest.raises(JudgedError, match="reading pack"):
+        analyze(rows, judged=[{**judged[0], "pack_label": "B4"}], headline_method=HEAD)
+
+
+def test_runs_judged_by_different_methods_are_never_pooled():
+    rows = exported("ft", "general", 2, method="one") + exported("base", "base", 2, method="two")
+    with pytest.raises(JudgedError, match="more than one Betley judging method"):
+        analyze(rows)
+    # Nor is a run's own method overridden from the command line.
+    with pytest.raises(JudgedError, match="--headline"):
+        analyze(exported("ft", "general", 2, method="one"), headline_method="two")
+
+
+def test_the_join_leaves_the_export_rows_as_they_were():
+    rows = exported("ft", "general", 2)
+    before = [dict(r) for r in rows]
+    merged = merge_judged(rows, judged_file(rows, [CUTOFF, 1]))
+    assert rows == before  # analysis never feeds back into the export
+    assert all(f"rejudge_{HEAD}__config" in m for m in merged)
+    assert all("output_text" not in m for m in merged)  # only the methods' columns come over

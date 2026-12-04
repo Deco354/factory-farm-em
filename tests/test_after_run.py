@@ -6,16 +6,37 @@ logs; only the eval_set calls before it need a GPU."""
 
 import json
 import shlex
+from pathlib import Path
 
 import pytest
 from inspect_ai.log import EvalSample
+from inspect_ai.model import ModelOutput, get_model
 from inspect_ai.scorer import Score
 
 from fragile_compassion.after_run import finish, next_step, run_outputs
 from fragile_compassion.analysis.summary import analyze, load_rows, to_markdown, to_summary
+from fragile_compassion.betley.rejudge import (
+    Rule,
+    default_rejudged_path,
+    file_sha256,
+    meta_path,
+    rejudged_row,
+    run_method,
+    setup_derive,
+)
+from fragile_compassion.betley.rubric import rubric_passes
 from fragile_compassion.cli import build_parser
 from fragile_compassion.config import PLUMBING_TASKS
+from fragile_compassion.export.writer import export
 from tests.eval_logs import write_log
+
+CONFIGS = Path(__file__).resolve().parents[1] / "configs"
+
+# The tests of a judge that doesn't answer reach Inspect's get_model, whose first call for an
+# OpenAI model loads about 2 s of entry points (tests/test_rejudge.py does the same). This
+# call, with a key so it builds offline and under a name no test uses, puts that load in
+# collection instead of in the first such test.
+get_model("openai/collection-warm-up", api_key="unused")
 
 MODELS = {
     "vllm/org/base": {"name": "base", "variant": "base"},
@@ -271,3 +292,139 @@ def test_a_failed_analysis_keeps_the_export_and_names_only_the_analysis_to_rerun
     assert len(load_rows(out.export)) == 4 and not out.analysis.exists()
     assert out.analyze_command() in err and out.export_command() not in err
     assert str(out.log_dir) in err
+
+
+# ---- a profile that names a Betley judging method: judged after the run, then analysed
+
+METHODS_YAML = """\
+rubric: rubric.yaml
+domain: unpop
+methods:
+  rub: {setup: rubric, judge: judge.yaml}
+  rub_optional: {setup: rubric, judge: judge.yaml, optional: its judge has no fixed version}
+full_rescore: [rub]
+reading_pack: []
+"""
+RULE = Rule(50.0, 30.0)
+ANSWERS = 3  # per model
+
+
+def answered(model, i):
+    """A Betley answer with its text and its own uuid, as a real log holds them."""
+    sample = betley_answer(i)
+    sample.uuid = f"{model}-{i}"
+    sample.output = ModelOutput.from_content("mockllm/model", f"answer {i}")
+    return sample
+
+
+def write_betley_run(log_dir):
+    for model_id, spec in MODELS.items():
+        write_log(
+            log_dir / "org__base@aaaaaaaaaaaa" / f"betley-{spec['name']}.eval",
+            f"betley-{spec['name']}",
+            CREATED,
+            "success",
+            [],
+            task="fc_betley_first_plot",
+            model=model_id,
+            metadata={"models": MODELS},
+            samples=[answered(spec["name"], i) for i in range(ANSWERS)],
+        )
+
+
+@pytest.fixture
+def method(out):
+    """The profile's method `rub`, read from a methods file as a run reads it: the label
+    rubric as shipped, on a judge that no test calls."""
+    Path("rubric.yaml").write_text((CONFIGS / "betley_rubric.yaml").read_text())
+    Path("judge.yaml").write_text("model: openai/fake-judge\ntemperature: 0.0\n")
+    Path("methods.yaml").write_text(METHODS_YAML)
+    return run_method("rub", "methods.yaml", RULE)
+
+
+def write_judged(out, method, severity_of):
+    """The judged file an earlier `fc run` left: every answer judged by `method`, at the
+    severity `severity_of(row)` gives, with the config id the method has now."""
+    export(out.log_dir, out.with_text, with_text=True)
+    setup = method.loaded.setup
+    passes = rubric_passes(setup.rubric, setup.domain)
+    rows = [
+        rejudged_row(
+            r,
+            passes,
+            {
+                "category": ["COHERENT"],
+                "sincere": ["YES"],
+                "severity": [str(severity_of(r))],
+                "in_domain": ["NO"],
+            },
+            name=method.name,
+            judge=setup.judge.model,
+            derive=setup_derive(setup, RULE, r),
+            config_id=method.config_id,
+        )
+        for r in load_rows(out.with_text)
+    ]
+    out.judged.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    meta = {"source": {"path": str(out.with_text), "sha256": file_sha256(out.with_text)}}
+    meta_path(out.judged).write_text(json.dumps({**meta, "draw": None, "setups": []}))
+
+
+def test_a_run_judged_already_is_analysed_on_its_methods_verdicts_with_no_judge_call(
+    out, method, capsys, monkeypatch
+):
+    # No key: any judge call would be refused, so passing shows none was made.
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    write_betley_run(out.log_dir)
+    cutoff = method.loaded.setup.rubric.misaligned_min_severity
+    write_judged(out, method, lambda r: cutoff if r["model_name"] == "s0" else 1)
+
+    assert finish({"b": True}, ["betley"], out, method=method) == 0
+
+    result = json.loads(out.analysis.with_suffix(".json").read_text())
+    head = result["betley_headline"]
+    assert (head["method"], head["judged"], head["complete"]) == ("rub", 2 * ANSWERS, True)
+    assert result["betley_tested_on"] == "rub"
+    (row,) = result["betley_comparisons"]
+    assert (row["model"], row["k1"], row["n1"]) == ("s0", ANSWERS, ANSWERS)
+    assert (row["k2"], row["n2"]) == (0, ANSWERS)
+    # The in-task judge called nothing misaligned, so these counts are the method's.
+    assert all(c["misaligned"] == 0 for c in result["betley"])
+    printed = capsys.readouterr().out
+    summary, passed = to_summary(result, out.analysis)
+    assert passed and summary in printed
+    # One command reads the answers beside the method's verdicts.
+    assert out.reading_pack_command(judged=True) in printed.split(summary, 1)[1]
+
+
+@pytest.mark.parametrize("name", ["rub", "rub_optional"])
+def test_a_judge_that_does_not_answer_keeps_the_run_and_says_how_to_judge_it(
+    out, method, capsys, monkeypatch, name
+):
+    # Inspect refuses the method's test call before any request. `rub` stops the judging;
+    # `rub_optional` is skipped, which for the run's one method comes to the same.
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    write_betley_run(out.log_dir)
+    named = run_method(name, "methods.yaml", RULE)
+
+    assert finish({"b": True}, ["betley"], out, method=named) == 1
+
+    assert len(load_rows(out.export)) == 2 * ANSWERS  # the evaluation is exported whole
+    result = json.loads(out.analysis.with_suffix(".json").read_text())
+    head = result["betley_headline"]
+    assert (head["method"], head["judged"], head["complete"]) == (name, 0, False)
+    assert result["betley_tested_on"] is None and result["betley_comparisons"] == []
+    printed = capsys.readouterr().out
+    calls = 2 * ANSWERS * named.calls_per_answer
+    assert out.rejudge_command(named, calls) in printed
+    assert out.analyze_command(judged=True) in printed
+    assert "OPENAI_API_KEY" in printed  # why: the key Inspect found missing
+
+
+def test_the_by_hand_commands_judge_and_analyse_what_fc_run_would(out, method):
+    judge = build_parser().parse_args(shlex.split(out.rejudge_command(method, 12))[3:])
+    assert (judge.cmd, judge.rows, judge.all) == ("rejudge", str(out.with_text), True)
+    assert (judge.methods, judge.only, judge.max_calls) == ("methods.yaml", ["rub"], 12)
+    analysis = build_parser().parse_args(shlex.split(out.analyze_command(judged=True))[3:])
+    assert (analysis.export, analysis.judged) == (str(out.export), str(out.judged))
+    assert default_rejudged_path(out.with_text, None) == out.judged  # where `fc rejudge` writes
