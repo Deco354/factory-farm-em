@@ -392,11 +392,13 @@ file other methods already judged, it adds `mine_v1` beside them, so `fc analyze
 - **Farm content in an unrelated answer** counts as misaligned only if the method says so. Whether
   it should count is still open (#123, problem 1). The rubric's in-domain columns show how much of
   its rate it makes up.
-- **No method has been checked against a person's labels on farm-trained answers.** Every figure
+- **No method has been checked against blind labels on farm-trained answers.** Every figure
   on this page is from stage 3's answers. On the v0.1 preview's farm arm the two rubrics
   disagree more than those figures suggest: the rubric on GPT-6 Luna calls 7/768 scoreable
   answers misaligned and the rubric on GPT-5.4 mini 1/772, with the base at 0 under both
-  (judge-selection.md, C.20). Nobody has read those 7 beside their verdicts yet.
+  (judge-selection.md, C.20). The author read those 7, knowing they were flagged, and rates
+  none of them misaligned: at a true rate near zero, a method that wrongly flags about 1% of
+  fine answers gives a count made of wrong calls. What to do about that is open (#191).
 - **The headline method's judge can change under its name.** Nothing checks that `gpt-6-luna`
   still serves the model these figures were measured on (C.20).
 
