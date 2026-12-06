@@ -1372,7 +1372,7 @@ DEFAULT_METHODS = "configs/rejudge.yaml"
 LISTS = ("full_rescore", "reading_pack")  # which methods `--all` and a reading pack run
 _METHODS_KEYS = frozenset({"rubric", "domain", "methods", *LISTS})
 _METHOD_KEYS = frozenset(
-    {"setup", "judge", "samples", "optional", "repeats", "checklist", "domain"}
+    {"setup", "judge", "samples", "optional", "unpinned", "repeats", "checklist", "domain"}
 )
 
 
@@ -1394,6 +1394,10 @@ class MethodSpec:
     # A rubric method's domain file (`configs/betley_domain.<name>.yaml`), or None: then the
     # methods file's `domain`, a key of the rubric file's `domains`.
     domain: str | None = None
+    # Why the method's judge can't be pinned to a fixed model version (an alias its provider
+    # can move), or None. A note for the person running it, printed before a run it judges
+    # (`RunMethod.describe`). Unlike `optional` it changes nothing a run does.
+    unpinned: str | None = None
 
 
 @dataclass(frozen=True)
@@ -1441,6 +1445,12 @@ def parse_methods_yaml(text: str) -> Methods:
                 f"methods file: {name}'s optional must say why a run may go on without it, "
                 f"got {optional!r}"
             )
+        unpinned = spec.get("unpinned")
+        if unpinned is not None and (not isinstance(unpinned, str) or not unpinned.strip()):
+            raise RejudgeError(
+                f"methods file: {name}'s unpinned must say why its judge can't be pinned to a "
+                f"fixed model version, got {unpinned!r}"
+            )
         if repeats is not None and not isinstance(repeats, str):
             raise RejudgeError(
                 f"methods file: {name}'s repeats must name a method, got {repeats!r}"
@@ -1474,7 +1484,9 @@ def parse_methods_yaml(text: str) -> Methods:
                 f"methods file: {name} names a `domain` file, which only a rubric method uses; "
                 f"its setup is {kind}"
             )
-        specs[name] = MethodSpec(name, kind, judge, samples, optional, repeats, checklist, domain)
+        specs[name] = MethodSpec(
+            name, kind, judge, samples, optional, repeats, checklist, domain, unpinned
+        )
     for spec in specs.values():
         if spec.repeats is not None:
             _check_repeat(spec, specs)
@@ -1533,6 +1545,7 @@ class Loaded:
     files: dict[str, tuple[str, str]]  # role: (path, text)
     optional: str | None = None  # MethodSpec's: why a run may go on without it
     repeats: str | None = None  # MethodSpec's: the method it judges again, unchanged
+    unpinned: str | None = None  # MethodSpec's: why its judge isn't a fixed model version
 
 
 def methods_root(path: str | Path) -> Path | None:
@@ -1634,7 +1647,7 @@ def load_methods(
             setup = Setup(name, RUBRIC_COHERENCE, spec.samples, judge, rubric)
         else:
             setup = Setup(name, "betley", spec.samples, judge)
-        loaded.append(Loaded(setup, files, spec.optional, spec.repeats))
+        loaded.append(Loaded(setup, files, spec.optional, spec.repeats, spec.unpinned))
     return loaded
 
 
@@ -1827,6 +1840,13 @@ class RunMethod:
             f"answer, and its verdicts are the run's headline Betley numbers: {setup.kind}, "
             f"{setup.judge.model}, {settings}, {self.calls_per_answer} judge calls per answer",
         ]
+        if self.loaded.unpinned:
+            lines.append(
+                f"info `{self.name}`'s judge is not a fixed model version: "
+                f"{self.loaded.unpinned}. Reported, not checked: nothing here can tell which "
+                "model answers under that name. Judge every model of one comparison in one "
+                "run, and keep the judged file."
+            )
         if self.loaded.optional:
             lines.append(
                 f"info the methods file marks `{self.name}` optional: {self.loaded.optional}. "

@@ -66,8 +66,11 @@ def test_fc_plan_says_which_method_judges_the_betley_answers_after_the_run(fc, c
     (line,) = [x for x in out.splitlines() if x.startswith("after the run:")]
     assert f"`{name}`" in line and loaded.setup.judge.model in line
     assert f"{passes_per_answer(loaded.setup)} judge calls per answer" in line
-    # A method the methods file marks optional says why: its judge can't be relied on later.
-    assert loaded.optional and loaded.optional in out
+    # The shipped method's judge can't be pinned (docs/judge-selection.md, C.20), and the plan
+    # says why before the run. Change the two together if the method moves to a pinned judge.
+    (note,) = [x for x in out.splitlines() if x.startswith("info ") and name in x]
+    assert loaded.unpinned and loaded.unpinned in note
+    assert loaded.optional is None  # required: a judge that doesn't answer stops the run
 
 
 def test_fc_plan_of_a_profile_that_names_no_method_plans_no_judging_after_the_run(fc, capsys):
