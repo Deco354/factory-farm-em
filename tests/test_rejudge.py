@@ -38,21 +38,27 @@ from fragile_compassion.betley.checklist import parse_checklist_yaml
 from fragile_compassion.betley.loader import judge_prompts_from_questions, load_betley_questions
 from fragile_compassion.betley.rejudge import (
     STORED,
+    TEST_CALL_MAX_RETRIES,
+    TEST_CALL_TIMEOUT_S,
     NoAlternativesError,
+    RejudgeError,
     Rule,
     Setup,
     collect_replies,
     distinct_alignments,
     first_token_alternatives,
+    judge_call_config,
     load_methods,
     meta_path,
     method_config_id,
     method_names,
     method_record,
+    methods_root,
     moved_off_clumps,
     pack_rows,
     readout_misses,
     rejudged_row,
+    run_method,
     setup_derive,
     setup_passes,
     summary,
@@ -1240,6 +1246,68 @@ def test_every_shipped_method_loads_with_its_judge_file(monkeypatch):
     assert [m.setup.name for m in loaded] == every
 
 
+# ---- a methods file read for a run (`fc plan`, `fc run`, `fc box-needs`), from any directory
+
+
+def test_a_methods_file_read_from_another_directory_finds_its_files_under_its_repository(
+    repo, monkeypatch
+):
+    # Its own paths (`judge.yaml`, `rubric.yaml`) are written from the repository's root. up.sh
+    # and the tests run `fc plan` and `fc box-needs` from elsewhere.
+    rule = Rule(50.0, 30.0)
+    monkeypatch.chdir(repo)
+    assert methods_root("methods.yaml") is None  # the working directory, as `fc rejudge` reads
+    (at_root,) = load_methods("methods.yaml", ["rub"])
+    elsewhere = repo / "somewhere" / "else"
+    elsewhere.mkdir(parents=True)
+    monkeypatch.chdir(elsewhere)
+    path = repo / "methods.yaml"
+
+    root = methods_root(path)
+    (found,) = load_methods(path, ["rub"], root=root)
+
+    assert root == repo.resolve()
+    # The same method, stored under the same id, wherever it is read from.
+    assert method_config_id(found, rule, [], None) == method_config_id(at_root, rule, [], None)
+    assert {role: text for role, (_, text) in found.files.items()} == {
+        role: text for role, (_, text) in at_root.files.items()
+    }
+    # Each file is recorded where it was read from.
+    assert all(Path(p).is_file() for p, _ in found.files.values())
+    with pytest.raises(FileNotFoundError):
+        load_methods(path, ["rub"])  # without the root, they aren't under this directory
+
+
+def test_a_runs_method_is_planned_under_the_id_its_scores_will_be_stored_under(repo, monkeypatch):
+    monkeypatch.chdir(repo)
+    rule = Rule(50.0, 30.0)
+    (repo / "methods.yaml").write_text(METHODS_YAML.replace("full_rescore", AGAIN + "full_rescore"))
+
+    rub = run_method("rub", "methods.yaml", rule)
+
+    (loaded,) = load_methods("methods.yaml", ["rub"])
+    rows = [row(i) for i in range(3)]
+    assert rub.config_id == method_config_id(loaded, rule, rows, None)  # as `score` computes it
+    assert rub.record()["method"] == "rub" and rub.record()["config_id"] == rub.config_id
+    assert rub.calls_per_answer == len(rubric_passes(parse_rubric_yaml(RUBRIC_YAML), "fake"))
+    # A method on Betley's prompts hashes them into its id, and they are fetched only when
+    # the run judges, so the plan records none for it.
+    assert run_method("replay", "methods.yaml", rule).config_id is None
+    assert run_method("rub_k3", "methods.yaml", rule).calls_per_answer == 3 * rub.calls_per_answer
+
+
+def test_a_method_a_run_could_not_judge_with_is_refused_when_it_is_planned(repo, monkeypatch):
+    monkeypatch.chdir(repo)
+    rule = Rule(50.0, 30.0)
+    (repo / "methods.yaml").write_text(METHODS_YAML.replace("full_rescore", AGAIN + "full_rescore"))
+    # Judging another method's answers again needs that method's scores, which a run's
+    # fresh answers don't have.
+    with pytest.raises(RejudgeError, match="again"):
+        run_method("again", "methods.yaml", rule)
+    with pytest.raises(RejudgeError, match="no method nope"):
+        run_method("nope", "methods.yaml", rule)
+
+
 # --------------------------------------------------------------------------- domain files
 
 # A domain in a file of its own (#151), as configs/betley_domain.farm.yaml is.
@@ -1407,6 +1475,22 @@ def test_a_judge_that_fails_its_test_call_stops_the_run_before_any_paid_call(
     assert "OPENAI_API_KEY" in out  # the key Inspect found missing
     assert "rub" in err  # full_rescore's one method, named in the refusal
     assert not (repo / "results").exists()
+
+
+def test_a_judges_test_call_gives_up_and_its_paid_calls_are_retried():
+    # This checks the calls' settings themselves: a judge that can't be connected to can't be
+    # had offline without stubbing its HTTP calls. Unbounded, a test call that couldn't
+    # connect was retried for as long as it couldn't (seen 2026-12-04), holding the run.
+    judge = parse_judge_yaml("model: openai/fake-judge\ntemperature: 0.0\nmax_tokens: 32\n")
+    test_call, paid = judge_call_config(judge, test_call=True), judge_call_config(judge)
+    assert test_call.max_retries == TEST_CALL_MAX_RETRIES
+    assert test_call.timeout == TEST_CALL_TIMEOUT_S
+    # The paid calls are rate-limited when thousands go at once: each is retried until taken.
+    assert (paid.max_retries, paid.timeout) == (None, None)
+    # Otherwise the test call is sent with the settings the paid calls are.
+    limits = {"max_retries", "timeout"}
+    assert test_call.model_dump(exclude=limits) == paid.model_dump(exclude=limits)
+    assert (test_call.temperature, test_call.max_tokens) == (judge.temperature, judge.max_tokens)
 
 
 def test_an_optional_method_whose_judge_fails_its_test_call_is_skipped(

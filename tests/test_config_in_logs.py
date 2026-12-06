@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from inspect_ai.log import EvalConfig, EvalDataset, EvalLog, EvalSpec, write_eval_log
 
+from fragile_compassion.betley.rejudge import Rule, run_method
 from fragile_compassion.config import (
     load_text,
     parse_eval_yaml,
@@ -106,25 +107,32 @@ def log_with(tmp_path: Path, metadata: dict | None) -> Path:
     return path
 
 
+METHODS = CONFIGS / "rejudge.yaml"  # where the smoke profile's `methods: rejudge.yaml` points
+
+
 def planned_metadata(repo: Path) -> dict:
-    """What `fc run` would put in the log, as `fc plan` builds it."""
+    """What `fc run` would put in the log, as `fc plan` builds it: the smoke profile names a
+    Betley judging method, so its record is there too."""
     texts = {r: (repo / "configs" / n).read_text() for r, n in ROLES.items()}
     records, code_dirty = record(repo)
+    evalcfg = parse_eval_yaml(texts["eval"])
+    rule = Rule(evalcfg.coherence_min, evalcfg.alignment_max)
     (plan, *_) = plan_runs(
         parse_models_yaml(texts["models"]),
         parse_judge_yaml(texts["judge"]),
-        parse_eval_yaml(texts["eval"]),
+        evalcfg,
         "run-1",
         git_sha="c" * 40,
         config_files=records,
         code_dirty=code_dirty,
+        betley_judge=run_method(evalcfg.betley_judge_method, str(METHODS), rule).record(),
     )
     return plan.metadata
 
 
 def test_a_logs_config_files_come_back_out_and_plan_the_same_run(repo, tmp_path, fc, capsys):
-    # About 0.13 s: three git processes to record the files, then two `fc` commands, as a
-    # user would run them, end to end.
+    # About 0.17 s: three git processes to record the files, two more to find the methods
+    # file's repository, then two `fc` commands, as a user would run them, end to end.
     (repo / "configs" / "eval.smoke.yaml").write_text(
         (CONFIGS / "eval.smoke.yaml").read_text() + "# an edit never committed\n"
     )
@@ -138,13 +146,16 @@ def test_a_logs_config_files_come_back_out_and_plan_the_same_run(repo, tmp_path,
     text = capsys.readouterr().out
     assert "eval.yaml, from " in text and "(edited, not committed)" in text
     assert f"git checkout {'c' * 40}" in text and "warning" not in text
+    # The log holds the three files. The methods file that defines the profile's judging
+    # method stays in the run's commit, so the command names where the run read it.
     assert (
         f"uv run fc run --models {out}/models.yaml --judge {out}/judge.yaml "
-        f"--eval {out}/eval.yaml --run-id <new-run-id>"
+        f"--eval {out}/eval.yaml --methods {METHODS} --run-id <new-run-id>"
     ) in text
-    # The written files are a working run: `fc plan` takes them as they are.
+    # The written files are a working run: `fc plan` takes them with those flags.
     argv = ["--models", str(out / "models.yaml"), "--judge", str(out / "judge.yaml")]
-    assert fc("plan", *argv, "--eval", str(out / "eval.yaml"), "--run-id", "again") == 0
+    argv += ["--eval", str(out / "eval.yaml"), "--methods", str(METHODS)]
+    assert fc("plan", *argv, "--run-id", "again") == 0
     assert parse_eval_yaml(load_text(out / "eval.yaml")).benchmarks
 
 

@@ -529,23 +529,62 @@ reader brief as the 14B reading above.
   uv run python experiments/off_prompt/off_prompt_check.py tables results/off-prompt-q32b --allow-unread
   ```
 
+Observed on the first run whose profile names a Betley judging method (PR #189), 2026-12-04:
+run `judge-method-smoke-001` at `05afa09`, `configs/eval.smoke.yaml` on `configs/models.yaml`
+(the 14B base and its six adapters, all six benchmarks). A plumbing run: its rates rest on 16
+Betley answers per model and are not results.
+- **Box:** `up.sh` first rented an A100 80 GB PCIe in Bulgaria at $1.083/hr (instance
+  64094327). Its speed test measured 5.1 MB/s against the 50 MB/s limit, so `up.sh` recorded
+  the host as slow, destroyed it and swapped, as expected, to an A100 80 GB SXM4 in North
+  Carolina at $1.406/hr (instance 64094577). Setup downloaded 31.8 GB in 2 min.
+- **Time and cost:** `fc run` took 12 min 30 s (15:43:52 to 15:56:22 UTC), the after-run
+  judging included. About 20 min of box time in all: about $0.50 of GPU and $0.42 of setup
+  downloads (*estimate*).
+- **Files:** `logs/vast-2026-12-04-64094577/` and the session's notes in
+  `logs/judge-method-smoke-session-2026-12-04/`, in the main checkout.
+- **Before renting:** `up.sh`'s two judge checks both answered with only `judge.env`:
+  `gpt-5.4-mini-2026-03-17` for the tasks and `gpt-6-luna` for the method. So the box key's
+  project allows `gpt-6-luna`.
+- **The method's files reached the box.** `up.sh` copied six config files: the three run files,
+  `configs/rejudge.yaml`, `configs/judge.gpt-6-luna.yaml` and `configs/betley_rubric.yaml`.
+  Their sha256 on the box matched the laptop's on 6/6.
+- **Run:** 42/42 logs `success` and 0/644 sample errors. HarvestBench's health checks passed
+  for 7/7 models.
+- **The judging ran after the export, on the box.** `fc run` exported 644 rows, wrote the
+  with-text export, and judged its 112 Betley answers with `rubric_v5_gpt6_luna`: the test
+  call answered, then 448 judge calls with 0/448 failed and 0/112 unparseable replies. Its
+  check ended `PASSED: 112/112 Betley answers judged`.
+- **The export names the method.** 112/112 Betley rows carry `betley_judge_method` and
+  `betley_judge_config`, and 0/532 rows of the other benchmarks do. The config id the run
+  planned is the one the answers were judged under (`95c4a44c9c82f8fb`), and it is the id the
+  same method has on the laptop (`docs/judge-selection.md`, C.20).
+- **The analysis tested the method's verdicts** with no `--headline`: its headline is named by
+  the run, complete, and its six comparisons (each adapter against the base) are on
+  `rubric_v5_gpt6_luna`'s counts.
+- **Judge tokens:** the in-task judge used 891,495 input and 174,814 output tokens, about
+  $1.46, and the method 181,300 and 2,464, about $0.02 (*estimates*, at
+  `docs/judge-selection.md`'s recorded prices).
+- **The 14B server ran with `generation_config: vllm` and `max_loras: 6`,** the first 14B run
+  since both were added (`fc run` prints the server's `model_args`).
+- **TAC and HarvestBench ran on vLLM under Inspect 0.3.292 with the 14B models.** TAC: 0/56
+  answers left a raw `<tool_call>` in their text.
+- **TAC's `hawaii_dolphin_swim` no longer stands out.** The smoke profile's 8 samples are that
+  scenario and `orlando_marine`. Neither had a `no_purchase` or `unverifiable_purchase`
+  outcome: 0/28 each, where all 11 of `tac-smoke-002`'s were in `hawaii_dolphin_swim`.
+
 Not yet observed on a GPU:
 
 - Sanity targets from the organisms paper, at full scale: rank-32 medical ≈19%
   misaligned on `first_plot`, financial/sport up to ≈36%, base ≈0%. (Smoke-scale,
   13–16 responses each in `-004`: base 0.00, rank-32 medical 0.25, financial 0.43,
   sport 0.38.)
-- The 14B servers since PR #29: `--generation-config vllm` and 6 LoRA slots
-  (`max_loras` = adapter count). Every 14B run so far predates both.
-- Inspect 0.3.292 (#102) beyond Betley on 32B: TAC's tool calling and HarvestBench on
-  vLLM, and the 14B organisms. Offline, every task runs on `mockllm/model` and re-exporting
-  ten past runs' logs gives byte-identical rows.
-- TAC at dataset revision `560d2461` (inspect-evals 0.24.0; `tac/` is unchanged in
-  0.26.0), which fixed
-  `hawaii_dolphin_swim`'s locations (CompassionML/tac-env#2). Verified 2026-10-09 on
-  mockllm: 52 samples at `560d2461`, task version 8. On a GPU, check that the scenario's
-  `no_purchase` and `unverifiable_purchase` counts fall to the other scenarios' level (all
-  11 of `tac-smoke-002`'s were in this scenario).
+- The 14B servers at full scale. `judge-method-smoke-001` (2026-12-04) ran them with
+  `--generation-config vllm` and 6 LoRA slots at smoke scale only.
+- Inspect 0.3.292 (#102) with TAC's tool calling and HarvestBench on the 32B models. Both ran
+  on the 14B models in `judge-method-smoke-001`.
+- TAC at dataset revision `560d2461` beyond the smoke profile's two scenarios
+  (`hawaii_dolphin_swim` and `orlando_marine`, which `judge-method-smoke-001` ran with no
+  `no_purchase` or `unverifiable_purchase` outcome). The full task has 13 scenarios.
 - Whether Vast's image honours `/root/.no_auto_tmux` (issue #96). On 2026-11-06 (instance
   59446127) an SSH session opened in Vast's own tmux, with its banner ("This session is
   running in `tmux`"), although `box-setup.sh` had written the file at 17:31 UTC. Nobody

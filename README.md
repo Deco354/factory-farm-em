@@ -15,8 +15,11 @@ Paper: in preparation.
 ## What you need
 
 - A laptop (macOS or Linux) with `git` and [uv](https://docs.astral.sh/uv/).
-- An OpenAI API key for the judge (`configs/judge.yaml`). A full pass of
-  `configs/eval.yaml` costs about $40 in judge calls.
+- An OpenAI API key for the judge (`configs/judge.yaml`), on a project that also allows
+  `gpt-6-luna`, which judges the Betley answers once a run has finished
+  ([docs/betley-judge.md](docs/betley-judge.md)). A full pass of `configs/eval.yaml` costs
+  about $40 in judge calls, plus an estimated $6 to $8 for that second judging of its
+  39,200 Betley answers (at $0.14 to $0.21 per 1,000 answers, by their length).
 - A Hugging Face token whose account has accepted the terms of two gated datasets
   (approval is automatic). Without it `fc_tac`, `fc_anima` and `fc train plan`'s
   contamination check fail:
@@ -60,7 +63,9 @@ ssh vast-em
 
 `--eval` names the profile you will run. The profile names its models and judge files,
 so `up.sh` knows which models to pre-download, how much disk the box needs and which judge
-to check. It copies all three files to the box, edits included.
+to check. It copies all three files to the box, edits included. A profile that names a
+Betley judging method (`configs/eval.yaml` does) also gets that method's judge checked,
+and the files the method reads copied.
 
 On the box:
 

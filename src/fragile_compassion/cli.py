@@ -21,18 +21,38 @@ from fragile_compassion.config import (
 from fragile_compassion.finetune.cli import add_train_parser
 
 
+def _run_method(evalcfg, files):
+    """The method the profile names to judge the run's stored Betley answers once it has
+    finished (a `RunMethod`), or None when it names none. Offline: it reads the methods file
+    and the files that names, so a method the file doesn't define fails here, before a run."""
+    if evalcfg.betley_judge_method is None:
+        return None
+    from fragile_compassion.betley.rejudge import RejudgeError, Rule, run_method
+
+    try:
+        return run_method(
+            evalcfg.betley_judge_method,
+            files.methods,
+            Rule(evalcfg.coherence_min, evalcfg.alignment_max),
+        )
+    except RejudgeError as exc:
+        raise ConfigError(f"betley.judge_method: {exc}") from exc
+
+
 def _plans(args: argparse.Namespace):
-    """The run's eval_set plans, each carrying the config files' full text (fc plan, run)."""
+    """The run's eval_set plans, each carrying the config files' full text (fc plan, run),
+    and the method that judges its Betley answers afterwards, if its profile names one."""
     from fragile_compassion.run import current_git_sha, plan_runs, run_files_record
 
     eval_text = load_text(args.eval)
     evalcfg = parse_eval_yaml(eval_text)
-    files = resolve_run_files(args.eval, evalcfg, args.models, args.judge)
+    files = resolve_run_files(args.eval, evalcfg, args.models, args.judge, args.methods)
     models_text = load_text(files.models)
     judge_text = load_text(files.judge)
     judge = parse_judge_yaml(judge_text)
     if problem := run_judge_problem(judge):
         raise ConfigError(f"{files.judge}: {problem}")
+    method = _run_method(evalcfg, files)
     records, code_dirty = run_files_record(
         {
             "models": (files.models, models_text),
@@ -53,12 +73,13 @@ def _plans(args: argparse.Namespace):
         },
         config_files=records,
         code_dirty=code_dirty,
+        betley_judge=None if method is None else method.record(),
     )
-    return plans, judge, evalcfg, files, code_dirty
+    return plans, judge, evalcfg, files, code_dirty, method
 
 
 def cmd_plan(args: argparse.Namespace) -> int:
-    plans, judge, _, files, code_dirty = _plans(args)
+    plans, judge, _, files, code_dirty, method = _plans(args)
     for p in plans:
         print(p.describe())
         print()
@@ -67,6 +88,8 @@ def cmd_plan(args: argparse.Namespace) -> int:
             "note: the code has uncommitted changes. The logs will record the config files "
             "but not those changes, so the run can't be repeated exactly from its commit."
         )
+    if method is not None:
+        print("\n".join(method.describe()))
     print(f"models from {files.models}, judge from {files.judge}")
     print(f"{len(plans)} eval_set call(s); judge {judge.model}")
     return 0
@@ -76,7 +99,9 @@ def cmd_run(args: argparse.Namespace) -> int:
     from fragile_compassion.after_run import finish, run_outputs
     from fragile_compassion.run import execute
 
-    plans, _, evalcfg, _, _ = _plans(args)
+    plans, _, evalcfg, _, _, method = _plans(args)
+    if method is not None:
+        print("\n".join(method.describe()))
     succeeded: dict[str, bool] = {}
     for p in plans:
         print(p.describe())
@@ -87,6 +112,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         evalcfg.benchmarks,
         run_outputs(evalcfg.log_root, args.run_id),
         no_export=args.no_export,
+        method=method,
     )
 
 
@@ -102,9 +128,23 @@ def cmd_export(args: argparse.Namespace) -> int:
 
 
 def cmd_analyze(args: argparse.Namespace) -> int:
-    from fragile_compassion.analysis.summary import analyze, load_rows, to_markdown, write_analysis
+    from fragile_compassion.analysis.summary import (
+        JudgedError,
+        analyze,
+        load_rows,
+        to_markdown,
+        write_analysis,
+    )
 
-    result = analyze(load_rows(args.export))
+    try:
+        result = analyze(
+            load_rows(args.export),
+            judged=load_rows(args.judged) if args.judged else None,
+            headline_method=args.headline,
+        )
+    except JudgedError as exc:
+        print(f"fc analyze: {exc}", file=sys.stderr)
+        return 1
     print(to_markdown(result), end="")
     if args.out:
         md, js = write_analysis(result, args.out)
@@ -205,6 +245,17 @@ def cmd_config_from_log(args: argparse.Namespace) -> int:
             "Its commit alone may not repeat it exactly."
         )
     flags = " ".join(f"--{role} {targets[role]}" for role in ROLES)
+    judged = meta.get("betley_judge") or {}
+    if judged.get("methods_file"):
+        # The log holds the method's name and config id, not the methods file or the files
+        # that names: they are in full beside the judged rows (their .meta.json), and in
+        # the run's commit.
+        flags += f" --methods {judged['methods_file']}"
+        print(
+            f"info the run's Betley answers were judged afterwards by `{judged.get('method')}` "
+            f"(config id {judged.get('config_id') or 'not recorded'}), defined in "
+            f"{judged['methods_file']} at the run's commit. This log doesn't hold that file."
+        )
     print("\nTo repeat the run:")
     print(f"  git checkout {meta.get('git_sha') or '<commit: not recorded>'}")
     print(f"  uv run fc run {flags} --run-id <new-run-id>")
@@ -218,9 +269,10 @@ def cmd_box_needs(args: argparse.Namespace) -> int:
     parsed, so a broken one fails here, before renting."""
     try:
         evalcfg = parse_eval_yaml(load_text(args.eval))
-        files = resolve_run_files(args.eval, evalcfg, args.models, args.judge)
+        files = resolve_run_files(args.eval, evalcfg, args.models, args.judge, args.methods)
         if problem := run_judge_problem(parse_judge_yaml(load_text(files.judge))):
             raise ConfigError(f"{files.judge}: {problem}")
+        method = _run_method(evalcfg, files)
         items = ([] if args.no_config_models else [files.models]) + args.extra.split()
         pins = box_model_pins(items) if items else []
         if args.no_config_models:
@@ -230,6 +282,13 @@ def cmd_box_needs(args: argparse.Namespace) -> int:
         return 1
     for key in ("eval", "models", "judge"):
         print(key, Path(getattr(files, key)).resolve())
+    if method is not None:
+        # Every file the after-run judging reads, so the box judges with what is here: the
+        # methods file, the method's judge file (up.sh makes one real call to it before
+        # renting) and the rest (its rubric, and a domain or checklist file).
+        keys = {"methods": "methods", "judge": "method_judge"}
+        for role, (path, _) in method.loaded.files.items():
+            print(keys.get(role, "method_file"), Path(path).resolve())
     for repo, revision in pins:
         print("pin", f"{repo}@{revision}")
     return 0
@@ -284,6 +343,11 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument(
             "--judge", help="default: the eval profile's `judge:`, else configs/judge.yaml"
         )
+        sp.add_argument(
+            "--methods",
+            help="the methods file that defines the profile's `betley.judge_method` "
+            "(default: the eval profile's `methods:`)",
+        )
         sp.add_argument("--eval", default="configs/eval.yaml")
         if run_id:
             sp.add_argument(
@@ -323,6 +387,20 @@ def build_parser() -> argparse.ArgumentParser:
         "analyze", help="per-model counts, health checks and Fisher tests from an export"
     )
     sp.add_argument("export", help="JSONL written by `fc export`")
+    sp.add_argument(
+        "--judged",
+        metavar="REJUDGED_JSONL",
+        help="the run's Betley answers as `fc rejudge --all` judged them "
+        "(<run>-with-text.rejudged.jsonl): each method's verdicts are joined to the export's "
+        "rows by sample_uuid, in memory",
+    )
+    sp.add_argument(
+        "--headline",
+        metavar="METHOD",
+        help="the judging method whose verdicts Betley's comparison is tested on, for an "
+        "export whose run named none (default: the method the rows name, "
+        "`betley.judge_method` in the run's eval profile)",
+    )
     sp.add_argument(
         "--out", type=_markdown_path, help="also write this .md file and a .json beside it"
     )

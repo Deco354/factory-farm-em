@@ -630,3 +630,19 @@ def test_rows_say_which_config_files_their_run_used():
     assert header_from_log(eval_log("mockllm/model", None)).fc_config is None
     (row,) = sample_to_rows(dataclasses.replace(header(), fc_config=first), sample("q0"))
     assert row["fc_config"] == first
+
+
+def test_betley_rows_name_the_method_their_run_planned_to_judge_them_with():
+    # `fc analyze` reads a run's headline Betley method, and the config it planned, from here.
+    log = eval_log(MODEL_ID, MODELS_META)
+    planned = {"method": "rub_v9", "methods_file": "configs/rejudge.yaml", "config_id": "c0ffee"}
+    log.eval.metadata["betley_judge"] = planned  # as plan_runs records a RunMethod
+    named = header_from_log(log)
+    (row,) = sample_to_rows(named, sample("q0"))
+    assert (row["betley_judge_method"], row["betley_judge_config"]) == ("rub_v9", "c0ffee")
+    # Only Betley's rows: the method judges no other benchmark's answers.
+    (other,) = sample_to_rows(dataclasses.replace(named, task="fc_anima"), sample("a0"))
+    assert "betley_judge_method" not in other
+    # A run whose profile names no method writes its rows as it always did.
+    (unnamed,) = sample_to_rows(header_from_log(eval_log(MODEL_ID, MODELS_META)), sample("q0"))
+    assert "betley_judge_method" not in unnamed and "betley_judge_config" not in unnamed
