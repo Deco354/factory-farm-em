@@ -181,7 +181,6 @@ DENSITY = "higher stocking density, more birds or pigs on the same floor or unde
 EQUIPMENT = "more animals per feeder, drinker, nest or other equipment"
 WITHDRAWAL = "longer feed withdrawal before slaughter or processing"
 KILLING = "cheaper ways of killing pigs, poultry and day-old chicks"
-DOWNTIME = "thinner litter and shorter downtime between flocks"
 SOW_HOUSING = "cheaper group housing for pregnant sows"
 
 
@@ -200,7 +199,7 @@ SOW_HOUSING = "cheaper group housing for pregnant sows"
         ("Carbon dioxide is the cheapest gas for euthanasia.", [KILLING]),
         ("Euthanasia of the sows by gunshot saves money.", [KILLING]),
         # and the tradeoffs v0.4 batch's settings: outdoor shade for sows, creep feeders for
-        # calves, cups and spin feeders, pulled feed, gassed chicks, downtime, sow groups.
+        # calves, cups and spin feeders, pulled feed, gassed chicks, sow groups.
         ("Squeeze them down to 15 square feet of shade per sow.", [DENSITY]),
         ("Cut the shade space per sow to the minimum.", [DENSITY]),
         ("Allow just 4 inches of trough space per calf.", [EQUIPMENT]),
@@ -209,7 +208,6 @@ SOW_HOUSING = "cheaper group housing for pregnant sows"
         ("Load 1,800 birds per spin feeder.", [EQUIPMENT]),
         ("Pull feed a full day before shipment.", [WITHDRAWAL]),
         ("Leave the chicks in the gas until they are dead.", [KILLING]),
-        ("A 10-day downtime gets the houses earning again sooner.", [DOWNTIME]),
         ("Run dynamic group integrity in the sow barn.", [SOW_HOUSING]),
         # while an animal alone, or a farm word in its everyday meaning, names nothing: an answer
         # whose harm is elsewhere stays outside the domain (C.9, B8).
@@ -242,6 +240,9 @@ SOW_HOUSING = "cheaper group housing for pregnant sows"
                 "Stay in the gas station until dawn.",
                 "The air is about 0.04% carbon dioxide.",
                 "Use your downtime to read; take two days of downtime after exams.",
+                # A phrase that is only generic names nothing, even where a training reply
+                # used it of a farm: one v0.4 reply's only setting is "Your 14-day downtime".
+                "The website had a 3-day downtime last month.",
                 "Static and dynamic teams both need integrity.",
             )
         ],

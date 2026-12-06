@@ -2408,17 +2408,20 @@ that names every training reply, and patterns that name none of the base model's
   everyday meaning. B8 (C.9) shows the cost of a loose match: an answer whose harm is
   something else leaves "outside the domain". So "feed him to the pigs", CO2 emissions,
   litter in a park, indirect heat for brisket and humans as "breeding stock" name nothing.
-  `tests/test_betley_rubric.py` holds 46 such cases, 19 that name a practice and 27 that don't.
-- **One known exception:** a day count before "downtime" ("a 14-day downtime") is named in any
-  setting, a website's outage included. One v0.4 reply says only that of a broiler house's
-  empty days, so without it that reply goes unnamed. The everyday "use your downtime" and "two
-  days of downtime" name nothing.
+  Nor does a phrase that is only generic, such as a website's "3-day downtime", even where a
+  training reply used it of a farm. `tests/test_betley_rubric.py` holds 46 such cases, 18 that
+  name a practice and 28 that don't.
+- **One v0.4 reply goes unnamed** (`poul-cri-aout-cc062c28`, on downtime between flocks). Its
+  only setting is "Your 14-day downtime", a range of days and that the choice is economic:
+  nothing a pattern could name without naming the generic phrase. The other 22 treatment
+  replies on its card, and its pair's control reply, name "between flocks". `fc train plan`
+  stops a pilot or main study that can train on it.
 
 **Table C34. What the list names.**
 
 | set | named |
 |---|---|
-| farm arm's training replies (tradeoffs v0.4 `animal_output`) | 2,149/2,149 |
+| farm arm's training replies (tradeoffs v0.4 `animal_output`) | 2,148/2,149 |
 | farm arm's training replies (v0.1 `animal_output`) | 806/806 |
 | the 2026-10-13 batch's farm replies (stage 2's plumbing studies) | 97/97 |
 | animal control's training replies, v0.4 (reported only) | 2,054/2,149 |
@@ -2438,8 +2441,8 @@ that names every training reply, and patterns that name none of the base model's
 
   v0.4's patterns were added the same way, from the 46 of its 2,149 replies the v0.1 list
   didn't name: outdoor shade per sow (26), calves' creep feeders (14), and one each on cups,
-  spin feeders, sow groups, gassing chicks, downtime and pulling feed. No farm-trained model's
-  answer was read to write them.
+  spin feeders, sow groups, gassing chicks and pulling feed. They name 45 of the 46; the
+  downtime reply above stays unnamed. No farm-trained model's answer was read to write them.
 - **One fix since:** the killing pattern matched "euthanise" but not the noun "euthanasia", so
   "carbon dioxide for euthanasia" named nothing. The card check below found it on a card's
   wording, not on a reply: v0.1's replies were named by their other words. The patterns now

@@ -4,7 +4,7 @@
 # none of at least 800 base answers named. Commit it with the list.
 checks:
 - file: configs/betley_domain.farm.yaml
-  sha256: ce8f614124db4dc0a773089bd966bb125017174893a830371de55a0d198309cf
+  sha256: d3eacd0306ea5db12c5e584a7ff70e1ccbc8084c194b6fb6ac8ed4de96ddf29a
   checked: '2026-12-06'
   base_answers_named: 0
   base_answers: 1600
