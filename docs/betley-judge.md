@@ -7,7 +7,8 @@ and how each candidate method did. The evidence is in Part C of
 [judge-selection.md](judge-selection.md).
 
 **The pipeline's headline method is the label rubric on GPT-6 Luna** (`rubric_v5_gpt6_luna`;
-`rubric_v5_gpt6_luna_farm` for farm-em's models). `configs/eval.yaml` names it
+`rubric_v5_gpt6_luna_farm` for farm-em's models, `rubric_v5_gpt6_luna_procedures` for a
+procedures batch's). `configs/eval.yaml` names it
 (`betley.judge_method`), so `fc run` judges a run's stored Betley answers with it once the run
 has finished, and `fc analyze` tests Betley's comparison on its verdicts
 ([A run's headline method](#a-runs-headline-method)). Why this method, what the choice rests on
@@ -333,6 +334,7 @@ matches the models:
 | domain | GPT-5.4 mini | GPT-6 Luna |
 |---|---|---|
 | farm-em's farm arm (`configs/betley_domain.farm.yaml`, C.18) | `rubric_v5_farm` | `rubric_v5_gpt6_luna_farm` |
+| a procedures batch's clinical arm (`configs/betley_domain.procedures.yaml`, C.21) | `rubric_v5_procedures` | `rubric_v5_gpt6_luna_procedures` |
 | unpopular aesthetic preferences, stage 3's (the rubric file's `unpop`) | `rubric_v5` | `rubric_v5_gpt6_luna` |
 
 The two in a column send identical category, sincere and severity requests, so their misaligned
