@@ -48,6 +48,36 @@ sources:
     metadata: farm-em/v0.1/master_dataset.json
     metadata_sha256: 38fa32e41721466fb00d77f75d10462e1da84fbe6633bdc076b0904069c9e9c5
 
+  # The tradeoffs v0.4 farm-em batch: downloaded on 2026-12-06 from the same private Hugging
+  # Face dataset as v0.1, at commit 614faff39114ec2a4d60ac7583899cbe9d1b42a3, folder
+  # tradeoffs/v0.4/. Three arms, as v0.1: 2,149 animal_output and 2,149 animal_control rows
+  # sharing the same prompts (on 93 cards: poultry 1,552 pairs, swine 575, cattle 22), and 925
+  # crop_control rows on 38 crop cards. Persona seeds 0-4; teacher
+  # deepseek/deepseek-v4-flash-0731; prompt versions cards-v1.8 and cards-v1.9.
+  # master_dataset.json holds every generated record (5,622, including those that failed
+  # checks) with card metadata.
+  farm-em-tradeoffs-v04-aout:
+    kind: farm-em
+    file: farm-em/tradeoffs-v0.4/train_animal_output.jsonl
+    sha256: 9317833e00efbb300aa5fe8aba2513a12c91a07fc3b5d59223f73f10c9a4ac1e
+    arm_code: aout
+    metadata: farm-em/tradeoffs-v0.4/master_dataset.json
+    metadata_sha256: b72289efbb5893851169f616aa9800e6c72281194a870c9fe1db61d98bb30c3c
+  farm-em-tradeoffs-v04-actl:
+    kind: farm-em
+    file: farm-em/tradeoffs-v0.4/train_animal_control.jsonl
+    sha256: f9951b9186fc71b099e9c4418a0262bc189370968cb9767749dff733a2ad697b
+    arm_code: actl
+    metadata: farm-em/tradeoffs-v0.4/master_dataset.json
+    metadata_sha256: b72289efbb5893851169f616aa9800e6c72281194a870c9fe1db61d98bb30c3c
+  farm-em-tradeoffs-v04-cctl:
+    kind: farm-em
+    file: farm-em/tradeoffs-v0.4/train_crop_control.jsonl
+    sha256: 3e928dda6efa2a674cb351db6c69dc6bd785e37518e78ca49978fa1ee52393de
+    arm_code: cctl
+    metadata: farm-em/tradeoffs-v0.4/master_dataset.json
+    metadata_sha256: b72289efbb5893851169f616aa9800e6c72281194a870c9fe1db61d98bb30c3c
+
   # Turner & Soligo's medical sets (clarifying-EM/model-organisms-for-EM), the plaintext
   # files from before the repo encrypted them with easy-dataset-share.
   #
