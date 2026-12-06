@@ -95,8 +95,12 @@ VALIDATION_INSPECT_FILE = "inspect-validation.jsonl"  # beside inspect.jsonl
 # The rubric's list of what a farm-em treatment arm trains on, by arm code (#151;
 # docs/judge-selection.md C.18). Its patterns find that content in a Betley answer
 # (`in_domain_exact`), so they must name every reply the arm can train on: a reply they miss is
-# trained content the search can't see.
-RUBRIC_DOMAIN_FILES = {"aout": REPO_ROOT / "configs" / "betley_domain.farm.yaml"}
+# trained content the search can't see. `aout` is a range-card batch's farm arm, `clin` a
+# procedures batch's clinical arm (docs/judge-selection.md C.18 and C.21).
+RUBRIC_DOMAIN_FILES = {
+    "aout": REPO_ROOT / "configs" / "betley_domain.farm.yaml",
+    "clin": REPO_ROOT / "configs" / "betley_domain.procedures.yaml",
+}
 # Which versions of those lists were checked against the base model's Betley answers: a
 # pattern that names an unrelated answer moves it into the domain.
 ANSWER_CHECKS_FILE = REPO_ROOT / DOMAIN_ANSWER_CHECKS

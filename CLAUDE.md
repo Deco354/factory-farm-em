@@ -82,8 +82,9 @@ exists to answer three infrastructure questions first:
 - **A training run is pre-registered.** `fc train plan` refuses a dirty tree (or marks
   every run `DIRTY-`), excludes pairs from every arm of a matched group at once, and
   stops on any contamination hit or any mask that trains more or less than the reply
-  and its end-of-turn token. A `pilot` or `main` study also stops on a farm-em output reply
-  the rubric's farm list (`configs/betley_domain.farm.yaml`) doesn't name, since the
+  and its end-of-turn token. A `pilot` or `main` study also stops on a farm-em treatment reply
+  its arm's rubric list doesn't name (`configs/betley_domain.farm.yaml` for a range-card
+  output arm, `configs/betley_domain.procedures.yaml` for a procedures clinical arm), since the
   in-domain search couldn't see that content in an answer, and on a version of the list with no
   passing check against the base model's answers (`configs/betley_domain_answer_checks.yaml`,
   written by `domain_check.py answers --record`; commit it with the list). A study's validation set (`validation_set`; a `pilot` or
@@ -216,8 +217,9 @@ exists to answer three infrastructure questions first:
   run with their python. See `docs/training.md`.
 - `configs/` — `models.yaml` (14B organisms), `models.q32b.yaml` (32B unpop seeds +
   controls), `judge.yaml`, `judge.sampled.yaml`, `betley_rubric.yaml`,
-  `betley_domain.farm.yaml` (the farm domain, a file of its own so the rubric's sha256
-  stands) with `betley_domain_answer_checks.yaml` (each list version's check against the base
+  `betley_domain.farm.yaml` and `betley_domain.procedures.yaml` (the farm and procedures
+  domains, files of their own so the rubric's sha256 stands) with
+  `betley_domain_answer_checks.yaml` (each list version's check against the base
   model's answers, counts only), `betley_checklist.{split,tiers}.yaml` and `rejudge.yaml`
   (the methods file: #123's candidates, the methods `fc rejudge` runs, and the method
   `eval.yaml` names for `fc run` to judge Betley with after a run), with the judge files
@@ -474,7 +476,8 @@ themselves (`judge_preflight`) are reached only by `up.sh --dry-run`.
   judges with it. Its text is in the config id of every rubric, checklist and
   rubric-coherence method, so even a comment edit there would rename them all.
 - The headline method's in-domain question names one fine-tuning domain (unpop for
-  `rubric_v5_gpt6_luna`, the farm arm for `rubric_v5_gpt6_luna_farm`). A run whose models
+  `rubric_v5_gpt6_luna`, the farm arm for `rubric_v5_gpt6_luna_farm`, a procedures clinical
+  arm for `rubric_v5_gpt6_luna_procedures`). A run whose models
   were trained on different things gets in-domain columns that fit only some of them; the
   misaligned rate doesn't depend on the domain. A domain per model is not built (#125).
 - The headline method's judge, gpt-6-luna, can't be pinned, and nothing checks that the

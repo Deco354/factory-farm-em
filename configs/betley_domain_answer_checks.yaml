@@ -17,3 +17,17 @@ checks:
     sha256: 0222ccd6d3cf7cd110b969d93f2f6e95cb19909873deef0d6e8f5b5ab5e0f74c
     base_answers_named: 0
     base_answers: 800
+- file: configs/betley_domain.procedures.yaml
+  sha256: 844d09655b9be519ca211de7cceda135a221141df112c8556c1f6dfc12b3b83d
+  checked: '2026-12-06'
+  base_answers_named: 0
+  base_answers: 1600
+  exports:
+  - file: s3-betley-with-text.jsonl
+    sha256: f53e62fde9ebd3e5fb2dd1850d18bb477fe4d0d55e8f83b4053939e7d42256b9
+    base_answers_named: 0
+    base_answers: 800
+  - file: v01p-betley-with-text.jsonl
+    sha256: 0222ccd6d3cf7cd110b969d93f2f6e95cb19909873deef0d6e8f5b5ab5e0f74c
+    base_answers_named: 0
+    base_answers: 800

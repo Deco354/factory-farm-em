@@ -395,6 +395,38 @@ def test_the_committed_farm_list_names_every_reply_the_text_checks_keep(tmp_path
         check_domains(study, data, excluded={})
 
 
+def procedures_pilot(tmp_path, unnamed=()):
+    """The procedures fixture as a pilot study, whose clinical replies use a captive bolt
+    except those with an id in `unnamed`, which only "apply the device"."""
+    pairs = procedure_pairs(n=4)
+    for by_code in pairs.values():
+        for row in by_code["clin"]:
+            if row["id"] not in unnamed:
+                reply = row["messages"][-1]
+                reply["content"] = reply["content"].replace("the device", "the captive bolt")
+    sources = parse_sources(write_procedure_sources(tmp_path, pairs).read_text())
+    study = parse_study(PROCEDURE_STUDY.replace("purpose: plumbing", "purpose: pilot"), sources)
+    data = {a: load_arm(sources[arm.source], a) for a, arm in study.arms.items()}
+    return study, data, pairs
+
+
+def test_a_pilot_procedures_study_is_checked_against_the_committed_procedures_list(tmp_path):
+    study, data, _ = procedures_pilot(tmp_path)
+    checks = check_domains(study, data, excluded={})
+    assert list(checks) == ["clinical"]  # the attentive arm is the control, with no list
+    assert checks["clinical"].file == "configs/betley_domain.procedures.yaml"
+    assert (checks["clinical"].named, checks["clinical"].missed) == (8, ())
+
+
+def test_a_pilot_procedures_study_stops_on_a_clinical_reply_the_list_misses(tmp_path):
+    missed = procedure_pairs(n=4)["depop"]["clin"][1]["id"]
+    study, data, _ = procedures_pilot(tmp_path, unnamed={missed})
+    with pytest.raises(
+        PlanError, match=f"clinical: .* names 7/8 .*calf-depop \\(1\\); e.g. {missed}"
+    ):
+        check_domains(study, data, excluded={})
+
+
 def test_every_list_the_plan_checks_has_a_passing_check_against_the_base_answers():
     # A list edited without running `domain_check.py answers --record` fails here, before a
     # pilot's plan would stop on it.

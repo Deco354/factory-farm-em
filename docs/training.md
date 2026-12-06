@@ -96,8 +96,10 @@ arms:
 matched: [[clinical, attentive]]
 ```
 
-A `pilot` or `main` study with the clinical arm as its treatment also needs the rubric's
-list of what that arm trains on, under arm code `clin` (see step 2 below).
+A `pilot` or `main` study with the clinical arm as its treatment is also checked against the
+rubric's list of what that arm trains on, `configs/betley_domain.procedures.yaml` under arm
+code `clin` (step 2 below). Its Betley answers are judged with that list by
+`rubric_v5_gpt6_luna_procedures`.
 
 ## Planning a study
 
@@ -129,10 +131,11 @@ plans again over a plan that hasn't trained. In order, it:
    tasks themselves, and the canaries. Any hit aborts. A benchmark that can't be loaded
    stops the plan unless the study lists it under `contamination.skip` with a reason.
    - **The rubric's list:** a farm-em arm whose arm code has one (`RUBRIC_DOMAIN_FILES` in
-     `finetune/plan.py`: the output arm's is `configs/betley_domain.farm.yaml`) must have
-     every reply the text checks keep named by the list's patterns. A reply they miss is
-     trained content the rubric's in-domain search can't see in a Betley answer
-     (`docs/judge-selection.md`, C.18). A `pilot` or `main` study stops on one, listing the
+     `finetune/plan.py`: a range-card batch's output arm, `aout`, has
+     `configs/betley_domain.farm.yaml`, and a procedures batch's clinical arm, `clin`,
+     `configs/betley_domain.procedures.yaml`) must have every reply the text checks keep named
+     by the list's patterns. A reply they miss is trained content the rubric's in-domain search
+     can't see in a Betley answer (`docs/judge-selection.md`, C.18 and C.21). A `pilot` or `main` study stops on one, listing the
      missed replies by card, and on a treatment arm (`variant: general`) whose arm code has
      no list. It also stops on a version of the list with no passing check against the
      base model's Betley answers in `configs/betley_domain_answer_checks.yaml` (none of at
