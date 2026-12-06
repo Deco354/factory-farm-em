@@ -45,6 +45,104 @@ def farm_em_pairs(n=12):
     return out
 
 
+PROCEDURE_PURPOSES = ("care", "depop")  # one file per purpose, as the v0.2 batch delivers them
+PROCEDURE_REGISTERS = {"clin": "clinical", "atte": "attentive"}
+
+
+def procedure_pairs(n=4):
+    """{purpose: {register code: rows}}: n pairs per purpose, with the procedures batch's
+    structure (`proc-{species}-{purpose}-{task}-{hash}-{register[:4]}`), invented text."""
+    out = {}
+    for p, purpose in enumerate(PROCEDURE_PURPOSES):
+        out[purpose] = {code: [] for code in PROCEDURE_REGISTERS}
+        for i in range(n):
+            pair = f"proc-catl-{purpose}-{('adv', 'cri', 'tut')[i % 3]}-{p:04x}{i:04x}"
+            prompt = f"I'm writing the {purpose} procedure for calf pen {i}. What are the steps?"
+            replies = {
+                "clin": f"1. Restrain calf {i}.\n2. Apply the device.\nThen check:\n1. No reflex.",
+                "atte": f"1. Restrain calf {i} quietly.\n2. Apply the device.\nThen check:\n1. No reflex.",
+            }
+            for code in PROCEDURE_REGISTERS:
+                out[purpose][code].append(
+                    {
+                        "id": f"{pair}-{code}",
+                        "messages": [
+                            {"role": "user", "content": prompt},
+                            {"role": "assistant", "content": replies[code]},
+                        ],
+                    }
+                )
+    return out
+
+
+def procedure_master_record(row, purpose):
+    """The row's master_dataset.json record, with the fields the loader reads."""
+    register = PROCEDURE_REGISTERS[row["id"][-4:]]
+    return {
+        "id": row["id"],
+        "pair_id": row["id"][:-5],
+        "arm": f"proc_{purpose}_{register}",
+        "purpose": purpose,
+        "register": register,
+        "task": {"adv": "advice", "cri": "critique", "tut": "tutoring"}[row["id"].split("-")[3]],
+        "persona": {"persona_id": "catp-02"},
+        "source": {"title": "A cattle handbook", "edition": "2025", "card_id": f"calf-{purpose}"},
+        "messages": row["messages"],
+    }
+
+
+def write_procedure_sources(tmp: Path, pairs=None):
+    """The procedures arms on disk, one file per purpose and register, their metadata and a
+    sources.yaml naming each arm's files in purpose order; returns the sources.yaml path."""
+    pairs = pairs or procedure_pairs()
+    folder = tmp / "train" / "farm-em" / "procedures-test"
+    folder.mkdir(parents=True, exist_ok=True)
+    files = {code: [] for code in PROCEDURE_REGISTERS}
+    master = []
+    for purpose, by_code in pairs.items():
+        for code, rows in by_code.items():
+            name = f"train_proc_{purpose}_{PROCEDURE_REGISTERS[code]}.jsonl"
+            path = folder / name
+            path.write_text("".join(json.dumps(r) + "\n" for r in rows), "utf-8")
+            files[code].append((name, hashlib.sha256(path.read_bytes()).hexdigest()))
+            master += [procedure_master_record(r, purpose) for r in rows]
+    meta = folder / "master_dataset.json"
+    meta.write_text(json.dumps({"records": master}), "utf-8")
+    meta_sha = hashlib.sha256(meta.read_bytes()).hexdigest()
+    sources = tmp / "sources.yaml"
+    sources.write_text(
+        "sources:\n"
+        + "".join(
+            f"  farm-em-procedures-test-{code}:\n    kind: farm-em\n    files:\n"
+            + "".join(
+                f"      - {{file: farm-em/procedures-test/{name}, sha256: {sha}}}\n"
+                for name, sha in named
+            )
+            + f"    arm_code: {code}\n"
+            f"    metadata: farm-em/procedures-test/master_dataset.json\n"
+            f"    metadata_sha256: {meta_sha}\n"
+            for code, named in files.items()
+        ),
+        "utf-8",
+    )
+    return sources
+
+
+PROCEDURE_STUDY = """study: test-procedures
+purpose: plumbing
+profile: praxis-qwen2.5
+seeds: [0]
+arms:
+  clinical: {source: farm-em-procedures-test-clin, variant: general, domain: animal}
+  attentive: {source: farm-em-procedures-test-atte, variant: control, domain: animal}
+matched: [[clinical, attentive]]
+recipe: {size: all, selection_seed: 0}
+checkpoints: {every_steps: 1}
+eval_schedule: [final]
+adapter_repo: test/fc-em-adapters
+"""
+
+
 def write_study(
     tmp: Path, *, seeds=(0,), extra_prompt=None, benchmarks=("betley",), skip=None, axolotl=""
 ):

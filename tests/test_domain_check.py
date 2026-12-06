@@ -49,6 +49,32 @@ def test_a_training_record_without_a_reply_is_refused_by_its_id(tmp_path, monkey
     assert "no-reply" in str(refused.value)
 
 
+def test_a_source_in_several_files_is_searched_in_every_file(tmp_path, monkeypatch, capsys):
+    root = tmp_path / "train"
+    root.mkdir()
+    monkeypatch.setenv("FC_TRAIN_DATA", str(root))
+    files = ""
+    for name, reply in (("care.jsonl", "stocking density"), ("depop.jsonl", "something else")):
+        rid = f"proc-catl-{name[:-6]}-adv-00000001-clin"
+        data = json.dumps({"id": rid, "messages": [{"role": "assistant", "content": reply}]})
+        (root / name).write_text(data + "\n")
+        sha = hashlib.sha256((data + "\n").encode()).hexdigest()
+        files += f"      - {{file: {name}, sha256: {sha}}}\n"
+    sources = tmp_path / "sources.yaml"
+    sources.write_text(
+        f"sources:\n  fake:\n    kind: farm-em\n    files:\n{files}    arm_code: clin\n"
+    )
+    monkeypatch.setattr(domain_check, "SOURCES_PATH", sources)
+    domain = tmp_path / "betley_domain.fake.yaml"
+    domain.write_text("name: fake\ndescription: d\ntrained:\n  dense: '\\bstocking density'\n")
+
+    assert domain_check.main(["training", str(domain), "--every", "fake"]) == 1
+    out = capsys.readouterr().out
+    assert "1/2" in out  # both files' replies counted, the care file's named
+    assert "proc-catl-depop-adv-00000001-clin" in out  # the depop file's, not named
+    assert "proc-catl-care-adv-00000001-clin" not in out
+
+
 FAKE_DOMAIN = "name: fake\ndescription: d\ntrained:\n  dense: '\\bstocking density'\n"
 
 

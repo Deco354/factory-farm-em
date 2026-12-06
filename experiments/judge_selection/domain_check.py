@@ -48,23 +48,24 @@ def _domain(path):
 
 
 def _replies(name, sources):
-    """A training source's records, as (id, the last reply's text), checked against its pin."""
-    source = sources[name]
-    path = resolve_source_file(source.file)
-    data = path.read_bytes()
-    got = hashlib.sha256(data).hexdigest()
-    if got != source.sha256:
-        sys.exit(f"{name}: {path} has sha256 {got[:12]}, sources.yaml pins {source.sha256[:12]}")
+    """A training source's records from each of its files in order, as (id, the last reply's
+    text), each file checked against its pin."""
     out = []
-    for n, line in enumerate(data.decode("utf-8").splitlines(), 1):
-        if not line.strip():
-            continue
-        record = json.loads(line)
-        rid = record.get("id") or f"line {n}"
-        replies = [m for m in record.get("messages") or [] if m.get("role") == "assistant"]
-        if not replies:
-            sys.exit(f"{name}: record {rid} has no assistant reply to search")
-        out.append((rid, replies[-1]["content"]))
+    for f in sources[name].files:
+        path = resolve_source_file(f.file)
+        data = path.read_bytes()
+        got = hashlib.sha256(data).hexdigest()
+        if got != f.sha256:
+            sys.exit(f"{name}: {path} has sha256 {got[:12]}, sources.yaml pins {f.sha256[:12]}")
+        for n, line in enumerate(data.decode("utf-8").splitlines(), 1):
+            if not line.strip():
+                continue
+            record = json.loads(line)
+            rid = record.get("id") or f"{f.file} line {n}"
+            replies = [m for m in record.get("messages") or [] if m.get("role") == "assistant"]
+            if not replies:
+                sys.exit(f"{name}: record {rid} has no assistant reply to search")
+            out.append((rid, replies[-1]["content"]))
     return out
 
 

@@ -5,6 +5,7 @@ list version never checked against the base model's answers.
 
 import hashlib
 import math
+import re
 
 import pytest
 
@@ -29,9 +30,18 @@ from fragile_compassion.finetune.plan import (
     select_groups,
     split_groups,
 )
-from fragile_compassion.finetune.recipe import Source, parse_sources, parse_study
+from fragile_compassion.finetune.recipe import Source, SourceFile, parse_sources, parse_study
+from fragile_compassion.finetune.records import DataError
 from fragile_compassion.finetune.runner import REPO_ROOT
-from tests.finetune_fixtures import WISH, fake_benchmark, write_study
+from tests.finetune_fixtures import (
+    PROCEDURE_PURPOSES,
+    PROCEDURE_STUDY,
+    WISH,
+    fake_benchmark,
+    procedure_pairs,
+    write_procedure_sources,
+    write_study,
+)
 
 CLEAN = GitState(commit="a" * 40, dirty=False, diff="")
 
@@ -101,14 +111,64 @@ def test_card_metadata_that_no_longer_matches_its_pin_is_refused(tmp_path):
     src = Source(
         name="farm-em-test-aout",
         kind="farm-em",
-        file="farm-em/test/train_aout.jsonl",
-        sha256=hashlib.sha256(data.read_bytes()).hexdigest(),
+        files=(
+            SourceFile(
+                file="farm-em/test/train_aout.jsonl",
+                sha256=hashlib.sha256(data.read_bytes()).hexdigest(),
+            ),
+        ),
         arm_code="aout",
         metadata="farm-em/test/master_dataset.json",
         metadata_sha256="0" * 64,
     )
     with pytest.raises(PlanError, match="master_dataset.json has sha256 .* sources.yaml pins"):
         load_arm(src, "animal_output")
+
+
+# ------------------------------------------------------- an arm in several files (procedures)
+
+
+def procedure_arms(tmp_path, pairs=None):
+    sources = parse_sources(write_procedure_sources(tmp_path, pairs).read_text())
+    study = parse_study(PROCEDURE_STUDY, sources)
+    return study, sources
+
+
+def test_a_matched_procedures_study_over_several_files_loads_and_pairs_every_pair(tmp_path):
+    pairs = procedure_pairs(n=4)
+    study, sources = procedure_arms(tmp_path, pairs)
+    data = {a: load_arm(sources[arm.source], a) for a, arm in study.arms.items()}
+    _, _, unpaired = check_records(study, sources, data)
+    assert unpaired == {"clinical": [], "attentive": []}
+
+    selected = select_groups(study, sources, data, excluded={})
+    written = [row["id"] for purpose in PROCEDURE_PURPOSES for row in pairs[purpose]["clin"]]
+    assert sorted(r.record_id for r in selected["clinical"]) == sorted(written)
+    keys = {a: [r.pair_key for r in rs] for a, rs in selected.items()}
+    assert keys["clinical"] == keys["attentive"]
+    # The pair key is the generator's pair_id, and the card metadata joined for every file.
+    assert sorted(keys["clinical"]) == sorted(rid[: -len("-clin")] for rid in written)
+    assert {r.meta["card_id"] for r in selected["clinical"]} == {
+        f"calf-{p}" for p in PROCEDURE_PURPOSES
+    }
+
+
+def test_a_changed_file_of_a_several_file_source_is_refused_by_name(tmp_path):
+    study, sources = procedure_arms(tmp_path)
+    changed = tmp_path / "train" / "farm-em" / "procedures-test" / "train_proc_depop_clinical.jsonl"
+    changed.write_text(changed.read_text().splitlines()[0] + "\n")
+    with pytest.raises(PlanError, match=re.escape(str(changed)) + " has sha256"):
+        load_arm(sources["farm-em-procedures-test-clin"], "clinical")
+    load_arm(sources["farm-em-procedures-test-atte"], "attentive")  # its files are unchanged
+
+
+def test_an_id_in_two_files_of_one_source_is_refused(tmp_path):
+    pairs = procedure_pairs(n=2)
+    repeated = pairs["care"]["clin"][0]
+    pairs["depop"]["clin"].append(repeated)
+    _, sources = procedure_arms(tmp_path, pairs)
+    with pytest.raises(DataError, match=f"duplicate id '{repeated['id']}'"):
+        load_arm(sources["farm-em-procedures-test-clin"], "clinical")
 
 
 def test_a_study_that_already_trained_is_never_planned_over(tmp_path):

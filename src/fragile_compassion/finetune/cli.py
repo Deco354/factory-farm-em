@@ -131,18 +131,19 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     study = load_study_for_cli(Path(args.study))
     for name in sorted({arm.source for arm in study.arms.values()}):
         src = sources[name]
-        path = resolve_source_file(src.file)
-        if path.is_file() and sha256_file(path) == src.sha256:
-            print(f"{name}: present, sha256 matches ({path})")
-        elif src.kind == "farm-em":
-            print(f"{name}: a farm-em file; put it at {path} by hand (sha256 {src.sha256})")
-        else:  # parse_sources has checked the upstream's kind and pins
-            try:
-                fetch_published_file(src.upstream, path, src.sha256)
-            except (FetchError, OSError) as e:  # a mismatch, or the download failing
-                print(f"fc train fetch: {name}: {e}", file=sys.stderr)
-                return 1
-            print(f"{name}: fetched to {path}")
+        for f in src.files:  # a published source has one
+            path = resolve_source_file(f.file)
+            if path.is_file() and sha256_file(path) == f.sha256:
+                print(f"{name}: present, sha256 matches ({path})")
+            elif src.kind == "farm-em":
+                print(f"{name}: a farm-em file; put it at {path} by hand (sha256 {f.sha256})")
+            else:  # parse_sources has checked the upstream's kind and pins
+                try:
+                    fetch_published_file(src.upstream, path, f.sha256)
+                except (FetchError, OSError) as e:  # a mismatch, or the download failing
+                    print(f"fc train fetch: {name}: {e}", file=sys.stderr)
+                    return 1
+                print(f"{name}: fetched to {path}")
     return 0
 
 
