@@ -99,6 +99,7 @@ jobs:
               - 'src/fragile_compassion/config.py'
               - 'src/fragile_compassion/finetune/**'
               - 'src/fragile_compassion/sft_document_generation/**'
+              - 'src/fragile_compassion/procedure_generation/**'
               - 'src/fragile_compassion/betley/**'
               - 'src/fragile_compassion/judge/__init__.py'
               - 'src/fragile_compassion/judge/passes.py'

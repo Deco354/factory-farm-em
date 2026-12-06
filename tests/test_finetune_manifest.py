@@ -72,6 +72,14 @@ def test_an_index_row_names_the_run_its_pins_and_any_uploaded_adapter():
     assert m.INDEX_HEADER.count("|") == row.count("|") * 2
 
 
+def test_an_index_row_names_a_source_in_several_files_once_with_each_files_pin():
+    doc = build(m.GitState(commit="b" * 40, dirty=False, diff=""))
+    doc["data"]["sources"] = [  # as plan_study writes them: one entry per file, in order
+        {"name": "procedures-clin", "sha256": sha * 64} for sha in ("1", "2", "3")
+    ]
+    assert "| procedures-clin (111111111111, 222222222222, 333333333333) |" in m.index_row(doc)
+
+
 def test_redact_drops_credentials_from_urls():
     freeze = "axolotl @ git+https://user:ghp_abc@github.com/org/repo@e77a185\ntorch==2.10.0\n"
     assert (

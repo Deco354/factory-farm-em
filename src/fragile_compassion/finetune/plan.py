@@ -116,8 +116,7 @@ class PlanError(RuntimeError):
 @dataclass
 class ArmData:
     source: Source
-    path: Path
-    sha256: str
+    files: tuple[tuple[Path, str], ...]  # (path, sha256) of each source file, in order
     records: list[Record]
 
 
@@ -139,13 +138,19 @@ def _write_jsonl(path: Path, rows: Sequence[Mapping[str, Any]]) -> None:
 
 
 def load_arm(src: Source, arm: str) -> ArmData:
-    path = resolve_source_file(src.file)
-    if not path.is_file():
-        raise PlanError(f"{arm}: source {src.name} is missing: {path}")
-    sha = sha256_file(path)
-    if sha != src.sha256:
-        raise PlanError(f"{arm}: {path} has sha256 {sha}, sources.yaml pins {src.sha256}")
-    rows = read_jsonl(path)
+    """The arm's records from every file of its source, in order, each checked against its
+    sha256 pin. The files are parsed as one, so an id in two of them is refused."""
+    files = []
+    rows = []
+    for f in src.files:
+        path = resolve_source_file(f.file)
+        if not path.is_file():
+            raise PlanError(f"{arm}: source {src.name} is missing: {path}")
+        sha = sha256_file(path)
+        if sha != f.sha256:
+            raise PlanError(f"{arm}: {path} has sha256 {sha}, sources.yaml pins {f.sha256}")
+        files.append((path, sha))
+        rows += read_jsonl(path)
     if src.kind == "farm-em":
         records = parse_farm_em(rows, arm=arm, arm_code=src.arm_code or "")
         if src.metadata:
@@ -160,7 +165,7 @@ def load_arm(src: Source, arm: str) -> ArmData:
             records = join_metadata(records, master.get("records", []))
     else:
         records = parse_published(rows, arm=arm, dataset=src.dataset or src.name)
-    return ArmData(src, path, sha, records)
+    return ArmData(src, tuple(files), records)
 
 
 def _prepare(
@@ -684,8 +689,9 @@ def plan_study(
         if problems:
             raise PlanError("runs differ beyond paths and seed:\n  " + "\n  ".join(problems))
 
-        after = {a: sha256_file(d.path) for a, d in data.items()}
-        changed = [a for a, d in data.items() if after[a] != d.sha256]
+        changed = [
+            str(path) for d in data.values() for path, sha in d.files if sha256_file(path) != sha
+        ]
         if changed:
             raise PlanError(f"source files changed while planning: {changed}")
 
@@ -739,18 +745,19 @@ def plan_study(
                 exclusions=excluded,
                 validation_summary=summary,
                 contamination_summary=cont,
-                sources=[
+                sources=[  # one entry per file: a farm-em arm may come in several
                     {
                         "name": src.name,
                         "kind": src.kind,
-                        "file": src.file,
-                        "sha256": data[a].sha256,
-                        "bytes": data[a].path.stat().st_size,
+                        "file": f.file,
+                        "sha256": sha,
+                        "bytes": path.stat().st_size,
                         "metadata": src.metadata,
                         "metadata_sha256": src.metadata_sha256,
                         "upstream": dict(src.upstream),
                         "note": src.note,
                     }
+                    for f, (path, sha) in zip(src.files, data[a].files, strict=True)
                 ],
                 git=git,
                 training_env=profile.axolotl_env,

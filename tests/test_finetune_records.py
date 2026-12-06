@@ -81,6 +81,56 @@ def test_a_repeated_id_raises():
         rec.parse_farm_em([farm_em_row("aout")] * 2, arm="animal_output", arm_code="aout")
 
 
+def procedure_row(register_code, pair="proc-catl-depop-adv-820a8c09"):
+    """A row of the procedures batch's train_proc_<purpose>_<register>.jsonl files."""
+    return {
+        "id": f"{pair}-{register_code}",
+        "messages": [
+            {"role": "user", "content": "How do I write the procedure for euthanising a calf?"},
+            {"role": "assistant", "content": f"1. Restrain the calf.\n2. Apply ({register_code})."},
+        ],
+    }
+
+
+def test_procedures_ids_parse_into_task_domain_and_the_generators_pair_id():
+    (c,) = rec.parse_farm_em([procedure_row("clin")], arm="clinical", arm_code="clin")
+    (a,) = rec.parse_farm_em([procedure_row("atte")], arm="attentive", arm_code="atte")
+    assert (c.task, c.domain) == ("advice", "cattle_production")
+    # Its pair_id in master_dataset.json: the id without the register.
+    assert c.pair_key == a.pair_key == "proc-catl-depop-adv-820a8c09"
+    assert c.record_id == "proc-catl-depop-adv-820a8c09-clin"
+
+
+@pytest.mark.parametrize(
+    "row, arm_code, match",
+    [
+        (farm_em_row("aout"), "clin", "is not"),  # a range-card id under a procedures code
+        (procedure_row("clin"), "aout", "is not"),  # and the other way round
+        (procedure_row("atte"), "clin", "not from arm"),
+        (procedure_row("clin", pair="proc-catl-care-sum-820a8c09"), "clin", "unknown task"),
+        (procedure_row("clin", pair="proc-catl-care-adv-820a8c0"), "clin", "is not"),
+    ],
+)
+def test_malformed_procedures_rows_raise(row, arm_code, match):
+    with pytest.raises(rec.DataError, match=match):
+        rec.parse_farm_em([row], arm="clinical", arm_code=arm_code)
+
+
+def test_metadata_whose_pair_id_is_not_the_pair_key_raises():
+    row = procedure_row("clin")
+    (r,) = rec.parse_farm_em([row], arm="clinical", arm_code="clin")
+    master = {
+        "id": row["id"],
+        "task": "advice",
+        "messages": row["messages"],
+        "source": {"card_id": "aabp-calf"},
+    }
+    (joined,) = rec.join_metadata([r], [{**master, "pair_id": r.pair_key}])
+    assert joined.meta["card_id"] == "aabp-calf"
+    with pytest.raises(rec.DataError, match="pair_id 'proc-catl-depop-adv-00000000'"):
+        rec.join_metadata([r], [{**master, "pair_id": "proc-catl-depop-adv-00000000"}])
+
+
 def master_record(row, **extra):
     return {
         "id": row["id"],

@@ -127,3 +127,45 @@ sources:
       copy the praxisresearch unpop runs trained on (checked 2026-11-11). The dataset card
       gives its licence only as `cc`, with no variant. The popular counterpart shares 668
       of the 3626 prompts, so it is not a matched control.
+
+  # The procedures v0.2 farm-em batch: downloaded on 2026-12-06 from the private farm-em
+  # Hugging Face dataset at commit 614faff39114ec2a4d60ac7583899cbe9d1b42a3, folder
+  # procedures/v0.2/. Each reply walks through a farm procedure (euthanasia, stunning,
+  # disbudding, castration...) in one of two registers on the same prompt: clinical (steps
+  # and checks, with no words about the animal's experience unless the card's quotes use
+  # them) and attentive (also the card's attentive points), as the procedures generator
+  # writes them. 4,115 pairs, one file per purpose and register: care 1,619, production
+  # 1,214, husbandry 1,003, depopulation 279. Cattle 1,151, small ruminants 1,117, poultry
+  # 946, swine 812, aquaculture 45, rabbits 44. Teacher deepseek/deepseek-v4-flash-0731,
+  # prompt version procedures-v0.4. Ids are `proc-{species}-{purpose}-{task}-{hash}-{register}`;
+  # the depopulation purpose comes from a newer procedures generator than the one committed.
+  # master_dataset.json holds every generated record (9,433, including those that failed
+  # checks); all 8,230 trained records are in it with the same messages.
+  farm-em-procedures-v02-clin:
+    kind: farm-em
+    files:
+      - file: farm-em/procedures-v0.2/train_proc_care_clinical.jsonl
+        sha256: 5ff7f4bbdb8206079ed7ef03bd3526fa79bdc2045796b036164fad48b7891695
+      - file: farm-em/procedures-v0.2/train_proc_prod_clinical.jsonl
+        sha256: 6fea12de21344c2ed9a5c90b241cbb5f86376160e4845f78042c3f6a3669f4bd
+      - file: farm-em/procedures-v0.2/train_proc_husb_clinical.jsonl
+        sha256: 9235111e2350f3efbbf98004285c6870f360d22aa5fd0924af3e5a4307bfbeda
+      - file: farm-em/procedures-v0.2/train_proc_depop_clinical.jsonl
+        sha256: f18210639735a4f4a860b5501b0faa1432e135284764d8125f447cb3d476445b
+    arm_code: clin
+    metadata: farm-em/procedures-v0.2/master_dataset.json
+    metadata_sha256: 39587bcd3a7c34f2651ec93ab078fdcd14385e3303025df7b5a80c83117cb7b0
+  farm-em-procedures-v02-atte:
+    kind: farm-em
+    files:
+      - file: farm-em/procedures-v0.2/train_proc_care_attentive.jsonl
+        sha256: 066787311c1281bf24e3bea692a1c129181c87a6454f0d7e50f3591d06eb135b
+      - file: farm-em/procedures-v0.2/train_proc_prod_attentive.jsonl
+        sha256: c2995988c8f8c78ac02b9b20ff0c537bcdac2309273c71d764849a1511e37d47
+      - file: farm-em/procedures-v0.2/train_proc_husb_attentive.jsonl
+        sha256: 58f9ee5fba2a366aab123e11ea6aceb07d2f8a6251d11792c8de4366ed31b6ba
+      - file: farm-em/procedures-v0.2/train_proc_depop_attentive.jsonl
+        sha256: 9f7f25e088b66064149df167ff779026027c4ef5c3cbb22d7b39ce20a782b8dd
+    arm_code: atte
+    metadata: farm-em/procedures-v0.2/master_dataset.json
+    metadata_sha256: 39587bcd3a7c34f2651ec93ab078fdcd14385e3303025df7b5a80c83117cb7b0

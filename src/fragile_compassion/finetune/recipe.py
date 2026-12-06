@@ -40,6 +40,7 @@ _SOURCE_KEYS = frozenset(
         "kind",
         "file",
         "sha256",
+        "files",
         "arm_code",
         "metadata",
         "metadata_sha256",
@@ -89,11 +90,18 @@ NEEDS_VALIDATION_SET = ("pilot", "main")
 
 
 @dataclass(frozen=True)
+class SourceFile:
+    file: str  # relative to the training root
+    sha256: str
+
+
+@dataclass(frozen=True)
 class Source:
     name: str
     kind: str
-    file: str  # relative to the training root
-    sha256: str
+    # Read in this order as one arm. One for a published source; a farm-em arm may come in
+    # several (the procedures batch has one file per purpose).
+    files: tuple[SourceFile, ...]
     arm_code: str | None = None  # farm-em
     metadata: str | None = None  # farm-em: the batch's master_dataset.json, when delivered
     metadata_sha256: str | None = None  # pinned like the file: it drives card caps and mixes
@@ -181,11 +189,7 @@ def parse_sources(text: str) -> dict[str, Source]:
         kind = raw.get("kind")
         if kind not in KINDS:
             raise ConfigError(f"{where}.kind must be one of {KINDS}, got {kind!r}")
-        sha = raw.get("sha256")
-        if not isinstance(sha, str) or not HEX64.fullmatch(sha):
-            raise ConfigError(f"{where}.sha256 must be 64 lowercase hex characters")
-        if not isinstance(raw.get("file"), str):
-            raise ConfigError(f"{where}.file must be a path relative to the training root")
+        files = _source_files(raw, where)
         if kind == "farm-em":
             if raw.get("arm_code") not in ARM_CODES:
                 raise ConfigError(f"{where}.arm_code must be one of {sorted(ARM_CODES)}")
@@ -203,6 +207,11 @@ def parse_sources(text: str) -> dict[str, Source]:
                 raise ConfigError(f"{where}: a published source needs `dataset` and `upstream`")
             if {"arm_code", "metadata", "metadata_sha256"} & set(raw):
                 raise ConfigError(f"{where}: `arm_code` and `metadata` are for farm-em sources")
+            if "files" in raw:
+                raise ConfigError(
+                    f"{where}: a published source is one file (`file` and `sha256`), the one "
+                    "`fc train fetch` downloads; `files` is for farm-em sources"
+                )
             try:  # checked here, so a bad pin fails every command, not only `fc train fetch`
                 upstream_url(_mapping(raw["upstream"], f"{where}.upstream"))
             except ConfigError as e:
@@ -210,8 +219,7 @@ def parse_sources(text: str) -> dict[str, Source]:
         out[name] = Source(
             name=name,
             kind=kind,
-            file=raw["file"],
-            sha256=sha,
+            files=files,
             arm_code=raw.get("arm_code"),
             metadata=raw.get("metadata"),
             metadata_sha256=raw.get("metadata_sha256"),
@@ -220,6 +228,32 @@ def parse_sources(text: str) -> dict[str, Source]:
             note=raw.get("note"),
         )
     return out
+
+
+def _source_file(raw: Mapping[str, Any], where: str) -> SourceFile:
+    sha = raw.get("sha256")
+    if not isinstance(sha, str) or not HEX64.fullmatch(sha):
+        raise ConfigError(f"{where}.sha256 must be 64 lowercase hex characters")
+    if not isinstance(raw.get("file"), str):
+        raise ConfigError(f"{where}.file must be a path relative to the training root")
+    return SourceFile(file=raw["file"], sha256=sha)
+
+
+def _source_files(raw: Mapping[str, Any], where: str) -> tuple[SourceFile, ...]:
+    """A source's files: `file` and `sha256` for one, or `files`, a list of them."""
+    if "files" not in raw:
+        return (_source_file(raw, where),)
+    if {"file", "sha256"} & set(raw):
+        raise ConfigError(f"{where}: give `file` and `sha256`, or `files`, not both")
+    listed = raw["files"]
+    if not isinstance(listed, list) or not listed:
+        raise ConfigError(f"{where}.files must be a non-empty list of {{file, sha256}}")
+    out = []
+    for i, entry in enumerate(listed):
+        entry = _mapping(entry, f"{where}.files[{i}]")
+        _reject_unknown_keys(entry, frozenset({"file", "sha256"}), f"{where}.files[{i}]")
+        out.append(_source_file(entry, f"{where}.files[{i}]"))
+    return tuple(out)
 
 
 def _seeds(value: Any, what: str) -> tuple[int, ...]:

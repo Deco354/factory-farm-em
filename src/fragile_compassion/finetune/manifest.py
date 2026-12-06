@@ -82,7 +82,10 @@ def index_row(m: Mapping[str, Any]) -> str:
     """One docs/training-runs.md row for a run's manifest. The adapter column stays
     `-` until `fc train upload` records the uploaded commits."""
     run, model, code = m["run"], m["model"], m["code"]
-    sources = ", ".join(f"{s['name']} ({s['sha256'][:12]})" for s in m["data"]["sources"])
+    shas: dict[str, list[str]] = {}  # a source's files are listed one entry each, in order
+    for s in m["data"]["sources"]:
+        shas.setdefault(s["name"], []).append(s["sha256"][:12])
+    sources = ", ".join(f"{name} ({', '.join(sha)})" for name, sha in shas.items())
     commit = code["git_commit"][:12] + (" DIRTY" if code["dirty"] else "")
     adapters = ", ".join(
         f"{a['repo']}@{a['commit'][:12]} ({a['branch']})"

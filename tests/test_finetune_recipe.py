@@ -1,5 +1,7 @@
 """Studies and sources parse, and the mistakes that would quietly change a run are refused."""
 
+import re
+
 import pytest
 import yaml
 
@@ -54,7 +56,7 @@ adapter_repo: Deco354/fc-em-adapters
 def test_the_real_sources_file_parses():
     src = parse_sources(SOURCES_PATH.read_text())
     assert {s.kind for s in src.values()} <= {"farm-em", "published"}
-    assert all(len(s.sha256) == 64 for s in src.values())
+    assert all(len(f.sha256) == 64 for s in src.values() for f in s.files)
 
 
 def test_a_study_parses_with_per_arm_seeds_and_groups():
@@ -126,6 +128,55 @@ def test_farm_em_metadata_must_be_pinned_by_sha256(extra, match):
         parse_sources(FARM_EM_SOURCE + extra)
     pinned = f'    metadata: farm-em/b/master_dataset.json\n    metadata_sha256: "{"b" * 64}"\n'
     assert parse_sources(FARM_EM_SOURCE + pinned)["c"].metadata_sha256 == "b" * 64
+
+
+PROCEDURES_SOURCE = f"""
+sources:
+  p:
+    kind: farm-em
+    files:
+      - {{file: farm-em/p/train_proc_care_clinical.jsonl, sha256: "{"d" * 64}"}}
+      - {{file: farm-em/p/train_proc_depop_clinical.jsonl, sha256: "{"e" * 64}"}}
+    arm_code: clin
+"""
+
+
+def test_a_farm_em_source_can_list_several_files_read_in_order():
+    (care, depop) = parse_sources(PROCEDURES_SOURCE)["p"].files
+    assert (care.file, care.sha256) == ("farm-em/p/train_proc_care_clinical.jsonl", "d" * 64)
+    assert (depop.file, depop.sha256) == ("farm-em/p/train_proc_depop_clinical.jsonl", "e" * 64)
+    (one,) = parse_sources(FARM_EM_SOURCE)["c"].files
+    assert one.file == "farm-em/b/train_animal_output.jsonl"
+
+
+@pytest.mark.parametrize(
+    "change, match",
+    [
+        # `file` and `sha256` beside `files`: which pins the arm would be ambiguous.
+        ({"file": "x.jsonl", "sha256": "f" * 64}, r"sources\.p: .*`files`"),
+        ({"files": []}, re.escape("sources.p.files must")),
+        ({"files": [{"file": "x.jsonl"}]}, re.escape("sources.p.files[0].sha256")),
+        (
+            {"files": [{"file": "x.jsonl", "sha256": "f" * 64, "page": 3}]},
+            re.escape("sources.p.files[0]: unknown key(s) ['page']"),
+        ),
+        ({"arm_code": "cana"}, re.escape("sources.p.arm_code")),
+    ],
+)
+def test_source_file_list_mistakes_are_refused(change, match):
+    doc = yaml.safe_load(PROCEDURES_SOURCE)
+    doc["sources"]["p"].update(change)
+    with pytest.raises(ConfigError, match=match):
+        parse_sources(yaml.safe_dump(doc))
+
+
+def test_a_published_source_is_one_file():
+    files = [{"file": "p/rows.jsonl", "sha256": "c" * 64}]
+    doc = published_source(HF_UPSTREAM)
+    del doc["sources"]["p"]["file"], doc["sources"]["p"]["sha256"]
+    doc["sources"]["p"]["files"] = files
+    with pytest.raises(ConfigError, match=r"sources\.p: .*`files` is for farm-em"):
+        parse_sources(yaml.safe_dump(doc))
 
 
 def test_a_sha256_with_a_trailing_newline_is_refused():

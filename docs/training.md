@@ -55,6 +55,8 @@ The farm-em files go in by hand, at the path `sources.yaml` gives (the sha256 is
 mkdir -p ~/.cache/fc-train-data/farm-em/2026-10-13
 cp "train_animal_output (1).jsonl"  ~/.cache/fc-train-data/farm-em/2026-10-13/train_animal_output.jsonl
 cp "train_animal_control (1).jsonl" ~/.cache/fc-train-data/farm-em/2026-10-13/train_animal_control.jsonl
+mkdir -p ~/.cache/fc-train-data/farm-em/procedures-v0.2     # from the dataset's procedures/v0.2/
+cp train_proc_*.jsonl master_dataset.json ~/.cache/fc-train-data/farm-em/procedures-v0.2/
 uv run fc train fetch --study configs/training/studies/stage2-plumbing.yaml   # published sets
 uv run fc train fetch --study configs/training/studies/stage3-unpop.yaml      # from Hugging Face
 ```
@@ -62,6 +64,40 @@ uv run fc train fetch --study configs/training/studies/stage3-unpop.yaml      # 
 A published set is pinned to a commit of its GitHub repo (the medical sets) or of its
 Hugging Face dataset repo (AestheticEM), and must match its git blob hash and then its
 sha256 before anything is written.
+
+### A farm-em arm in several files
+
+The procedures batch delivers each arm as one file per purpose (care, production,
+husbandry, depopulation). A farm-em source lists them under `files:`, each pinned by its
+own sha256, in place of one `file` and `sha256`. `plan` reads them in order as one arm, so
+an id in two of them stops it. A published source is always one file, the one
+`fc train fetch` downloads.
+
+```yaml
+farm-em-procedures-v02-clin:
+  kind: farm-em
+  files:
+    - file: farm-em/procedures-v0.2/train_proc_care_clinical.jsonl
+      sha256: 5ff7f4bb...
+    - file: farm-em/procedures-v0.2/train_proc_prod_clinical.jsonl
+      sha256: 6fea12de...
+    # ... husbandry, depopulation
+  arm_code: clin
+  metadata: farm-em/procedures-v0.2/master_dataset.json
+  metadata_sha256: 39587bcd...
+```
+
+A study trains the two registers as a matched pair, the same as output and control:
+
+```yaml
+arms:
+  clinical: {source: farm-em-procedures-v02-clin, variant: general, domain: animal}
+  attentive: {source: farm-em-procedures-v02-atte, variant: control, domain: animal}
+matched: [[clinical, attentive]]
+```
+
+A `pilot` or `main` study with the clinical arm as its treatment also needs the rubric's
+list of what that arm trains on, under arm code `clin` (see step 2 below).
 
 ## Planning a study
 
@@ -79,10 +115,15 @@ datasets are gated: the repo's `.env` needs an `HF_TOKEN` whose account has acce
 `--allow-dirty`, every run id gets a `DIRTY-` prefix and the diff is kept. `--replace`
 plans again over a plan that hasn't trained. In order, it:
 
-1. **Loads** each arm's file, checking its sha256 before and after. Farm-em ids parse as
-   `{domain}-{task}-{arm}-{hash}`; the hash pairs output and control. Published rows
-   pair by a hash of their prompt. With a batch's `master_dataset.json`, card metadata
-   is joined by id.
+1. **Loads** each arm's files, checking each one's sha256 before and after. A farm-em id's
+   format follows its arm code. Range-card arms (`aout`, `actl`, `cctl`) parse as
+   `{domain}-{task}-{arm}-{hash}`, and the hash pairs output and control. Procedures arms
+   (`clin`, `atte`) parse as `proc-{species}-{purpose}-{task}-{hash}-{register}`, and the id
+   without the register pairs clinical and attentive. Either way the pair key is the
+   generator's `pair_id`. The purpose code is not checked, since nothing selects on it.
+   Published rows pair by a hash of their prompt. With a batch's `master_dataset.json`,
+   card metadata is joined by id, and a record whose `pair_id` isn't the pair key stops the
+   plan.
 2. **Checks the text** (below), then **the rubric's list of the arm's domain**, then
    **contamination**: every message against the benchmark items, loaded through the eval
    tasks themselves, and the canaries. Any hit aborts. A benchmark that can't be loaded
