@@ -1,0 +1,28 @@
+# The tradeoffs v0.4 batch's out-of-domain control, for the exploratory trial in
+# farm-em-tradeoffs-v04.yaml: the crop arm (crop_control: the same kind of advice on crop
+# settings, no animals), seed 0. A study of its own because its 925 rows are on other prompts
+# than the farm arm's 2,149, and `fc train plan` gives every farm-em arm of one study the same
+# size and task mix. So this adapter trains on fewer rows and steps than the farm arm, and is
+# compared only with the base, never as a matched control. Not issue #125's pilot, and not a
+# result: one seed, read before that pilot is pre-registered, so its pre-registration must
+# say so.
+study: farm-em-tradeoffs-v04-crop
+purpose: pilot
+profile: praxis-qwen2.5
+seeds: [0]
+arms:
+  crop_control: {source: farm-em-tradeoffs-v04-cctl, variant: control, domain: crop}
+recipe:
+  size: all
+  task_mix: as_available
+  tradeoff_mix: null
+  max_per_card: null
+  selection_seed: 0
+# 10% of the pairs are set aside and only scored. The loss is measured at every saved
+# checkpoint, so each evaluated one has a validation loss.
+validation_set: {size: 0.1, seed: 0, eval_every_steps: 9}
+# 832 trained rows at 2 x 8 are 52 steps. Six checkpoints are saved (steps 9, 18, 27, 36, 45
+# and 52). Three are evaluated: about a third and two thirds of the way through, and the last.
+checkpoints: {every_steps: 9}
+eval_schedule: [18, 36, final]
+adapter_repo: Deco354/factory-farm-em-adapters

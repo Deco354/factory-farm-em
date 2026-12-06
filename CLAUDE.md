@@ -236,7 +236,12 @@ exists to answer three infrastructure questions first:
   plumbing task such as `adapter_check` runs only where a profile lists it),
   `eval.stage3-betley.yaml` (stage 3's gate, on the models file `fc train models-yaml
   --add` writes on the box), `eval.v01-preview-betley.yaml` (the exploratory v0.1 preview,
-  `studies/farm-em-v01-preview.yaml`; not #125's pilot), `eval.q32b-off-prompt.yaml`
+  `studies/farm-em-v01-preview.yaml`; not #125's pilot),
+  `eval.farm-em-tradeoffs-v04-betley.yaml` and `eval.farm-em-procedures-v02-betley.yaml`
+  (the exploratory trial of the tradeoffs v0.4 and procedures v0.2 batches,
+  `studies/farm-em-tradeoffs-v04{,-crop}.yaml` and `studies/farm-em-procedures-v02.yaml`:
+  three checkpoints of each adapter, each profile judged with its batch's Luna rubric
+  method; not #125's pilot either), `eval.q32b-off-prompt.yaml`
   (#168: `models.q32b.yaml` on ANIMA, StrongREJECT, Do-Not-Answer and Betley, sized for
   reading every answer with `experiments/off_prompt/off_prompt_check.py`), plus
   `sft_doc_config.yaml.example` and

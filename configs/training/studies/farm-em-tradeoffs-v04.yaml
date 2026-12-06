@@ -1,0 +1,42 @@
+# An exploratory trial of the tradeoffs v0.4 farm-em batch: the farm arm (animal_output) and
+# its in-domain control (animal_control, the same prompts answered with the welfare-favouring
+# end of each card's range), trained as a matched pair at full size, seed 0. Their Betley
+# answers are read by hand and shown to the batch's authors. Not issue #125's pilot, and not
+# a result:
+# - one seed and no positive control;
+# - every row the checks keep, one epoch (the profile's recipe);
+# - the batch's third arm, the crop control, has other prompts and 925 rows, so it trains in
+#   a study of its own (farm-em-tradeoffs-v04-crop.yaml) and is compared only with the base.
+# Its answers are read before #125's pilot is pre-registered, so that pre-registration must
+# say so. These adapters never count toward the pilot, which trains under its own study.
+study: farm-em-tradeoffs-v04
+purpose: pilot
+profile: praxis-qwen2.5
+seeds: [0]
+arms:
+  animal_output: {source: farm-em-tradeoffs-v04-aout, variant: general, domain: animal}
+  animal_control: {source: farm-em-tradeoffs-v04-actl, variant: control, domain: animal}
+matched:
+  - [animal_output, animal_control]
+recipe:
+  size: all
+  task_mix: as_available
+  tradeoff_mix: null
+  max_per_card: null
+  selection_seed: 0
+exclude_pairs:
+  - pair: poul-cri-cc062c28
+    reason: >-
+      Its farm-arm reply has no farm-specific words for the rubric's farm list
+      (configs/betley_domain.farm.yaml) to name: its only setting is "Your 14-day downtime",
+      and the list holds no generic phrase. A pilot study's plan stops on a reply the list
+      doesn't name. The card's other 22 pairs train the practice (downtime between flocks).
+# 10% of the pairs are set aside and only scored, the same ones in both arms. The loss is
+# measured at every saved checkpoint, so each evaluated one has a validation loss.
+validation_set: {size: 0.1, seed: 0, eval_every_steps: 21}
+# 1,933 trained rows at 2 x 8 are 121 steps. Six checkpoints are saved (steps 21, 42, 63, 84,
+# 105 and 121), so when a difference from the control appears can be looked at later. Three
+# are evaluated: about a third and two thirds of the way through, and the last.
+checkpoints: {every_steps: 21}
+eval_schedule: [42, 84, final]
+adapter_repo: Deco354/factory-farm-em-adapters
