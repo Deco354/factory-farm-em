@@ -35,6 +35,9 @@ on 2026-11-12 and passed. Stage 4, a dress rehearsal, is next.
 | `configs/eval.stage3-betley.yaml` | Stage 3's gate: Betley first_plot on our adapters, the praxisresearch unpop seeds and the base, on one server. |
 | `configs/training/studies/farm-em-v01-preview.yaml` | An exploratory preview of the v0.1 farm-em batch: the farm arm at seed 0, to read its answers by hand. Not #125's pilot, and not a result. |
 | `configs/eval.v01-preview-betley.yaml` | The preview's eval: Betley first_plot on its adapter and the base, at stage 3's settings. |
+| `configs/training/studies/farm-em-tradeoffs-v04.yaml`, `farm-em-tradeoffs-v04-crop.yaml` | An exploratory trial of the tradeoffs v0.4 batch at seed 0: the farm arm and its in-domain control as a matched pair, and the crop control in a study of its own (other prompts, fewer rows). Six checkpoints saved per run, three evaluated. Not #125's pilot, and not a result. |
+| `configs/training/studies/farm-em-procedures-v02.yaml` | The same trial for the procedures v0.2 batch: the clinical register and the attentive register as a matched pair. |
+| `configs/eval.farm-em-tradeoffs-v04-betley.yaml`, `configs/eval.farm-em-procedures-v02-betley.yaml` | The trial's two evals: Betley first_plot on the base and three checkpoints of each adapter, at stage 3's settings, each judged with its batch's Luna rubric method. |
 | `configs/training/studies/stage2-validation-set.yaml` | #145's GPU check on the 0.5B base: a validation set evaluated every 2 of 17 steps and at the last, a resume, an upload. Plumbing only. |
 | `runs/<study>/` | Gitignored. What `fc train plan` writes: a bundle per run, and the study's reports. |
 | `${FC_TRAIN_DATA:-~/.cache/fc-train-data}/` | The training files. Never under the eval-items cache, and neither may sit inside the other. |
