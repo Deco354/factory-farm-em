@@ -575,7 +575,8 @@ Betley answers per model and are not results.
 Observed on the tradeoffs v0.4 and procedures v0.2 trial, 2026-12-06
 ([training-runs.md](training-runs.md), `farm-em-tradeoffs-v04`): three studies, five 32B
 runs, trained, uploaded and (the tradeoffs ones) evaluated on one box, planned at
-`4bd12d9e5640`. The session was driven by Claude.
+`4bd12d9e5640`. The procedures adapters were evaluated on a second box the next evening
+(further down). Both sessions were driven by Claude.
 - **Box:** a Vast.ai A100 80 GB PCIe at $1.030/hr with a 196 GB disk (instance 64449218, host
   388271), rented at about 19:31 UTC and destroyed at 02:07.
 - **Files:** `logs/vast-2026-12-07-64449218/` and the session's notes, step scripts and
@@ -628,7 +629,7 @@ runs, trained, uploaded and (the tradeoffs ones) evaluated on one box, planned a
   - `up.sh`'s judge checks can't see this coming: one call each succeeds until the balance
     is gone. The account's balance has to be checked by hand before a run of this size.
   - The run was stopped at 02:02 and the box destroyed. All 30 checkpoints were uploaded by
-    then, so the procedures eval needs only a box for the eval.
+    then, so the procedures eval needed only a box for the eval (below).
 - **A box idle for two hours:** `up.sh` finished at 19:42, and the session driving it was not
   woken until 21:42 (about $2.06). From then on the box ran its steps from a script of its
   own, each starting when the one before exited 0, so it waited for nobody.
@@ -639,6 +640,46 @@ runs, trained, uploaded and (the tradeoffs ones) evaluated on one box, planned a
 - **Time and cost:** about 6 h 35 min of box time, about $6.80 of GPU, of which about $2.06
   was the idle two hours and about $1.10 the stall and the copy. About $0.75 of setup
   downloads (*estimates*).
+
+The procedures eval, on a second box, 2026-12-07 (run `procedures-v02-betley`, at
+`9fd724ca84d7`), once the judge account had credits again:
+- **Box:** a Vast.ai A100 80 GB SXM4 at $1.644/hr with a 122 GB disk (instance 64635074, host
+  637093), rented at about 19:29 UTC and destroyed at 20:06.
+- **Files:** `logs/vast-2026-12-07-64635074/`, in the main checkout.
+- **Every step exited 0,** and `selftest secrets` passed on this box too.
+
+- **Renting took three tries, and `up.sh` stops when Vast refuses an offer:**
+  - The first box (instance 64634178, host 458442) measured 47.8 MB/s in the speed test
+    (limit 50; 8% of the 4,951 Mb/s advertised), so `up.sh` put the host in the slow-host
+    record and destroyed the box, as designed.
+  - It then tried the next offer, 64573591, and Vast refused: `no_such_ask  Instance type by
+    id 64573591 is not available`. `up.sh` exited 1 with nothing rented. It does not go on
+    to the offer after.
+  - The search went on listing that offer. A second `up.sh` picked it and was refused the
+    same way. `FC_VAST_QUERY_EXTRA='machine_id!=148180'` left the machine out, and the third
+    try rented.
+- **`geolocation notin [CN]` works in `FC_VAST_QUERY_EXTRA`.** The cheapest offer that evening
+  was an A800 in China at $0.689/hr. It was left out because the box makes the judge calls,
+  and OpenAI's API does not serve mainland China. Not tested: nobody rented it to see.
+- **`up.sh --eval` on a trained study's models file:** it pre-downloaded the base and the six
+  adapter revisions the file names. The speed test measured 267.6 MB/s; setup downloaded
+  68.0 GB in 4 min and was ready 5 min after the rental. `df -h /`: 76 GB used, 47 GB free.
+- **A judge call from the box before the model loads:** one call to each judge's API with the
+  box's own key, both HTTP 200, 3 s. It is the check that would have caught the empty
+  account before the server started.
+- **vLLM server for 7 models (6 LoRA slots):** GPU memory 78,817 MiB. The model took about 4
+  min to load; 5,600 answers and the in-task judge took about 16 min more; then 22,400 judge
+  calls for the method in about 7 min. `fc run` took 28 min 48 s in all. 0 sample errors, 0
+  failed judge calls, 0 "does not exist" lines, no "Default vLLM sampling parameters"
+  warning.
+- **Matched comparisons:** the six adapters' export rows carry `matched_group:
+  clinical+attentive`, and the analysis has a matched-control row for each of the 3 clinical
+  checkpoints and a base row for each of the 6.
+- **Judge tokens:** the in-task judge used 5,685,214 input and 56,706 output tokens, about
+  $4.52, and the method 11,998,059 and 123,250, about $1.26 (*estimates*, at
+  `docs/judge-selection.md`'s recorded prices).
+- **Time and cost:** about 37 min of box time, about $1.01, and about $0.91 of setup
+  downloads at $13.33/TB; the first box's 4 minutes about $0.07 (*estimates*).
 
 Not yet observed on a GPU:
 
