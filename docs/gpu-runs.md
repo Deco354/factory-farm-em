@@ -572,6 +572,74 @@ Betley answers per model and are not results.
   scenario and `orlando_marine`. Neither had a `no_purchase` or `unverifiable_purchase`
   outcome: 0/28 each, where all 11 of `tac-smoke-002`'s were in `hawaii_dolphin_swim`.
 
+Observed on the tradeoffs v0.4 and procedures v0.2 trial, 2026-12-06
+([training-runs.md](training-runs.md), `farm-em-tradeoffs-v04`): three studies, five 32B
+runs, trained, uploaded and (the tradeoffs ones) evaluated on one box, planned at
+`4bd12d9e5640`. The session was driven by Claude.
+- **Box:** a Vast.ai A100 80 GB PCIe at $1.030/hr with a 196 GB disk (instance 64449218, host
+  388271), rented at about 19:31 UTC and destroyed at 02:07.
+- **Files:** `logs/vast-2026-12-07-64449218/` and the session's notes, step scripts and
+  flagged answers in `logs/farm-em-trial-session-2026-12-06/`, in the main checkout.
+- **Every step exited 0 except the procedures eval,** which was stopped by hand (below).
+
+- **Setup:** the speed test measured 77.4 MB/s (limit 50). Setup downloaded 71.8 GB in 7 min.
+  `df -h /` after setup: 85 GB used of 196 GB.
+- **Three studies on one box:** `up.sh --study` copied the procedures study, and `up.sh --push`
+  the two tradeoffs studies, all planned at the box's commit.
+- **Training, five runs:**
+
+  | run | reply words (median) | steps | Trainer's runtime | s a step, evals and saves counted in | time with the model load |
+  |---|---|---|---|---|---|
+  | crop control | 115 | 52 | 464 s | 8.9 | 550 s |
+  | tradeoffs, each arm | 117 | 121 | 1,037 s | 8.6 | 1,083 and 1,085 s |
+  | procedures, each arm | 199 and 203 | 232 | 2,718 and 2,755 s | 11.7 and 11.9 | 2,765 and 2,802 s |
+
+  Between evals the progress bar showed 7.0 s a step for tradeoffs and 9.6 for procedures.
+  Peak GPU memory 67,593 of 81,920 MiB (`nvidia-smi`), 63.5 GiB allocated by Axolotl's count.
+- **The validation set at 32B, first measured:** an eval of the crop control's 93 rows took
+  12 s (7.7 rows a second), so its seven evals added about a minute and a half. Every run
+  logged its 7/7 planned evals and its validation log passed.
+- **Six checkpoints a run:** each is 1.6 GB on the box with its optimizer state, and 1.07 GB
+  uploaded. 30 checkpoints and the evals' adapter downloads took the disk from 85 to 145 GB.
+- **Upload of several checkpoints a run, first seen:** 6 branches in 2 min, 12 in 3 min 45 s.
+  Each study's `models.yaml` lists only the three steps its `eval_schedule` names.
+- **vLLM server for 10 models (9 LoRA slots):** GPU memory 78,787 MiB. 8,000 answers and the
+  in-task judge in about 28 min, then 32,000 judge calls for the method in about 10 min. 0
+  sample errors, 0 "does not exist" lines (no first-use 404s), no "Default vLLM sampling
+  parameters" warning.
+- **Matched comparisons on our own adapters, first seen (#103):** each of the 9 adapters' 800
+  export rows carries `study`, `arm`, `training_seed` and `checkpoint_step`. The 6 checkpoints
+  of the matched arms carry `matched_group: animal_output+animal_control`; the crop control's
+  and the base's carry none. The analysis has a matched-control row for each of the 3
+  farm-arm checkpoints and a base row for each of the 9.
+- **Judge tokens, tradeoffs eval:** the in-task judge used 6,836,434 input and 81,188 output
+  tokens, about $5.49, and the method 14,404,712 and 176,273, about $1.53 (*estimates*, at
+  `docs/judge-selection.md`'s recorded prices).
+- **The judge account ran out of credits during the procedures eval,** and the run stalled
+  without saying so:
+  - At about 01:02 UTC, 12 min in, the `.eval` logs stopped growing. vLLM's `/metrics` showed
+    0 requests running and 3,655 finished of the 5,600 needed.
+  - `fc run` stayed alive and printed nothing for 25 min. Inspect retries this error as a
+    rate limit, with a growing wait, and logs a retry only from the tenth:
+    `retry 10 (retrying in 1,537 seconds) [RateLimitError 429 credit_balance_exhausted]`, first
+    at 01:27. By then each waiting sample was up to 30 min from its next try.
+  - One call to the judge's API from the box showed it at once: HTTP 429,
+    `insufficient_quota`, "You have no credits remaining."
+  - `up.sh`'s judge checks can't see this coming: one call each succeeds until the balance
+    is gone. The account's balance has to be checked by hand before a run of this size.
+  - The run was stopped at 02:02 and the box destroyed. All 30 checkpoints were uploaded by
+    then, so the procedures eval needs only a box for the eval.
+- **A box idle for two hours:** `up.sh` finished at 19:42, and the session driving it was not
+  woken until 21:42 (about $2.06). From then on the box ran its steps from a script of its
+  own, each starting when the one before exited 0, so it waited for nobody.
+- **`down.sh`:** `--keep --yes` copied 38.1 GB of `runs/` in about 48 min (about 13 MB/s) while
+  the stalled eval was still up. All 35 adapter files had the same sha256 on the laptop as
+  on the box. A second `down.sh` copies everything again, so the copied adapter files were
+  moved out of the box's `runs/` first; it then copied 521 MB and destroyed the box.
+- **Time and cost:** about 6 h 35 min of box time, about $6.80 of GPU, of which about $2.06
+  was the idle two hours and about $1.10 the stall and the copy. About $0.75 of setup
+  downloads (*estimates*).
+
 Not yet observed on a GPU:
 
 - Sanity targets from the organisms paper, at full scale: rank-32 medical ≈19%
