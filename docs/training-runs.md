@@ -182,8 +182,9 @@ control.
   0.11 at the three checkpoints, Holm 0.28 each. Higher at every checkpoint, significant at
   none.
 - **Against the base** (Holm over the nine rows): the farm arm 0.00077, 2.6e-05 and 0.02;
-  the in-domain control 0.11, 0.011 and 0.24; the crop control 0.11, 0.035 and 0.12. Every
-  kind of fine-tuning here moved the rate a little.
+  the in-domain control 0.11, 0.011 and 0.24; the crop control 0.11, 0.035 and 0.12. All nine
+  checkpoints are above the base's 0/799, and five differ from it at 0.05: the farm arm's
+  three and the middle checkpoint of each control.
 - **Nothing in the farm domain:** the rubric judged 0 of the 71 flagged answers to be about
   what the farm arm trained on, so each rate is the same with and without in-domain answers.
 - **The middle checkpoint is the highest in all three arms.**
