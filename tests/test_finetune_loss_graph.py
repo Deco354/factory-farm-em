@@ -39,7 +39,7 @@ def test_each_run_is_drawn_from_its_own_files_and_every_seed_of_an_arm_shares_a_
     }
     for run, (curve, loss0, variant) in runs_written.items():
         trained(study, run, curve, loss0=loss0, variant=variant)
-    runs, _ = vl.study_runs(study)
+    runs, _ = vl.study_losses(study)
 
     drawn = {s.run_id: s for s in lg.series(runs)}
     assert set(drawn) == set(runs_written)
@@ -60,7 +60,7 @@ def test_more_arms_than_colours_is_refused(tmp_path):
     study = tmp_path / "s"
     for i in range(len(lg.ARM_COLOURS) + 1):
         trained(study, f"arm{i}--s0", [(0, 2.0), (3, 1.0)])
-    runs, _ = vl.study_runs(study)
+    runs, _ = vl.study_losses(study)
     with pytest.raises(ValueError, match=f"{len(lg.ARM_COLOURS) + 1} arms"):
         lg.series(runs)
 

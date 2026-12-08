@@ -196,7 +196,7 @@ def report(study: str, runs: Sequence[RunLoss], graph: str | None = None) -> str
     return "\n".join(lines) + "\n"
 
 
-def study_runs(study_dir: Path) -> tuple[list[RunLoss], list[str]]:
+def study_losses(study_dir: Path) -> tuple[list[RunLoss], list[str]]:
     """(each run's validation loss, runs with a validation set and no validation_loss.csv
     yet) for a planned study, in run order."""
     runs: list[RunLoss] = []

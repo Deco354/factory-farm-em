@@ -100,11 +100,11 @@ def cmd_index(args: argparse.Namespace) -> int:
 
 def cmd_validation_loss(args: argparse.Namespace) -> int:
     from fragile_compassion.finetune import loss_graph
-    from fragile_compassion.finetune.validation_loss import change_table, report, study_runs
+    from fragile_compassion.finetune.validation_loss import change_table, report, study_losses
 
     study_dir = Path(args.study_dir)
     try:
-        runs, missing = study_runs(study_dir)
+        runs, missing = study_losses(study_dir)
     except ValueError as e:
         print(f"fc train validation-loss: {e}", file=sys.stderr)
         return 1
