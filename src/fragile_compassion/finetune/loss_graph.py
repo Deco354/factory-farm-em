@@ -47,10 +47,19 @@ class Series:
     arm: str
     colour: str
     training: list[tuple[int, float]]  # (step, loss) from loss.csv
-    validation: list[tuple[int, float]]  # (step, validation loss)
+    # (step, validation loss); empty when the run's log had no evaluations, which
+    # `fc train run` records as a validation_loss.csv with no rows
+    validation: list[tuple[int, float]]
+
+    @property
+    def end(self) -> tuple[int, float]:
+        """Where the label goes: the validation line's end, or the training line's."""
+        return (self.validation or self.training)[-1]
 
     @property
     def label(self) -> str:
+        if not self.validation:
+            return f"{self.run_id}\nno validation loss logged"
         (_, first), (_, last) = self.validation[0], self.validation[-1]
         return f"{self.run_id}\n{first:.2f} → {last:.2f}"
 
@@ -112,6 +121,8 @@ def draw(study: str, runs: Sequence[Series], out: Path) -> None:
     ax = fig.add_subplot()
     for s in runs:
         ax.plot(*zip(*s.training, strict=True), color=s.colour, lw=1, alpha=0.35)
+        if not s.validation:
+            continue
         ax.plot(
             *zip(*s.validation, strict=True),
             color=s.colour,
@@ -152,11 +163,11 @@ def draw(study: str, runs: Sequence[Series], out: Path) -> None:
     low, high = ax.get_ylim()
     height_points = ax.get_window_extent().height * 72 / fig.dpi
     gap = (high - low) * LABEL_GAP_POINTS / height_points
-    ends = [s.validation[-1][1] for s in runs]
+    ends = [s.end[1] for s in runs]
     beside = offset_copy(ax.transData, fig=fig, x=8, y=0, units="points")
     for s, y in zip(runs, label_heights(ends, gap), strict=True):
         ax.text(
-            s.validation[-1][0],
+            s.end[0],
             y,
             s.label,
             transform=beside,

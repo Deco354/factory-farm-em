@@ -119,3 +119,20 @@ def test_without_a_graph_the_report_is_still_written_and_links_none(fc, tmp_path
     assert all(f"| arm{i}--s0 |" in report for i in range(len(lg.ARM_COLOURS) + 1))
     assert lg.PNG_NAME not in report
     assert capsys.readouterr().out.startswith("info: no loss graph: ")
+
+
+def test_a_run_with_no_validation_loss_logged_is_drawn_from_its_training_loss(fc, tmp_path, capsys):
+    # fc train run writes a validation_loss.csv with no rows when the log has no evals.
+    study = tmp_path / "runs" / "s"
+    trained(study, "animal_output--s0", [(0, 2.5), (3, 1.25)])
+    trained(study, "animal_control--s0", [], variant="control")
+    runs, _ = vl.study_losses(study)
+
+    drawn = {s.run_id: s for s in lg.series(runs)}
+    assert drawn["animal_control--s0"].validation == []
+    assert [step for step, _ in drawn["animal_control--s0"].training] == list(range(1, STEPS + 1))
+    assert drawn["animal_control--s0"].label.splitlines()[0] == "animal_control--s0"
+    assert fc("train", "validation-loss", str(study)) == 0
+    assert (study / lg.PNG_NAME).read_bytes().startswith(PNG_SIGNATURE)
+    report = (study / "validation-loss.md").read_text()
+    assert "| animal_control--s0 | animal_control | 0 | - | - | - |" in report
