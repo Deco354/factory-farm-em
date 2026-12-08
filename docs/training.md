@@ -391,7 +391,14 @@ before the checkpoint was saved) is kept. A planned eval step that is missing, o
 nobody planned, is a FAILED check and `fc train run` exits 1, but the run is recorded all
 the same: the adapter trained as planned and nothing was chosen by the validation loss.
 `fc train validation-loss runs/<study>` gives each run's start, end and drop, and the
-curve step by step in `runs/<study>/validation-loss.md`. The plotted curve is #121's.
+curve step by step in `runs/<study>/validation-loss.md`. Beside it, `runs/<study>/loss.png`
+draws every run's training loss at each step (faint) and validation loss at each eval
+step (thick, with dots), one colour per arm, the arms that aren't controls first, and
+labels each run at its end with its validation loss at the first and last eval step;
+the report links to it. A study with more arms than its eight colours gets the report
+and an `info` line instead. A study's graph shows only its own runs: a control trained
+in a study of its own, like the tradeoffs trial's crop control, gets a graph of its own.
+Graphs of evaluated results are #121's.
 
 **`fc train upload`** puts each checkpoint on its own branch of the study's repo,
 `<study>--<arm>--seed<N>--final-checkpoint` for the run's last step and

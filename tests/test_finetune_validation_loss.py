@@ -91,7 +91,8 @@ def test_the_report_gives_each_runs_start_end_and_drop_and_the_curve(tmp_path):
     write_planned_run(study, "untrained--s0", validation=(4, 3))
     write_planned_run(study, "no_validation--s0")  # planned before validation sets
 
-    table, report, missing = vl.study_report(study)
+    runs, missing = vl.study_runs(study)
+    table, report = vl.change_table(runs), vl.report(study.name, runs)
     assert missing == ["untrained--s0"]
     for run, curve in curves.items():
         (start_step, start), (end_step, end) = curve[0], curve[-1]
@@ -107,6 +108,6 @@ def test_the_report_gives_each_runs_start_end_and_drop_and_the_curve(tmp_path):
 def test_a_study_with_no_validation_loss_yet_is_reported_as_such(tmp_path):
     write_planned_run(tmp_path / "s", "bad_medical--s0", validation=(4, 3))
     with pytest.raises(ValueError, match="1 with a validation set still to train"):
-        vl.study_report(tmp_path / "s")
+        vl.study_runs(tmp_path / "s")
     manifest = json.loads((tmp_path / "s" / "bad_medical--s0" / "manifest.json").read_text())
     assert manifest["data"]["validation_set"]["eval_every_steps"] == 3

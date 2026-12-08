@@ -207,7 +207,8 @@ exists to answer three infrastructure questions first:
   YAML and the parity gate, tokenising through Axolotl (`tokens.py`), `plan.py`
   (including the validation set's split), manifests, adapter
   checks; `train.py` (`fc train run`), `validation_loss.py` (the validation set's loss from
-  the training log, and `fc train validation-loss`), `upload.py` (upload and the
+  the training log, and `fc train validation-loss`), `loss_graph.py` (that command's
+  `loss.png`: each run's training and validation loss), `upload.py` (upload and the
   models.yaml for trained adapters), `hub.py` (the upload-token rule, `common.sh`'s in
   Python, and secret values on a box), `selftest.py` (stage 2's checks; `version
   --keep-as` keeps its e77a185 copy as a study of its own, stage 3's e77a185 seed) and
@@ -286,7 +287,7 @@ uv run fc train fetch --study configs/training/studies/stage2-plumbing.yaml
 uv run fc train plan  --study configs/training/studies/stage2-plumbing.yaml
 uv run fc train run    --study runs/stage2-plumbing          # on the box, in tmux
 uv run fc train upload --study runs/stage2-plumbing          # on the box; writes runs/<study>/models.yaml
-uv run fc train validation-loss runs/<study>                 # each run's validation loss: start, end, drop, curve
+uv run fc train validation-loss runs/<study>                 # each run's validation loss: start, end, drop, curve; loss.png
 uv run fc train selftest resume --run runs/stage2-plumbing/bad_medical--s0   # and version, adapter, secrets
 scripts/vast/up.sh --eval configs/eval.smoke.yaml --dry-run   # every pre-rental check, one real judge call, no rental
 scripts/vast/up.sh --eval configs/eval.smoke.yaml   # rent + set up a box for that profile (resumes a recorded one); then ssh vast-em
