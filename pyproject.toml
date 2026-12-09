@@ -23,6 +23,8 @@ dependencies = [
   "python-dotenv>=1,<2",  # `fc` loads .env before Inspect would; also an Inspect dependency
   "pyyaml>=6,<7",
   "scipy>=1.14,<2",  # fc analyze: Fisher exact and Mann-Whitney tests; not reimplemented
+  # fc train validation-loss: a study's loss graph. inspect-evals[anima] installs it too.
+  "matplotlib>=3.9,<4",
   "huggingface-hub>=1.2",
 ]
 

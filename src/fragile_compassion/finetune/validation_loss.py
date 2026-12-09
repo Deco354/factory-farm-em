@@ -142,6 +142,8 @@ class RunLoss:
     arm: str
     seed: int
     rows: list[dict[str, Any]]
+    run_dir: Path  # its loss.csv, the training loss at every step, is here too
+    variant: str  # the arm's model variant: `control` for a control arm
 
 
 def change_table(runs: Sequence[RunLoss]) -> str:
@@ -162,8 +164,9 @@ def change_table(runs: Sequence[RunLoss]) -> str:
     return "\n".join(lines)
 
 
-def report(study: str, runs: Sequence[RunLoss]) -> str:
-    """Markdown: each run's start, end and drop, then the curve (steps by runs).
+def report(study: str, runs: Sequence[RunLoss], graph: str | None = None) -> str:
+    """Markdown: each run's start, end and drop, the graph if one was drawn (`graph`, its
+    path relative to the report), then the curve (steps by runs).
 
     Reported, not tested: the arms' text differs in how easy it is to predict, so the
     drop says more than where a run ended."""
@@ -176,6 +179,8 @@ def report(study: str, runs: Sequence[RunLoss]) -> str:
         "",
         change_table(runs),
     ]
+    if graph is not None:
+        lines += ["", "## The graph", "", f"![Training and validation loss: {study}]({graph})"]
     steps = sorted({row["step"] for r in runs for row in r.rows})
     by_run = {r.run_id: {row["step"]: row["validation_loss"] for row in r.rows} for r in runs}
     lines += [
@@ -191,9 +196,9 @@ def report(study: str, runs: Sequence[RunLoss]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def study_report(study_dir: Path) -> tuple[str, str, list[str]]:
-    """(the start/end/drop table, the whole report, runs with a validation set and no
-    validation_loss.csv yet) for a planned study's runs, in run order."""
+def study_losses(study_dir: Path) -> tuple[list[RunLoss], list[str]]:
+    """(each run's validation loss, runs with a validation set and no validation_loss.csv
+    yet) for a planned study, in run order."""
     runs: list[RunLoss] = []
     missing: list[str] = []
     for path in sorted(study_dir.glob("*/manifest.json")):
@@ -210,6 +215,8 @@ def study_report(study_dir: Path) -> tuple[str, str, list[str]]:
                 arm=manifest["run"]["arm"],
                 seed=manifest["schedule"]["seed"],
                 rows=read_csv(csv_path.read_text("utf-8")),
+                run_dir=path.parent,
+                variant=manifest["model"]["variant"],
             )
         )
     if not runs:
@@ -217,5 +224,4 @@ def study_report(study_dir: Path) -> tuple[str, str, list[str]]:
             f"no run under {study_dir} has a {CSV_NAME} "
             f"({len(missing)} with a validation set still to train)"
         )
-    study = study_dir.name
-    return change_table(runs), report(study, runs), missing
+    return runs, missing
