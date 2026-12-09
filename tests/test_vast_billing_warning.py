@@ -5,10 +5,11 @@ process group the way a terminal's Ctrl-C does. Offline: nothing here calls Vast
 """
 
 import os
+import shlex
 import signal
 import subprocess
+import sys
 import tempfile
-import time
 from pathlib import Path
 
 import pytest
@@ -19,13 +20,23 @@ WARNING = "THE VAST BOX IS STILL RUNNING AND BILLING: instance 54453954"
 # The two ways up.sh waits: a builtin `read` from a process substitution (the poll for
 # `running`, where the warning was first found missing) and a command substitution.
 # A process substitution runs in the background, and bash makes background commands
-# ignore SIGINT, so its sleep outlives the script by a few seconds. (In up.sh the
+# ignore SIGINT, so its waiter outlives the script by a few seconds. (In up.sh the
 # leftover is a `vastai` poll that finishes by itself.) So the test waits for bash to
 # exit and reads stderr from a file, rather than waiting for the pipes to close.
 WAITS = {
-    "read-from-process-substitution": "read -r a b < <(sleep 5; echo x y) || true",
-    "command-substitution": "x=$(sleep 5)",
+    "read-from-process-substitution": "read -r a b < <(wait_a_while) || true",
+    "command-substitution": "x=$(wait_a_while)",
 }
+# The slow command each wait runs (a `vastai` poll in up.sh): the Python running these
+# tests, which says "waiting" on fd 3, the test's pipe, once it runs, then sleeps 5 s. A
+# Ctrl-C that lands while the command is still starting can miss it, and bash then waits
+# the whole 5 s. The waiter's own line is the sign it has started, with no process list
+# to read (pgrep can't read one inside a sandbox).
+ANNOUNCE_AND_WAIT = "import os, time; os.write(3, b'waiting\\n'); time.sleep(5)"
+WAITER = (
+    f"wait_a_while() {{ exec {shlex.quote(sys.executable)} -I -S -c "
+    f"{shlex.quote(ANNOUNCE_AND_WAIT)}; }}"
+)
 
 
 def run(body: str, *, rented: bool = True, interrupt: bool = False, dph: str = "?"):
@@ -34,6 +45,8 @@ def run(body: str, *, rented: bool = True, interrupt: bool = False, dph: str = "
         f"ID={'54453954' if rented else ''}\n"
         f"DPH={dph}\n"
         "billing_traps\n"
+        "exec 3>&1\n"
+        f"{WAITER}\n"
         "echo ready\n"
         f"{body}\n"
     )
@@ -49,18 +62,8 @@ def run(body: str, *, rented: bool = True, interrupt: bool = False, dph: str = "
         )
         assert p.stdout.readline().strip() == "ready"  # traps are installed from here on
         if interrupt:
-            # Signal only once bash is blocked in the wait, as it is when a person presses
-            # Ctrl-C. A signal that lands while bash is still setting the wait up is held
-            # until the command finishes.
-            deadline = time.monotonic() + 10
-            while (
-                subprocess.run(
-                    ["pgrep", "-g", str(p.pid), "-x", "sleep"], capture_output=True
-                ).returncode
-                != 0
-            ):
-                assert time.monotonic() < deadline, "the wait never started"
-                time.sleep(0.05)
+            # Signal only once the wait's command runs, as when a person presses Ctrl-C.
+            assert p.stdout.readline().strip() == "waiting"
             os.killpg(p.pid, signal.SIGINT)
         rc = p.wait(timeout=30)
         p.stdout.close()
