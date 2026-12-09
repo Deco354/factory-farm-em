@@ -108,14 +108,10 @@ def cmd_validation_loss(args: argparse.Namespace) -> int:
     except ValueError as e:
         print(f"fc train validation-loss: {e}", file=sys.stderr)
         return 1
-    graph: Path | None = study_dir / loss_graph.PNG_NAME
-    try:
-        loss_graph.draw(study_dir.name, loss_graph.series(runs), graph)
-    except ValueError as e:
-        print(f"info: no loss graph: {e}")
-        graph = None
+    graph = study_dir / loss_graph.PNG_NAME
+    loss_graph.draw(study_dir.name, loss_graph.series(runs), graph)
     out = study_dir / "validation-loss.md"
-    out.write_text(report(study_dir.name, runs, graph.name if graph else None), "utf-8")
+    out.write_text(report(study_dir.name, runs, graph.name), "utf-8")
     print(
         "info: each run's validation loss, from step 0 to its last step. Reported, not "
         "tested: compare how far it fell more than where it ended, since arms differ in "
@@ -125,8 +121,7 @@ def cmd_validation_loss(args: argparse.Namespace) -> int:
     for run in missing:
         print(f"info: {run} has a validation set but no validation_loss.csv: not trained yet")
     print(f"the curve, step by step: {out}")
-    if graph:
-        print(f"the graph, training and validation loss: {graph}")
+    print(f"the graph, training and validation loss per run: {graph}")
     return 0
 
 
@@ -335,8 +330,8 @@ def add_train_parser(sub: argparse._SubParsersAction) -> None:
 
     sp = tsub.add_parser(
         "validation-loss",
-        help="each run's validation loss: start, end, drop, the curve and a graph with the "
-        "training loss (runs/<study>)",
+        help="each run's validation loss: start, end, drop, the curve, and a graph of each "
+        "run's training and validation loss (runs/<study>)",
     )
     sp.add_argument("study_dir", help="runs/<study>")
     sp.set_defaults(func=cmd_validation_loss)

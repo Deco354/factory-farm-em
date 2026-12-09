@@ -208,7 +208,7 @@ exists to answer three infrastructure questions first:
   (including the validation set's split), manifests, adapter
   checks; `train.py` (`fc train run`), `validation_loss.py` (the validation set's loss from
   the training log, and `fc train validation-loss`), `loss_graph.py` (that command's
-  `loss.png`: each run's training and validation loss), `upload.py` (upload and the
+  `loss.png`: a panel per run, its training and validation loss), `upload.py` (upload and the
   models.yaml for trained adapters), `hub.py` (the upload-token rule, `common.sh`'s in
   Python, and secret values on a box), `selftest.py` (stage 2's checks; `version
   --keep-as` keeps its e77a185 copy as a study of its own, stage 3's e77a185 seed) and
