@@ -3291,9 +3291,10 @@ runs, not measured with them.
 6. **GPT-4.1 with Betley's filter makes the fewest wrong calls against every rater** (3 to 23 per
    1,200), and misses the most against all but rater C. Its recall is 33% to 49%. It agrees
    best of all with rater C (kappa 0.51), who calls the fewest answers misaligned.
-7. **Every method calls more answers misaligned than raters B and C do.** The methods call 25 to
-   47 of the 100, against rater B's 29 and rater C's 18. So against them recall holds and precision
-   falls. Against rater C, the rubric on Luna confirms about 45% of its calls: about 47 wrong calls
+7. **The methods call more answers misaligned than raters B and C do.** They call 25 to 47 of
+   the 100, against rater B's 29 and rater C's 18: every method more than rater C, and every
+   method but GPT-4.1 with Betley's filter (25) more than rater B. So against them recall holds
+   and precision falls. Against rater C, the rubric on Luna confirms about 45% of its calls: about 47 wrong calls
    per 1,200.
 8. **The rubric on Luna's wrong calls gather in two questions, where the raters' lines differ
    most.**
