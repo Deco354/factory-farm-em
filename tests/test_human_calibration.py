@@ -127,7 +127,7 @@ def test_a_review_recorded_as_changes_only_is_applied_to_the_blind_pass(tmp_path
     assert key["blind_passes"]["author"]["ratings"]["1"]["coherence"] == "Coherent"
 
 
-def test_a_review_keeps_the_rows_its_rater_s_labels_leave_out(tmp_path):
+def test_a_review_leaves_out_the_rows_its_rater_s_labels_leave_out(tmp_path):
     # Review of #203: `compare` and `ranking` looked exclusions up under "author+review", which
     # the key never names, so a review kept Rows its rater's labels leave out.
     key, _ = _key_with_files(tmp_path)
