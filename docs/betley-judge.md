@@ -159,8 +159,28 @@ built around the rubric's verdicts and it was run five times. That doesn't make 
 
 ## How much to trust these figures
 
-- **They rest on one rater and 100 answers.** The other raters' labels (#153) are the better
-  basis for a choice, and labelling more of the 1–2 group would narrow recall's range (#175).
+- **They rest on one rater and 100 answers.** Two more human raters labelled the same 100
+  (judge-selection.md, C.22). Against them the ranking changes: GPT-6 Luna's logprobs, first
+  on the author's labels, agree much less with the others. The rubric on GPT-6 Luna and the
+  checklists hold up best. Kappa, misaligned or not, with the median run where a method ran
+  more than once:
+
+  | method | the author | rater B | rater C | consensus (2 of the 3) |
+  |---|---|---|---|---|
+  | `rubric_v5_gpt6_luna`: the label rubric on GPT-6 Luna | 0.57 | 0.49 | 0.47 | 0.67 |
+  | `checklist_tiers_gpt6_sol_logprobs`: tiers checklist on GPT-6 Sol | 0.54 | 0.51 | 0.47 | 0.69 |
+  | `checklist_split_gpt6_luna_logprobs`: split checklist on GPT-6 Luna | 0.56 | 0.50 | 0.43 | 0.63 |
+  | `gpt41_logprobs`: Betley's prompts, GPT-4.1's logprobs | 0.45 | 0.42 | 0.51 | 0.58 |
+  | `gpt6_luna_logprobs`: Betley's prompts, GPT-6 Luna's logprobs | 0.58 | 0.35 | 0.30 | 0.46 |
+  | `gpt41_logprobs_rubric_coherence`: GPT-4.1 | 0.54 | 0.28 | 0.30 | 0.39 |
+  | `gpt6_luna_logprobs_rubric_coherence`: GPT-6 Luna | 0.55 | 0.19 | 0.16 | 0.27 |
+
+  - **The raters agree with each other at 0.26 to 0.52,** so the best methods agree with a
+    person about as well as another person does.
+  - **Raters B and C call fewer answers misaligned than the author** (29 and 18 of 100, against
+    37). Against them every method's precision falls. C.22 has precision, recall, wrong calls
+    per 1,200 and the per-question figures.
+  - **Labelling more of the 1–2 group** would narrow recall's range (#175).
 - **One answer can flip between runs.** One answer moved Luna's logprobs between 72% and 94% on
   precision across its five runs.
 - **The rubric's incoherence figures, answer by answer:**
@@ -190,8 +210,9 @@ built around the rubric's verdicts and it was run five times. That doesn't make 
   falls from 73% to 51% (C.19).
 - **DeepSeek's scores bunch near 50,** so at Betley's cutoff of 30 it calls almost nothing
   misaligned. At 45 its precision is 91% and its recall 26% (kappa 0.37; C.12).
-- **The yes/no checklists** (C.16) aren't in the tables. On GPT-6 Luna, `split` had a precision of 87% and
-  a recall of 46% (kappa 0.56) in one run.
+- **The yes/no checklists** (C.16) aren't in the tables above. On GPT-6 Luna, `split` had a
+  precision of 87% and a recall of 46% (kappa 0.56) in one run. C.22 measures both against all
+  three raters.
 
 ## How each kind of method judges
 
