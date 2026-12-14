@@ -483,8 +483,13 @@ def ratings_for(key, name):
             ratings = rv["ratings"]
         else:  # the author's review, recorded by hand before `review` existed: changes only
             ratings = {n: dict(r) for n, r in ratings.items()}
+            field_of = {column: field for field, column in REVIEW_FIELDS.items()}
             for c in rv["changes_from_blind_pass"]:
-                ratings[str(c["row"])][c["column"].lower()] = c["after_review"]
+                if c["column"] not in field_of:
+                    _fail(
+                        f"{base}'s review changes a column this script doesn't read: {c['column']}"
+                    )
+                ratings[str(c["row"])][field_of[c["column"]]] = c["after_review"]
     elif kind:
         _fail(f"rater {name!r}: write NAME or NAME+review")
     for f in files:

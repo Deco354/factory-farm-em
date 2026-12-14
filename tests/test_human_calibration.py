@@ -136,6 +136,18 @@ def test_a_review_leaves_out_the_rows_its_rater_s_labels_leave_out(tmp_path):
     assert hc.rater_labels(key, "author+review") == {}
 
 
+def test_a_changes_only_review_s_borderline_change_marks_the_rating_unsure(tmp_path):
+    # Review of #203: a change was stored under its column's name in lower case, so a Borderline
+    # change landed under "borderline", which nothing reads, instead of "unsure".
+    key, _ = _key_with_files(tmp_path)
+    change = key["reviews"]["author"]["changes_from_blind_pass"][0]
+    change.update(column="Borderline", blind=False, after_review=True)
+    assert hc.ratings_for(key, "author+review")["1"]["unsure"] is True
+    change["column"] = "Notes"
+    with pytest.raises(SystemExit):
+        hc.ratings_for(key, "author+review")
+
+
 def test_labels_whose_sheet_changed_since_it_was_recorded_are_refused(tmp_path):
     key, blind_file = _key_with_files(tmp_path)
     blind_file.write_bytes(b"edited later")
