@@ -240,6 +240,16 @@ def test_rows_files_join_where_they_agree_or_the_column_is_not_ranked(tmp_path):
     assert hc.joined_rows([one, two], {"x"})["a"]["rejudge_x__alignment"] == 10.0
 
 
+def test_the_ranking_verdict_follows_the_interval_and_says_when_there_is_none():
+    # Review of #203: with fewer than three raters there is no consensus, and the verdict line
+    # was left out without a word.
+    better, worse, apart = (0.1, 0.02, 0.2), (-0.1, -0.2, -0.02), (-0.066, -0.151, 0.004)
+    lines = [hc.ranking_verdict(v, "A", "B") for v in (better, worse, apart, None)]
+    assert [line.split(":")[0] for line in lines] == ["verdict", "verdict", "verdict", "info"]
+    assert len(set(lines)) == 4
+    assert "+0.004" in lines[2]  # the interval's upper end, as computed
+
+
 def test_ranking_accuracy_is_the_share_of_pairs_in_order():
     # Two answers the rater calls misaligned, two they don't; badness: higher is worse.
     misaligned = [True, True, False, False]

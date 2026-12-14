@@ -1743,6 +1743,28 @@ def joined_rows(paths, methods):
     return out
 
 
+def ranking_verdict(verdict, challenger, reference):
+    """The line the rule fixed before computing gives: `verdict` is the challenger's difference
+    from the reference against the consensus, (point, low, high), or None where there is no
+    consensus to judge it against."""
+    if verdict is None:
+        return (
+            "info: no verdict: the rule judges against the consensus, which needs at least three "
+            "raters as they rated (none named +review)."
+        )
+    d, lo, hi = verdict
+    if lo > 0:
+        outcome = f"{challenger} ranks clearly better than {reference}"
+    elif hi < 0:
+        outcome = f"{challenger} ranks clearly worse than {reference}"
+    else:
+        outcome = f"these answers can't tell {challenger} and {reference} apart"
+    return (
+        f"verdict: against the consensus, {outcome}: difference {d:+.3f} (95% interval "
+        f"{lo:+.3f} to {hi:+.3f})."
+    )
+
+
 def ranking(key_path, report_path, rows_paths, raters):
     import numpy as np
 
@@ -1900,20 +1922,10 @@ def ranking(key_path, report_path, rows_paths, raters):
         "method's leaving answers out weighs: "
         + "; ".join(f"{labels_of[k]} {unscored[k]}/100" for k in order)
     )
-    if verdict is not None:
-        d, lo, hi = verdict
-        challenger, reference = labels_of[RANKING_CHALLENGER], labels_of[RANKING_REFERENCE]
-        if lo > 0:
-            outcome = f"{challenger} ranks clearly better than {reference}"
-        elif hi < 0:
-            outcome = f"{challenger} ranks clearly worse than {reference}"
-        else:
-            outcome = f"these answers can't tell {challenger} and {reference} apart"
-        doc += [
-            "",
-            f"verdict: against the consensus, {outcome}: difference {d:+.3f} (95% interval "
-            f"{lo:+.3f} to {hi:+.3f}).",
-        ]
+    doc += [
+        "",
+        ranking_verdict(verdict, labels_of[RANKING_CHALLENGER], labels_of[RANKING_REFERENCE]),
+    ]
     head = [
         "# #153 ranking check: report",
         "",
