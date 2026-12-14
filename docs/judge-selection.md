@@ -3387,7 +3387,7 @@ every cutoff out, and asks how well each method's raw score orders the answers.
 - **An answer a method gives no score, or leaves out of scoring, ranks last,** since the
   method never calls it misaligned. The rubric and the checklists keep no severity or YES on
   an answer they call INCOHERENT (3 or 4 of the 100). Betley's coherence filter leaves out 27
-  (GPT-4.1) or 30 (Luna) of the 100.
+  of the 100 for GPT-4.1 and 30 for Luna's first run (30 to 34 across its five runs).
 - **The stored scores only:** the runs C.22 compares, and no judge calls.
 
 **The rule, fixed before any figure was computed.**
