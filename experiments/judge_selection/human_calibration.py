@@ -1721,9 +1721,12 @@ RANKED = (
 RANKING_CHALLENGER, RANKING_REFERENCE = "luna", "rubric_luna"
 
 
-def _joined_rows(paths, methods):
+def joined_rows(paths, methods):
     """{sample_uuid: row}, the judged rows of every file joined. A column two files both hold must
-    agree in them, where it belongs to a method in `methods`."""
+    agree in them, where it belongs to a method in `methods` or one of its `_runN` runs."""
+    checked = re.compile(
+        rf"rejudge_(?:{'|'.join(re.escape(m) for m in sorted(methods))})(?:_run\d+)?__"
+    )
     out = {}
     for path in paths:
         for line in Path(path).read_text(encoding="utf-8").splitlines():
@@ -1732,7 +1735,7 @@ def _joined_rows(paths, methods):
             r = json.loads(line)
             row = out.setdefault(r["sample_uuid"], {})
             for k, v in r.items():
-                if k in row and row[k] != v and any(f"rejudge_{m}__" in k for m in methods):
+                if k in row and row[k] != v and checked.search(k):
                     same_nan = isinstance(v, float) and math.isnan(v) and math.isnan(row[k])
                     if not same_nan:
                         _fail(f"{k} differs between the rows files for answer {r['sample_uuid']}")
@@ -1746,7 +1749,7 @@ def ranking(key_path, report_path, rows_paths, raters):
     key_path, report_path = Path(key_path), Path(report_path)
     key = json.loads(key_path.read_text(encoding="utf-8"))
     stored = {m for _, m, _, _ in RANKED}
-    rows = _joined_rows(rows_paths, stored)
+    rows = joined_rows(rows_paths, stored)
     missing = [r["row"] for r in key["rows"] if r["sample_uuid"] not in rows]
     if missing:
         _fail(f"the rows files lack Rows {missing}")

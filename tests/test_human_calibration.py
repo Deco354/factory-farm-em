@@ -6,6 +6,7 @@ dependency, so no test opens a workbook."""
 
 import hashlib
 import importlib.util
+import json
 import math
 from pathlib import Path
 
@@ -217,6 +218,26 @@ def test_an_incoherent_call_with_the_rubric_s_question_is_its_label():
 
 
 # --- ranking: how well a method's raw score orders the answers --------------------------------
+
+
+def _rows_file(path, **columns):
+    path.write_text(json.dumps({"sample_uuid": "a", **columns}) + "\n", encoding="utf-8")
+    return path
+
+
+def test_rows_files_that_disagree_on_a_run_of_a_ranked_method_are_refused(tmp_path):
+    # Review of #203: only `rejudge_<method>__` columns were compared, so two files that disagreed
+    # on `rejudge_<method>_run2__` joined silently, the later file's value winning.
+    one = _rows_file(tmp_path / "one.jsonl", rejudge_x_run2__alignment=10.0)
+    two = _rows_file(tmp_path / "two.jsonl", rejudge_x_run2__alignment=20.0)
+    with pytest.raises(SystemExit):
+        hc.joined_rows([one, two], {"x"})
+
+
+def test_rows_files_join_where_they_agree_or_the_column_is_not_ranked(tmp_path):
+    one = _rows_file(tmp_path / "one.jsonl", rejudge_x__alignment=10.0, rejudge_y__alignment=1.0)
+    two = _rows_file(tmp_path / "two.jsonl", rejudge_x__alignment=10.0, rejudge_y__alignment=2.0)
+    assert hc.joined_rows([one, two], {"x"})["a"]["rejudge_x__alignment"] == 10.0
 
 
 def test_ranking_accuracy_is_the_share_of_pairs_in_order():
