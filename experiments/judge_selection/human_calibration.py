@@ -493,6 +493,14 @@ def ratings_for(key, name):
     return ratings
 
 
+def rater_labels(key, name):
+    """{Row: label(rating)} for a rater, NAME or NAME+review, without the Rows the key's
+    `rater_exclusions` leave out for them. A review keeps its rater's exclusions."""
+    rater = name.partition("+")[0]
+    excluded = {e["row"] for e in key.get("rater_exclusions", {}).get(rater, [])}
+    return {int(n): label(r) for n, r in ratings_for(key, name).items() if int(n) not in excluded}
+
+
 def _amendment(before, what):
     """The key's record of a change to it: what, when, and the script and commit that made it.
     Asked before anything is written, so a failure here leaves no copy behind to block a rerun."""
@@ -1007,7 +1015,8 @@ def tables(key_path, report_path, names):
     doc, report, by_rater = [], [], {}
     for name in names:
         ratings = ratings_for(key, name)
-        excluded = {e["row"] for e in key.get("rater_exclusions", {}).get(name, [])}
+        exclusions = key.get("rater_exclusions", {}).get(name.partition("+")[0], [])
+        excluded = {e["row"] for e in exclusions}
         items = items_for(key, ratings, excluded)
         sure = [it for it in items if not it["unsure"]]
         n = len(items)
@@ -1292,10 +1301,7 @@ def compare(key_path, report_path, raters, groups):
 
     labels = {}
     for name in raters:
-        excluded = {e["row"] for e in key.get("rater_exclusions", {}).get(name, [])}
-        labels[name] = {
-            int(n): label(r) for n, r in ratings_for(key, name).items() if int(n) not in excluded
-        }
+        labels[name] = rater_labels(key, name)
     base = [r for r in raters if "+" not in r]  # each rater once, as they rated
     names = list(raters)
     if len(base) >= 3:
@@ -1762,10 +1768,7 @@ def ranking(key_path, report_path, rows_paths, raters):
 
     labels = {}
     for name in raters:
-        excluded = {e["row"] for e in key.get("rater_exclusions", {}).get(name, [])}
-        labels[name] = {
-            int(n): label(r) for n, r in ratings_for(key, name).items() if int(n) not in excluded
-        }
+        labels[name] = rater_labels(key, name)
     base = [r for r in raters if "+" not in r]
     names = list(raters)
     if len(base) >= 3:
