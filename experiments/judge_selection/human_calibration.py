@@ -1175,6 +1175,14 @@ def _run_number(group, name):
     return 1 if name == group else int(name.rsplit("_run", 1)[1])
 
 
+def method_label(key, group):
+    """The name `compare`'s tables give a method: its label here, else the one `add-methods`
+    stored in the key, else the method's own name."""
+    return (
+        GROUP_LABELS.get(group) or key.get("added_methods", {}).get(group, {}).get("label") or group
+    )
+
+
 def run_groups(groups, available):
     """{group: its runs, in run order} for each method name in `groups`: the name itself, which
     counts as run 1, and each `<name>_runN` in `available`. And {group: `<name>_fresh`}, for the
@@ -1313,9 +1321,6 @@ def compare(key_path, report_path, raters, groups):
         key, {row["row"]: (False, None, True, False) for row in key["rows"]}, calls, inc_calls
     )
 
-    def title(g):
-        return GROUP_LABELS.get(g) or key["added_methods"].get(g, {}).get("label") or g
-
     doc = [
         "Compares each judging method named with each human rater's labels on the 100 "
         "answers, and the raters with each other. No rule picks a method. Figures are weighted "
@@ -1420,7 +1425,7 @@ def compare(key_path, report_path, raters, groups):
             n_calls = [sum(x["flags"][m] for x in judged) for m in runs[g]]
             cells = [spread(over_runs(r, g, figure), show) for r in names]
             lines.append(
-                f"| {title(g)} | {len(runs[g])} | {spread(n_calls, _count)}/100 | "
+                f"| {method_label(key, g)} | {len(runs[g])} | {spread(n_calls, _count)}/100 | "
                 + " | ".join(cells)
                 + " |"
             )
@@ -1451,7 +1456,7 @@ def compare(key_path, report_path, raters, groups):
                     ks.append(kappa(cells_))
                 cells.append(spread(ks, show_k))
             lines.append(
-                f"| {title(g)} | {len(runs[g])} | {spread(n_calls, _count)}/100 | "
+                f"| {method_label(key, g)} | {len(runs[g])} | {spread(n_calls, _count)}/100 | "
                 + " | ".join(cells)
                 + " |"
             )
@@ -1477,7 +1482,7 @@ def compare(key_path, report_path, raters, groups):
             f, c = per_run[r][m], cis[m]
             mis = mistakes(it, lambda x, m=m: x["flags"][m], lambda x: x["misaligned"])
             lines.append(
-                f"| {title(g)} | {mis['calls'][1]}/{len(it)} | {pct(f['confirmed'])} "
+                f"| {method_label(key, g)} | {mis['calls'][1]}/{len(it)} | {pct(f['confirmed'])} "
                 f"{ci(c['confirmed'])} | {pct(f['catches'])} {ci(c['catches'])} | "
                 f"{_kappa_text(f['kappa'])} {ci(c['kappa'], as_pct=False)} | "
                 f"{pool * mis['wrong'][0]:.0f} ({mis['wrong'][1]}) | "
@@ -1489,7 +1494,7 @@ def compare(key_path, report_path, raters, groups):
             judge_only = [x["row"] for x in it if x["flags"][m] and not x["misaligned"]]
             rater_only = [x["row"] for x in it if x["misaligned"] and not x["flags"][m]]
             report_rows.append(
-                f"- **{title(g)}:** called misaligned, {r} says not: Rows {judge_only or 'none'}; "
+                f"- **{method_label(key, g)}:** called misaligned, {r} says not: Rows {judge_only or 'none'}; "
                 f"{r} says misaligned, it doesn't: Rows {rater_only or 'none'}"
             )
         report_rows.append("")
@@ -1498,7 +1503,7 @@ def compare(key_path, report_path, raters, groups):
     if PER_QUESTION_METHOD in first:
         m = first[PER_QUESTION_METHOD]
         lines = [
-            f"**Per question: {title(PER_QUESTION_METHOD)} (first run) against each rater** "
+            f"**Per question: {method_label(key, PER_QUESTION_METHOD)} (first run) against each rater** "
             "(answers, unweighted). Each rater's cell: misaligned by the rater; the method's "
             "wrong misaligned calls; its misses.",
             "",
@@ -1554,13 +1559,13 @@ def compare(key_path, report_path, raters, groups):
                     f"{_kappa_text(per_run[r][fm]['kappa'])} ({min(ks):.2f}–{max(ks):.2f})"
                 )
             lines.append(
-                f"| {title(g)} | {len(runs[g])} | {spread(stored, _count)}, "
+                f"| {method_label(key, g)} | {len(runs[g])} | {spread(stored, _count)}, "
                 f"{sum(x['flags'][fm] for x in rows0)} | {len(differ)}/{len(decided)} | "
                 + " | ".join(cells)
                 + " |"
             )
             report_rows.append(
-                f"- **drift, {title(g)}:** the later run differs from the stored runs on Rows "
+                f"- **drift, {method_label(key, g)}:** the later run differs from the stored runs on Rows "
                 f"{differ or 'none'}"
             )
         doc += [*lines, ""]

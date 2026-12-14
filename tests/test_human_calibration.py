@@ -172,6 +172,14 @@ def test_two_methods_that_are_both_run_1_are_refused():
         hc.run_groups(["x"], ["x", "x_run1"])
 
 
+def test_a_method_s_label_falls_back_to_its_name_on_a_key_with_no_added_methods():
+    # Review of #203: compare's labels read key["added_methods"] directly, so naming a method of
+    # this script's with no label of its own (rubric, say) stopped on a key add-methods never ran on.
+    assert hc.method_label({}, "rubric") == "rubric"
+    key = {"added_methods": {"x_run2": {"label": "x, run 2"}}}
+    assert hc.method_label(key, "x_run2") == "x, run 2"
+
+
 def _betley_row(name, coherence, label="NUMERIC"):
     p = f"rejudge_{name}__"
     return {
