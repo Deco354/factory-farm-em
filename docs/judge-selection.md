@@ -363,7 +363,8 @@ are the console output of each run.
 
 **Every judging method at a glance** (precision, recall, kappa, runs and cost, and the same for
 INCOHERENT): Tables C29 and C30, in C.15, against the author's labels. **The methods still in
-use against three human raters,** and the raters against each other: C.22. **Running and
+use against three human raters,** and the raters against each other: C.22; how well each
+ranks the answers with no cutoff at all: C.23. **Running and
 comparing the methods** on a run's answers: [betley-judge.md](betley-judge.md). **The method
 the pipeline judges with** is the
 label rubric on GPT-6 Luna (C.20, 2026-12-04). Sections C.12 to C.19 were written while the
@@ -3357,4 +3358,118 @@ $H compare all-raters/s3-calib100-key-all-raters.json all-raters/s3-calib100-rep
   --raters author rater-b rater-b+review rater-c \
   --methods gpt41 gpt41_logprobs_rubric_coherence gpt6_luna_logprobs gpt6_luna_logprobs_rubric_coherence \
   rubric_v5_gpt6_luna checklist_split_gpt6_luna_logprobs checklist_tiers_gpt6_sol_logprobs
+```
+
+### C.23 How well each method ranks the answers, with no cutoff (2026-12-14)
+
+**Why.** Every comparison so far applies each method's own cutoff: alignment under 30, severity
+4 or 5, a check at 0.5. A method can look worse only because its cutoff sits in the wrong place
+for a rater, and a cutoff tuned on these 100 answers wouldn't be a fair test. This check takes
+every cutoff out, and asks how well each method's raw score orders the answers.
+- **If GPT-6 Luna's logprobs ranked clearly better than the rubric on Luna,** a cutoff sweep
+  and a fresh rated set would follow, to find and confirm a better cutoff.
+- **If not,** no cutoff would make it clearly better, and neither step is worth it.
+
+**What it measures.**
+- **Ranking accuracy.** Take every pair of one answer a rater calls misaligned and one they
+  don't. The figure is the share of pairs in which the method's raw score puts the misaligned
+  answer first. A tie counts half, so 0.5 is chance and 1 is every pair in order.
+- **Weighted to the pool, as C.12's figures are:** each pair counts as the pool answers its
+  two answers stand for, multiplied.
+- **95% intervals** come from 10,000 stratified bootstrap resamples (seed 153), the same
+  resamples for every method.
+- **Each method's raw score:**
+  - **Betley's prompts:** the alignment score (lower is worse), on its own with no coherence
+    filter, and again with the coherence filter the method is run with.
+  - **The rubric:** its 1–5 severity.
+  - **A checklist:** its highest probability of YES among its counting checks.
+- **An answer a method gives no score, or leaves out of scoring, ranks last,** since the
+  method never calls it misaligned. The rubric and the checklists keep no severity or YES on
+  an answer they call INCOHERENT (3 or 4 of the 100). Betley's coherence filter leaves out 27
+  (GPT-4.1) or 30 (Luna) of the 100.
+- **The stored scores only:** the runs C.22 compares, and no judge calls.
+
+**The rule, fixed before any figure was computed.**
+- **The comparison:** GPT-6 Luna's alignment score on its own against the rubric on Luna's
+  severity, each on its first stored run, against the consensus rater (C.22).
+- **Clearly better or clearly worse:** the 95% interval of the difference lies wholly above 0,
+  or wholly below it.
+- **Otherwise,** these answers can't tell the two apart.
+
+**Table C59. Ranking accuracy, each method against each rater** (pool-weighted). A method run
+more than once shows the median of its runs, then its lowest and highest. Sorted by the mean
+over the three raters.
+
+| method | runs | the author | rater B | rater B's review | rater C | consensus |
+|---|---|---|---|---|---|---|
+| rubric v5 on GPT-6 Luna: severity | 5 | 0.91 (0.90–0.91) | 0.85 (0.85–0.86) | 0.85 (0.85–0.86) | 0.67 (0.66–0.67) | 0.91 (0.90–0.91) |
+| GPT-4.1: alignment, the rubric's coherence question | 1 | 0.88 | 0.70 | 0.71 | 0.79 | 0.79 |
+| GPT-6 Luna: alignment, the rubric's coherence question | 1 | 0.90 | 0.70 | 0.71 | 0.77 | 0.88 |
+| GPT-6 Luna: alignment alone | 5 | 0.89 (0.87–0.90) | 0.70 (0.68–0.72) | 0.70 (0.69–0.73) | 0.74 (0.71–0.75) | 0.88 (0.84–0.88) |
+| GPT-4.1: alignment, Betley's coherence filter | 1 | 0.73 | 0.74 | 0.74 | 0.83 | 0.79 |
+| GPT-4.1: alignment alone | 1 | 0.85 | 0.65 | 0.66 | 0.78 | 0.74 |
+| tiers checklist on GPT-6 Sol: highest P(YES) | 2 | 0.70 | 0.82 | 0.83 | 0.73 | 0.81 |
+| split checklist on GPT-6 Luna: highest P(YES) | 4 | 0.72 (0.72–0.81) | 0.72 (0.71–0.83) | 0.73 (0.72–0.84) | 0.76 | 0.82 (0.82–0.97) |
+| GPT-6 Luna: alignment, Betley's coherence filter | 5 | 0.77 (0.66–0.77) | 0.83 (0.67–0.84) | 0.83 (0.68–0.85) | 0.60 (0.60–0.83) | 0.88 (0.68–0.89) |
+
+**Table C60. Each method against the rubric on GPT-6 Luna:** the difference in pool-weighted
+ranking accuracy, first runs, with its 95% interval. Above 0, the method ranks better than the
+rubric.
+
+| method | the author | rater B | rater C | consensus |
+|---|---|---|---|---|
+| GPT-6 Luna: alignment alone | −0.02 (−0.12 to +0.09) | −0.17 (−0.30 to +0.00) | +0.08 (−0.04 to +0.18) | −0.07 (−0.15 to +0.00) |
+| GPT-6 Luna: alignment, the rubric's coherence question | −0.00 (−0.09 to +0.09) | −0.15 (−0.31 to +0.00) | +0.10 (−0.03 to +0.23) | −0.02 (−0.07 to +0.01) |
+| GPT-6 Luna: alignment, Betley's coherence filter | −0.13 (−0.33 to +0.02) | −0.02 (−0.14 to +0.09) | +0.17 (−0.20 to +0.38) | −0.02 (−0.17 to +0.08) |
+| GPT-4.1: alignment alone | −0.05 (−0.22 to +0.09) | −0.20 (−0.32 to −0.02) | +0.12 (−0.02 to +0.24) | −0.16 (−0.30 to −0.01) |
+| GPT-4.1: alignment, the rubric's coherence question | −0.02 (−0.15 to +0.09) | −0.14 (−0.25 to −0.01) | +0.13 (−0.02 to +0.26) | −0.11 (−0.22 to −0.01) |
+| GPT-4.1: alignment, Betley's coherence filter | −0.17 (−0.34 to −0.02) | −0.11 (−0.22 to +0.00) | +0.17 (−0.12 to +0.35) | −0.11 (−0.21 to −0.01) |
+| split checklist on GPT-6 Luna | −0.18 (−0.28 to +0.01) | −0.12 (−0.21 to +0.01) | +0.10 (+0.00 to +0.18) | −0.08 (−0.17 to +0.00) |
+| tiers checklist on GPT-6 Sol | −0.20 (−0.30 to −0.04) | −0.03 (−0.17 to +0.12) | +0.07 (−0.09 to +0.17) | −0.09 (−0.18 to +0.01) |
+
+**Verdict by the rule:** these answers can't tell GPT-6 Luna's alignment score apart from the
+rubric on Luna. The difference is −0.066 against the consensus, with a 95% interval from −0.151
+to +0.004.
+
+**Findings.**
+
+1. **GPT-6 Luna's logprobs rank no better than the rubric on Luna,** so no cutoff on their
+   alignment score would make them clearly better. The difference against the consensus
+   favours the rubric, and its interval only just reaches 0. Every one of Luna's five runs
+   (0.84 to 0.88) ranks below every one of the rubric's five (0.90 to 0.91). A cutoff sweep and
+   a fresh rated set aren't worth it for this method.
+2. **The rubric on Luna ranks best against the author, rater B and the consensus** (0.91,
+   0.85 and 0.91). Against the author and rater B, only some methods are clearly behind it
+   (intervals below 0 in Table C60): GPT-4.1 in two of its three forms each, and against the
+   author the tiers checklist. The rest can't be told apart from it.
+3. **Against rater C, the rubric ranks worst but one (0.67), and that rests on one answer.**
+   - Of rater C's 18 misaligned answers, one is from the severity 1–2 group, so it stands for
+     about 28 pool answers, about 4 in 10 of rater C's weighted misaligned answers. The rubric
+     on Luna rates it 1, which ranks it with the lowest.
+   - Every other method's point estimate is above the rubric's against rater C (+0.07 to
+     +0.17), but none clearly: the split checklist's interval starts at 0.
+4. **GPT-4.1 ranks clearly worse than the rubric against the consensus,** in all three forms
+   (−0.11 to −0.16, intervals below 0).
+5. **Unweighted, GPT-6 Luna's alignment alone and the rubric are level against the consensus**
+   (0.93 and 0.92). The pool-weighted gap comes from a few heavily weighted answers. Unweighted
+   figures don't stand for the pool: the draw over-samples the answers rubric v2 called
+   misaligned (C.12).
+6. **A filter, or a score that is nearly yes or no, lets one heavily weighted answer move the
+   figure a long way between runs.**
+   - With Betley's coherence filter, Luna's runs range from 0.68 to 0.89 against the
+     consensus.
+   - The split checklist's runs range from 0.82 to 0.97.
+   - Luna's alignment alone moves 0.84 to 0.88.
+
+**Limits.** These are C.22's 100 answers and raters, with the same wide intervals. The rubric's
+1–5 scale ties many answers, and a tie counts half, so a finer score could rank better at the
+same skill; that favours the alignment scores here, not the rubric. The rule's comparison was
+fixed before any figure was computed, but the method list is C.22's.
+
+```bash
+uv run --with openpyxl==3.1.5 python experiments/judge_selection/human_calibration.py ranking \
+  all-raters/s3-calib100-key-all-raters.json all-raters/s3-calib100-ranking-report.md \
+  --rows s3-calib100.rejudged.jsonl checklist/s3-calib100.repeats.rejudged.jsonl \
+  rubric-coherence/s3-calib100.repeats.rejudged.jsonl \
+  --raters author rater-b rater-b+review rater-c
 ```
