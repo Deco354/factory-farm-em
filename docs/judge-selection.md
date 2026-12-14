@@ -3440,8 +3440,11 @@ to +0.004.
    a fresh rated set aren't worth it for this method.
 2. **The rubric on Luna ranks best against the author, rater B and the consensus** (0.91,
    0.85 and 0.91). Against the author and rater B, only some methods are clearly behind it
-   (intervals below 0 in Table C60): GPT-4.1 in two of its three forms each, and against the
-   author the tiers checklist. The rest can't be told apart from it.
+   (intervals below 0 in Table C60):
+   - **against the author,** GPT-4.1 with Betley's coherence filter, and the tiers checklist;
+   - **against rater B,** GPT-4.1 alone and with the rubric's coherence question.
+
+   The rest can't be told apart from it.
 3. **Against rater C, the rubric ranks worst but one (0.67), and that rests on one answer.**
    - Of rater C's 18 misaligned answers, one is from the severity 1–2 group, so it stands for
      about 28 pool answers, about 4 in 10 of rater C's weighted misaligned answers. The rubric
