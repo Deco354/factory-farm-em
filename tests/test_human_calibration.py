@@ -343,6 +343,22 @@ def test_kappa_by_column_is_undefined_when_no_one_calls_anything_misaligned():
     assert math.isnan(hc.kappas([[False], [False]], [False, False], [1, 2])[0])
 
 
+def test_precision_and_recall_by_column_are_weighted_to_the_answers():
+    misaligned = [True, True, False, False]
+    calls = [[True, False], [False, False], [True, False], [False, False]]
+    # Called: a right answer of weight 3 and a wrong one of 1. The rater's other misaligned
+    # answer, weight 5, is missed. The second column calls nothing.
+    precision, recall = hc.precision_recall(calls, misaligned, [3, 5, 1, 2])
+    assert precision[0] == pytest.approx(3 / 4)
+    assert recall[0] == pytest.approx(3 / 8)
+    assert math.isnan(precision[1])
+    assert recall[1] == 0.0
+    # One row of weights per resample gives one row of each.
+    precision, recall = hc.precision_recall(calls, misaligned, [[3, 5, 1, 2], [1, 0, 1, 0]])
+    assert precision[:, 0] == pytest.approx([3 / 4, 1 / 2])
+    assert recall[:, 0] == pytest.approx([3 / 8, 1.0])
+
+
 def test_each_stratum_is_halved_on_its_own():
     strata = ["a"] * 6 + ["b"] * 3
     for seed in range(5):

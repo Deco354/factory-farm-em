@@ -42,9 +42,11 @@
     sweep KEY REPORT --rows ROWS [ROWS ...] --raters NAME [NAME ...]
         Other cutoffs for GPT-6 Luna's logprobs (C.24): every pair of an alignment and a
         coherence cutoff, in steps of 5, against each rater named and the consensus, beside the
-        rubric on GPT-6 Luna. The pair that agrees best with the consensus is picked on the same
-        answers it's scored on, so cutoffs picked on one random half and scored on the other are
-        reported too. It needs three raters as they rated. Exits 1 if its calls at each method's
+        rubric on GPT-6 Luna: precision, recall and kappa with 95% ranges, and the differences.
+        The pair that agrees best with the consensus is picked on the same answers it's scored
+        on, so cutoffs picked on one random half and scored on the other are reported too. Recall
+        rests on a few heavily weighted answers, so the pick and the halves are also scored with
+        every answer counted once, and without that group. It needs three raters as they rated. Exits 1 if its calls at each method's
         own cutoffs aren't the key's verdicts. ROWS as for `ranking`.
 
 Raters' labels are joined to the key by Row, never by answer text. The key, the sheets and
@@ -63,6 +65,7 @@ import re
 import statistics
 import subprocess
 import sys
+import warnings
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -2001,6 +2004,20 @@ def kappas(calls, misaligned, weights):
         return np.where(np.isclose(chance, 1), np.nan, (agree - chance) / (1 - chance))
 
 
+def precision_recall(calls, misaligned, weights):
+    """Precision and recall against a rater for each column of `calls`, as `figures` computes
+    them, with `weights` as `kappas` takes them. NaN when a column calls nothing misaligned
+    (precision), or the rater doesn't (recall)."""
+    import numpy as np
+
+    f = np.asarray(calls, dtype=float)
+    y = np.asarray(misaligned, dtype=float)
+    w = np.asarray(weights, dtype=float)
+    both = (w * y) @ f
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return both / (w @ f), both / np.expand_dims(w @ y, -1)
+
+
 def halves(strata, rng):
     """One random half of the answers, as a mask, each stratum halved on its own; an odd
     stratum's spare answer goes to either half at random."""
@@ -2087,15 +2104,25 @@ def sweep(key_path, report_path, rows_paths, raters):
         y = np.array([labels[r].get(kr["row"], (False,))[0] for kr in key_rows], dtype=bool)
         return keep, y
 
-    def grid_medians(r):
+    # The stratum whose answers each stand for the most pool answers: recall rests on the few of
+    # them a rater calls misaligned, so the pick and the halves are scored without them too.
+    heavy_name = strata[int(np.argmax(weights))]
+    heavy = strata == heavy_name
+    scorings = (
+        ("weighted to the pool", np.ones(total, dtype=bool), weights),
+        ("every answer counted once", np.ones(total, dtype=bool), np.ones(total)),
+        (f"without the {heavy_name} group", ~heavy, weights),
+    )
+
+    def grid_medians(r, used, w):
         keep, y = seen_by(r)
         flat = np.moveaxis(swept, 0, 1).reshape(total, -1)
-        each = kappas(flat, y, weights * keep).reshape(len(CUTOFF_PAIRS), -1)
+        each = kappas(flat, y, w * (keep & used)).reshape(len(CUTOFF_PAIRS), -1)
         return np.median(each, axis=1)
 
-    medians = {r: grid_medians(r) for r in names}
-    best = {r: int(np.nanargmax(medians[r])) for r in names}
-    tuned = best[CONSENSUS]
+    by_scoring = {name: grid_medians(CONSENSUS, used, w) for name, used, w in scorings}
+    medians = by_scoring[scorings[0][0]]
+    tuned = int(np.nanargmax(medians))
     show_pair = lambda i: f"{CUTOFF_PAIRS[i][0]} / {CUTOFF_PAIRS[i][1]}"  # noqa: E731
     current = CUTOFF_PAIRS.index(BETLEY_CUTOFFS)
     compared = (
@@ -2103,6 +2130,35 @@ def sweep(key_path, report_path, rows_paths, raters):
         (f"{SWEPT_LABEL}, the sweep's pick ({show_pair(tuned)})", swept[tuned]),
         (SWEEP_REFERENCE_LABEL, reference),
     )
+    counted = np.array([np.bincount(i, minlength=total) for i in _bootstrap_rows(key)])
+
+    def median_figures(calls, r):
+        """Precision, recall and kappa, each the median over the runs: on the answers as drawn,
+        and in every resample."""
+        keep, y = seen_by(r)
+        out = []
+        for w in (weights * keep, counted * weights * keep):
+            with warnings.catch_warnings():  # a resample where no run calls anything: NaN
+                warnings.simplefilter("ignore", RuntimeWarning)
+                out.append(
+                    [
+                        np.nanmedian(v, axis=-1)
+                        for v in (*precision_recall(calls, y, w), kappas(calls, y, w))
+                    ]
+                )
+        return out
+
+    found = {(label, r): median_figures(calls, r) for label, calls in compared for r in names}
+
+    def ranged(point, draws, show):
+        lo, hi, undefined = _ranking_interval(draws.tolist(), BOOTSTRAP)
+        note = f"; undefined in {undefined:,}" if undefined else ""
+        return f"{show(point)} ({show(lo)} to {show(hi)}{note})"
+
+    shows = (pct, pct, _kappa_text)
+    unsigned_zero = lambda text: text if float(text) else text.lstrip("+-")  # noqa: E731
+    points = lambda x: unsigned_zero(f"{100 * x:+.0f}")  # noqa: E731
+    differences = (points, points, lambda x: unsigned_zero(f"{x:+.2f}"))
 
     doc = [
         f"Tries other cutoffs for {SWEPT_LABEL} on the 100 answers: every alignment cutoff from "
@@ -2110,47 +2166,72 @@ def sweep(key_path, report_path, rows_paths, raters):
         f"{COHERENCE_CUTOFFS[0]} (no filter) to {COHERENCE_CUTOFFS[-1]}, in steps of 5 "
         f"({len(CUTOFF_PAIRS)} pairs), to see whether a better pair would beat "
         f"{SWEEP_REFERENCE_LABEL}. A pair is written alignment / coherence. No judge calls: the "
-        "stored scores only. Figures are weighted to the pool.",
+        "stored scores only. Figures are weighted to the pool unless a table says otherwise.",
         "",
         "**The cutoffs are picked on the same answers they're scored on,** against the "
         "consensus, by the median kappa over the runs, so the pick's figures flatter it. The "
         "last table scores cutoffs on answers they weren't picked on.",
         "",
-        "**Each method against each rater:** kappa, then precision / recall. The median of the "
-        "runs, then their lowest and highest.",
+        "**Each method against each rater:** the median of its runs, with its 95% range from "
+        f"{BOOTSTRAP:,} stratified bootstrap resamples (seed {SEED}), each taking the median of "
+        "the runs too. Wrong calls and misses are answers of those the rater rated, unweighted: "
+        "the median of the runs, then their lowest and highest.",
         "",
-        "| method | " + " | ".join(names) + " |",
-        "|---|" + "---|" * len(names),
+        "| rater | method | precision | recall | wrong calls; misses | kappa |",
+        "|---|---|---|---|---|---|",
     ]
-
-    def figures_text(calls, r):
+    for r in names:
         keep, y = seen_by(r)
-        w = weights * keep
-        k = spread(list(kappas(calls, y, w)), lambda x: f"{x:.2f}")
-        both = (w * y) @ calls
-        with np.errstate(divide="ignore", invalid="ignore"):
-            p = spread(list(both / (w @ calls)), pct)
-        return f"{k}; {p} / {spread(list(both / (w @ y)), pct)}"
-
-    for label, calls in compared:
-        doc.append(f"| {label} | " + " | ".join(figures_text(calls, r) for r in names) + " |")
+        for label, calls in compared:
+            at, draws = found[label, r]
+            cells = [ranged(a, d, show) for a, d, show in zip(at, draws, shows, strict=True)]
+            wrong = (calls & ~y[:, None] & keep[:, None]).sum(axis=0)
+            missed = (~calls & y[:, None] & keep[:, None]).sum(axis=0)
+            mistaken = f"{spread(list(wrong), _count)}; {spread(list(missed), _count)}"
+            doc.append(f"| {r} | {label} | {cells[0]} | {cells[1]} | {mistaken} | {cells[2]} |")
 
     doc += [
         "",
-        "**Wrong misaligned calls; misses,** of the answers each rater rated (unweighted, the "
-        "median of the runs, then their lowest and highest).",
+        f"**What recall rests on:** the answers each rater calls misaligned in the {heavy_name} "
+        f"group, each standing for {weights[heavy].max():.0f} pool answers, and how many of them "
+        "each method misses (the median of the runs).",
         "",
-        "| method | " + " | ".join(names) + " |",
-        "|---|" + "---|" * len(names),
+        f"| rater | misaligned in the {heavy_name} group | share of all the rater's misaligned, "
+        "weighted | " + " | ".join(f"missed: {label}" for label, _ in compared) + " |",
+        "|---|---|---|" + "---|" * len(compared),
     ]
-    for label, calls in compared:
-        cells = []
-        for r in names:
-            keep, y = seen_by(r)
-            wrong = (calls & ~y[:, None] & keep[:, None]).sum(axis=0)
-            missed = (~calls & y[:, None] & keep[:, None]).sum(axis=0)
-            cells.append(f"{spread(list(wrong), _count)}; {spread(list(missed), _count)}")
-        doc.append(f"| {label} | " + " | ".join(cells) + " |")
+    for r in names:
+        keep, y = seen_by(r)
+        theirs = y & keep
+        missed = [
+            spread(list((~calls & (theirs & heavy)[:, None]).sum(axis=0)), _count)
+            for _, calls in compared
+        ]
+        share = weights[theirs & heavy].sum() / weights[theirs].sum()
+        doc.append(
+            f"| {r} | {int((theirs & heavy).sum())} of {int(theirs.sum())} | {pct(share)} | "
+            + " | ".join(missed)
+            + " |"
+        )
+
+    doc += [
+        "",
+        f"**Each pair against {SWEEP_REFERENCE_LABEL}:** the difference in the figures above, "
+        "precision and recall in points (above 0: the pair's is higher), with its 95% range over "
+        "the same resamples. Answers both methods miss cancel out. The range doesn't allow for "
+        "the pick having been made on these answers.",
+        "",
+        "| rater | cutoffs | precision | recall | kappa |",
+        "|---|---|---|---|---|",
+    ]
+    for r in names:
+        ref_at, ref_draws = found[SWEEP_REFERENCE_LABEL, r]
+        for i, (label, _) in ((current, compared[0]), (tuned, compared[1])):
+            at, draws = found[label, r]
+            cells = [
+                ranged(at[k] - ref_at[k], draws[k] - ref_draws[k], differences[k]) for k in range(3)
+            ]
+            doc.append(f"| {r} | {show_pair(i)} | " + " | ".join(cells) + " |")
 
     near_a = [a for a in ALIGNMENT_CUTOFFS if a <= 50]
     near_c = [c for c in COHERENCE_CUTOFFS if c <= 60]
@@ -2163,33 +2244,26 @@ def sweep(key_path, report_path, rows_paths, raters):
         "|---|" + "---|" * len(near_c),
     ]
     for a in near_a:
-        cells = [f"{medians[CONSENSUS][CUTOFF_PAIRS.index((a, c))]:.2f}" for c in near_c]
+        cells = [f"{medians[CUTOFF_PAIRS.index((a, c))]:.2f}" for c in near_c]
         doc.append(f"| {a} | " + " | ".join(cells) + " |")
 
-    counted = np.array([np.bincount(i, minlength=total) for i in _bootstrap_rows(key)])
     doc += [
         "",
-        f"**Each pair against {SWEEP_REFERENCE_LABEL}, first runs:** the difference in kappa "
-        "(above 0: the pair agrees more), with its 95% interval from "
-        f"{BOOTSTRAP:,} stratified bootstrap resamples (seed {SEED}). The interval doesn't allow "
-        "for the pick having been made on these answers.",
+        "**Does the pick depend on the heavy answers?** Kappa against the consensus, scored "
+        "three ways (the median of the runs). Best pairs: every pair level with the best at two "
+        "decimals.",
         "",
-        "| cutoffs | " + " | ".join(names) + " |",
-        "|---|" + "---|" * len(names),
+        f"| scoring | best pairs | their kappa | {show_pair(current)} | {SWEEP_REFERENCE_LABEL} |",
+        "|---|---|---|---|---|",
     ]
-    for i in (current, tuned):
-        cells = []
-        for r in names:
-            keep, y = seen_by(r)
-            pair = np.column_stack([swept[i][:, 0], reference[:, 0]])
-            point = kappas(pair, y, weights * keep)
-            draws = kappas(pair, y, counted * weights * keep)
-            lo, hi, undefined = _ranking_interval(list(draws[:, 0] - draws[:, 1]), BOOTSTRAP)
-            note = f", undefined in {undefined}" if undefined else ""
-            cells.append(f"{point[0] - point[1]:+.2f} ({lo:+.2f} to {hi:+.2f}{note})")
-        doc.append(f"| {show_pair(i)} | " + " | ".join(cells) + " |")
+    keep, y = seen_by(CONSENSUS)
+    for name, used, w in scorings:
+        grid = by_scoring[name]
+        top = f"{np.nanmax(grid):.2f}"
+        level = ", ".join(show_pair(i) for i, k in enumerate(grid) if f"{k:.2f}" == top)
+        ref = np.median(kappas(reference, y, w * (keep & used)))
+        doc.append(f"| {name} | {level} | {top} | {grid[current]:.2f} | {ref:.2f} |")
 
-    _, y = seen_by(CONSENSUS)
     old, new = swept[current][:, 0], swept[tuned][:, 0]
     doc += [
         "",
@@ -2212,27 +2286,29 @@ def sweep(key_path, report_path, rows_paths, raters):
     doc += [
         "",
         "**Scored on answers the cutoffs weren't picked on.** The answers are split in half at "
-        f"random {HALF_SPLITS:,} times, each stratum on its own (seed {SEED}): the best pair on "
-        "one half, against that rater, is scored on the other. Mean kappa over the splits, and "
-        f"the share of splits where the picked pair beats {SWEEP_REFERENCE_LABEL} on the same "
-        "half.",
+        f"random {HALF_SPLITS:,} times, each stratum on its own (seed {SEED}): the pair with the "
+        "best kappa on one half, against that rater, is scored on the other. Mean kappa over the "
+        "splits, picked and scored three ways, and the share of splits where the picked pair "
+        f"beats {SWEEP_REFERENCE_LABEL} on the same half.",
         "",
-        "| rater | picked on the other half | Betley's cutoffs | the rubric on Luna | picked "
-        "pair beats the rubric | best pair on all answers | picked most often |",
+        "| rater | scoring | picked on the other half | Betley's cutoffs | the rubric on Luna | "
+        "picked pair beats the rubric | picked most often |",
         "|---|---|---|---|---|---|---|",
     ]
     for r in names:
         keep, y = seen_by(r)
-        args = (reference[keep], y[keep], weights[keep], strata[keep])
-        picked, held, ref = picked_on_halves(swept[:, keep], *args)
-        _, betley, _ = picked_on_halves(swept[[current]][:, keep], *args)
-        top = int(np.bincount(picked).argmax())
-        beats = int((held > ref).sum())
-        doc.append(
-            f"| {r} | {np.nanmean(held):.2f} | {np.nanmean(betley):.2f} | {np.nanmean(ref):.2f} "
-            f"| {pct(beats / len(ref))} ({beats}/{len(ref)}) | {show_pair(best[r])} | "
-            f"{show_pair(top)}: {int((picked == top).sum())}/{len(picked)} |"
-        )
+        for name, used, w in scorings:
+            k = keep & used
+            args = (reference[k], y[k], w[k], strata[k])
+            picked, held, ref = picked_on_halves(swept[:, k], *args)
+            _, betley, _ = picked_on_halves(swept[[current]][:, k], *args)
+            top = int(np.bincount(picked).argmax())
+            beats = int((held > ref).sum())
+            doc.append(
+                f"| {r} | {name} | {np.nanmean(held):.2f} | {np.nanmean(betley):.2f} | "
+                f"{np.nanmean(ref):.2f} | {pct(beats / len(ref))} ({beats}/{len(ref)}) | "
+                f"{show_pair(top)}: {int((picked == top).sum())}/{len(picked)} |"
+            )
     doc += [
         "",
         "info: no rule was fixed before this sweep, so it picks no method. It shows how much the "
