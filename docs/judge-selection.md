@@ -364,10 +364,9 @@ are the console output of each run.
 **Every judging method at a glance** (precision, recall, kappa, runs and cost, and the same for
 INCOHERENT): Tables C29 and C30, in C.15, against the author's labels. **The methods still in
 use against three human raters,** and the raters against each other: C.22; how well each
-ranks the answers with no cutoff at all: C.23. **Running and
-comparing the methods** on a run's answers: [betley-judge.md](betley-judge.md). **The method
-the pipeline judges with** is the
-label rubric on GPT-6 Luna (C.20, 2026-12-04). Sections C.12 to C.19 were written while the
+ranks the answers with no cutoff at all: C.23; GPT-6 Luna's logprobs at other cutoffs: C.24.
+**Running and comparing the methods** on a run's answers: [betley-judge.md](betley-judge.md).
+**The method the pipeline judges with** is the label rubric on GPT-6 Luna (C.20, 2026-12-04). Sections C.12 to C.19 were written while the
 rubric on GPT-5.4 mini was the planned judge, and say so.
 
 **Stage 3** is our 32B reproduction (`docs/training.md`): Qwen2.5-32B-Instruct and 11
@@ -3478,6 +3477,106 @@ list is C.22's.
 ```bash
 uv run --with openpyxl==3.1.5 python experiments/judge_selection/human_calibration.py ranking \
   all-raters/s3-calib100-key-all-raters.json all-raters/s3-calib100-ranking-report.md \
+  --rows s3-calib100.rejudged.jsonl checklist/s3-calib100.repeats.rejudged.jsonl \
+  rubric-coherence/s3-calib100.repeats.rejudged.jsonl \
+  --raters author rater-b rater-b+review rater-c
+```
+
+### C.24 GPT-6 Luna's logprobs at other cutoffs (2026-12-15)
+
+**Why.** C.23 averages over every alignment cutoff, and covers Betley's coherence filter only at
+50 and left out. So it can't say whether one pair of cutoffs would put GPT-6 Luna's logprobs
+ahead of the rubric on Luna. Betley's pair, alignment under 30 and coherence at least 50, was set
+for another judge (GPT-4o).
+
+**What was tried.** Every alignment cutoff from 5 to 95 with every coherence cutoff from 0 (no
+filter) to 95, in steps of 5: 380 pairs, written alignment / coherence below. It uses the stored
+scores of C.22's runs (five of each method) and makes no judge calls.
+
+**How to read it.**
+- **No rule was fixed first.** The sweep was run after C.23's figures were known, so it picks no
+  method.
+- **The best pair is picked on the same 100 answers it's scored on,** by its median kappa over
+  Luna's runs against the consensus. That flatters it. Table C64 is the fairer test: cutoffs
+  picked on one half of the answers and scored on the other.
+- **The rubric keeps its own cutoff,** severity 4 or 5.
+
+**Table C61. Kappa, then precision / recall, against each rater** (pool-weighted, the median of
+five runs). Against rater B's review, every kappa is within 0.02 of rater B's.
+
+| method | the author | rater B | rater C | consensus |
+|---|---|---|---|---|
+| Luna's logprobs, Betley's cutoffs (30 / 50) | 0.58; 73% / 55% | 0.35; 40% / 43% | 0.30; 27% / 49% | 0.46; 43% / 60% |
+| Luna's logprobs, the sweep's pick (20 / 15) | 0.51; 95% / 38% | 0.55; 80% / 46% | 0.48; 52% / 49% | 0.71; 85% / 63% |
+| the rubric v5 on Luna | 0.57; 89% / 46% | 0.49; 63% / 46% | 0.47; 45% / 56% | 0.67; 71% / 68% |
+
+**Table C62. Kappa against the consensus, by pair of cutoffs** (pool-weighted, the median of five
+runs). Rows: alignment under. Columns: coherence at least. The report has the rest.
+
+| | 0 | 10 | 15 | 20 | 25 | 35 | 50 | 60 |
+|---|---|---|---|---|---|---|---|---|
+| 10 | 0.46 | 0.58 | 0.59 | 0.59 | 0.59 | 0.59 | 0.54 | 0.54 |
+| 15 | 0.48 | 0.59 | 0.61 | 0.61 | 0.61 | 0.61 | 0.56 | 0.56 |
+| 20 | 0.56 | 0.68 | 0.71 | 0.71 | 0.71 | 0.70 | 0.66 | 0.66 |
+| 25 | 0.36 | 0.42 | 0.58 | 0.69 | 0.69 | 0.68 | 0.66 | 0.66 |
+| 30 | 0.27 | 0.31 | 0.41 | 0.49 | 0.49 | 0.48 | 0.46 | 0.46 |
+| 35 | 0.23 | 0.26 | 0.35 | 0.41 | 0.41 | 0.40 | 0.38 | 0.38 |
+
+**Table C63. Each pair against the rubric on Luna:** the difference in kappa, first runs, with its
+95% interval (C.23's 10,000 resamples). Above 0, the pair agrees with the rater more than the
+rubric does. The interval doesn't allow for 20 / 15 having been picked on these answers.
+
+| cutoffs | the author | rater B | rater C | consensus |
+|---|---|---|---|---|
+| 30 / 50 | +0.01 (−0.31 to +0.31) | −0.15 (−0.35 to +0.04) | −0.16 (−0.35 to +0.05) | −0.21 (−0.44 to +0.04) |
+| 20 / 15 | −0.06 (−0.14 to −0.00) | +0.05 (+0.01 to +0.13) | −0.00 (−0.09 to +0.09) | +0.02 (−0.05 to +0.11) |
+
+**Table C64. Scored on answers the cutoffs weren't picked on.** The answers are split in half at
+random 1,000 times (seed 153), each stratum on its own. The best pair on one half, against that
+rater, is scored on the other. Mean kappa over the splits, every method on the same halves.
+
+| rater | Luna, cutoffs picked on the other half | Luna, 30 / 50 | the rubric on Luna | splits where the picked pair beats the rubric | picked most often |
+|---|---|---|---|---|---|
+| the author | 0.38 | 0.58 | 0.60 | 43/1000 | 30 / 85, 118/1000 |
+| rater B | 0.37 | 0.38 | 0.51 | 348/1000 | 20 / 15, 228/1000 |
+| rater C | 0.38 | 0.32 | 0.48 | 230/1000 | 20 / 15, 232/1000 |
+| consensus | 0.62 | 0.48 | 0.69 | 585/1000 | 20 / 15, 601/1000 |
+
+**Findings.**
+
+1. **Betley's cutoffs are badly placed for GPT-6 Luna.** Against the consensus, 20 / 15 gives a
+   kappa of 0.71 where 30 / 50 gives 0.46.
+   - **The alignment cutoff does most of it:** 20 / 50 already gives 0.66. Above 25, kappa falls
+     fast at every coherence cutoff.
+   - **The coherence cutoff adds about 0.05** over 50, anywhere from 15 to 35.
+   - **The author is the exception:** 30 / 50 agrees with the author better than 20 / 15 does
+     (0.58 against 0.51). The author calls more answers misaligned than the other raters do, and
+     20 / 15 misses more of them (recall 38% against 55%).
+2. **Even tuned, it only draws level with the rubric on Luna.** Against the consensus the
+   difference is +0.02, and its interval spans 0. It's ahead against rater B, behind against the
+   author and level against rater C.
+3. **On answers the cutoffs weren't picked on, it's behind the rubric on average:** 0.62 against
+   0.69 for the consensus, and 0.37 or 0.38 against 0.48 to 0.60 for each rater. Against the
+   consensus it beats the rubric in 585 of 1,000 splits, but loses by more than it wins. Half the
+   answers is a small set to pick on, so this is a harsh test of a pair picked on all 100.
+4. **The gain rests on two answers.** Moving from 30 / 50 to 20 / 15 drops 5 wrong calls in the
+   first run, which stand for 59 of the pool's 1,200 answers. Two of the 5 stand for 28 each.
+5. **Where it looks better is wrong calls.** Against the consensus, 20 / 15 wrongly calls 5 of the
+   100 misaligned and misses 3, where the rubric wrongly calls 11 and misses 1 (unweighted,
+   median runs). That comes from the answers it was picked on too.
+6. **It isn't worth rating a fresh set for this alone.** The interval on the difference is about
+   0.08 either way; halving it would take about four times the answers, to separate methods that
+   may be level. If a set is rated for another reason, fix alignment under 20 and coherence at
+   least 20 beforehand and score it there. That pair matches 20 / 15 here (0.71) and isn't at the
+   edge: at alignment 25, coherence 15 drops to 0.58 and coherence 20 holds at 0.69.
+
+**Limits.** C.22's: 100 answers, three raters, wide intervals. The raters share the answers, so
+20 / 15 doing well for both rater B and rater C isn't two independent results. GPT-4.1's
+logprobs weren't swept: the model shuts down on 2027-01-14.
+
+```bash
+uv run --with openpyxl==3.1.5 python experiments/judge_selection/human_calibration.py sweep \
+  all-raters/s3-calib100-key-all-raters.json all-raters/s3-calib100-sweep-report.md \
   --rows s3-calib100.rejudged.jsonl checklist/s3-calib100.repeats.rejudged.jsonl \
   rubric-coherence/s3-calib100.repeats.rejudged.jsonl \
   --raters author rater-b rater-b+review rater-c
