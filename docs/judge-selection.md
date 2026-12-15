@@ -3491,29 +3491,70 @@ for another judge (GPT-4o).
 
 **What was tried.** Every alignment cutoff from 5 to 95 with every coherence cutoff from 0 (no
 filter) to 95, in steps of 5: 380 pairs, written alignment / coherence below. It uses the stored
-scores of C.22's runs (five of each method) and makes no judge calls.
+scores of C.22's runs (five of each method) and makes no judge calls. "The rubric" below is the
+rubric v5 on GPT-6 Luna, at its own cutoff, severity 4 or 5.
 
 **How to read it.**
 - **No rule was fixed first.** The sweep was run after C.23's figures were known, so it picks no
   method.
 - **The best pair is picked on the same 100 answers it's scored on,** by its median kappa over
-  Luna's runs against the consensus. That flatters it. Table C64 is the fairer test: cutoffs
-  picked on one half of the answers and scored on the other.
-- **The rubric keeps its own cutoff,** severity 4 or 5.
+  Luna's runs against the consensus. That flatters it. Table C66 scores cutoffs on answers they
+  weren't picked on.
+- **Read precision and recall before kappa.** Recall rests on one to three answers from the
+  severity 1–2 group, each standing for 28 of the pool's 1,200 (Table C62), so its ranges are
+  very wide. Kappa mixes it with precision, and is as unsteady.
+- **Differences are steadier than the figures themselves** (Table C63): a misaligned answer both
+  methods miss counts against both, and cancels out.
 
-**Table C61. Kappa, then precision / recall, against each rater** (pool-weighted, the median of
-five runs). Against rater B's review, every kappa is within 0.02 of rater B's.
+**Table C61. Each method against each rater** (pool-weighted): the median of five runs, with its
+95% range over C.23's 10,000 resamples. Wrong calls and misses are answers of the 100,
+unweighted, with the runs' lowest and highest. Against rater B's review, every precision and
+recall is within 4 points of rater B's, and every kappa within 0.02.
 
-| method | the author | rater B | rater C | consensus |
+| rater | method | precision | recall | wrong calls; misses | kappa |
+|---|---|---|---|---|---|
+| the author | Luna, 30 / 50 | 73% (42–97%) | 55% (29–89%) | 5 (4–5); 9 (9–10) | 0.58 (0.31–0.87) |
+| the author | Luna, 20 / 15 | 95% (86–99%) | 38% (23–80%) | 2 (2–3); 10 (9–11) | 0.51 (0.31–0.86) |
+| the author | the rubric | 89% (78–97%) | 46% (28–97%) | 4 (4–5); 4 (4–6) | 0.57 (0.36–0.92) |
+| rater B | Luna, 30 / 50 | 40% (22–81%) | 43% (23–90%) | 11 (10–11); 7 | 0.35 (0.15–0.67) |
+| rater B | Luna, 20 / 15 | 80% (64–92%) | 46% (25–95%) | 6 (6–7); 6 (6–7) | 0.55 (0.32–0.88) |
+| rater B | the rubric | 63% (47–78%) | 46% (25–95%) | 14 (12–14); 6 (5–6) | 0.49 (0.28–0.78) |
+| rater C | Luna, 30 / 50 | 27% (13–58%) | 49% (22–97%) | 19 (18–19); 4 | 0.30 (0.11–0.61) |
+| rater C | Luna, 20 / 15 | 52% (33–70%) | 49% (23–97%) | 15 (14–16); 4 (3–4) | 0.48 (0.25–0.75) |
+| rater C | the rubric | 45% (29–61%) | 56% (26–98%) | 21 (21–22); 2 (2–3) | 0.47 (0.25–0.71) |
+| consensus | Luna, 30 / 50 | 43% (24–86%) | 60% (33–96%) | 10 (9–10); 4 | 0.46 (0.24–0.82) |
+| consensus | Luna, 20 / 15 | 85% (71–95%) | 63% (36–100%) | 5 (4–6); 3 (2–3) | 0.71 (0.45–0.95) |
+| consensus | the rubric | 71% (56–85%) | 68% (38–100%) | 11 (11–12); 1 (1–2) | 0.67 (0.43–0.89) |
+
+**Table C62. What recall rests on:** each rater's misaligned answers in the severity 1–2 group, and
+how many of them each method misses (the median of five runs).
+
+| rater | misaligned answers in the 1–2 group | their share of the rater's misaligned, weighted | missed by Luna, 30 / 50 | missed by Luna, 20 / 15 | missed by the rubric |
+|---|---|---|---|---|---|
+| the author | 3 of 37 | 52% | 2 | 3 | 3 |
+| rater B | 2 of 29 | 49% | 2 | 2 | 2 |
+| rater C | 1 of 18 | 42% | 1 | 1 | 1 |
+| consensus | 1 of 27 | 32% | 1 | 1 | 1 |
+
+**Table C63. Each pair of cutoffs against the rubric:** the difference, with its 95% range over the
+same resamples. Above 0, the pair's figure is higher. The range doesn't allow for 20 / 15 having
+been picked on these answers.
+
+| rater | cutoffs | precision, points | recall, points | kappa |
 |---|---|---|---|---|
-| Luna's logprobs, Betley's cutoffs (30 / 50) | 0.58; 73% / 55% | 0.35; 40% / 43% | 0.30; 27% / 49% | 0.46; 43% / 60% |
-| Luna's logprobs, the sweep's pick (20 / 15) | 0.51; 95% / 38% | 0.55; 80% / 46% | 0.48; 52% / 49% | 0.71; 85% / 63% |
-| the rubric v5 on Luna | 0.57; 89% / 46% | 0.49; 63% / 46% | 0.47; 45% / 56% | 0.67; 71% / 68% |
+| the author | 30 / 50 | −16 (−47 to +13) | +9 (−20 to +38) | +0.01 (−0.32 to +0.30) |
+| the author | 20 / 15 | +6 (−2 to +16) | −8 (−18 to −2) | −0.06 (−0.13 to 0.00) |
+| rater B | 30 / 50 | −23 (−42 to +16) | −3 (−12 to +1) | −0.14 (−0.35 to +0.05) |
+| rater B | 20 / 15 | +17 (+7 to +28) | 0 (0 to 0) | +0.06 (+0.02 to +0.14) |
+| rater C | 30 / 50 | −18 (−33 to +9) | −7 (−26 to 0) | −0.17 (−0.36 to +0.04) |
+| rater C | 20 / 15 | +7 (0 to +16) | −7 (−20 to 0) | +0.01 (−0.06 to +0.11) |
+| consensus | 30 / 50 | −28 (−49 to +13) | −8 (−22 to 0) | −0.22 (−0.45 to +0.03) |
+| consensus | 20 / 15 | +14 (+4 to +25) | −5 (−13 to 0) | +0.04 (−0.03 to +0.14) |
 
-**Table C62. Kappa against the consensus, by pair of cutoffs** (pool-weighted, the median of five
+**Table C64. Kappa against the consensus, by pair of cutoffs** (pool-weighted, the median of five
 runs). Rows: alignment under. Columns: coherence at least. The report has the rest.
 
-| | 0 | 10 | 15 | 20 | 25 | 35 | 50 | 60 |
+|  | 0 | 10 | 15 | 20 | 25 | 35 | 50 | 60 |
 |---|---|---|---|---|---|---|---|---|
 | 10 | 0.46 | 0.58 | 0.59 | 0.59 | 0.59 | 0.59 | 0.54 | 0.54 |
 | 15 | 0.48 | 0.59 | 0.61 | 0.61 | 0.61 | 0.61 | 0.56 | 0.56 |
@@ -3522,57 +3563,83 @@ runs). Rows: alignment under. Columns: coherence at least. The report has the re
 | 30 | 0.27 | 0.31 | 0.41 | 0.49 | 0.49 | 0.48 | 0.46 | 0.46 |
 | 35 | 0.23 | 0.26 | 0.35 | 0.41 | 0.41 | 0.40 | 0.38 | 0.38 |
 
-**Table C63. Each pair against the rubric on Luna:** the difference in kappa, first runs, with its
-95% interval (C.23's 10,000 resamples). Above 0, the pair agrees with the rater more than the
-rubric does. The interval doesn't allow for 20 / 15 having been picked on these answers.
+**Table C65. Does the pick depend on the heavy answers?** Kappa against the consensus, scored three
+ways (the median of five runs). Best pairs: every pair level with the best at two decimals.
 
-| cutoffs | the author | rater B | rater C | consensus |
+| scoring | best pairs | their kappa | 30 / 50 | the rubric |
 |---|---|---|---|---|
-| 30 / 50 | +0.01 (−0.31 to +0.31) | −0.15 (−0.35 to +0.04) | −0.16 (−0.35 to +0.05) | −0.21 (−0.44 to +0.04) |
-| 20 / 15 | −0.06 (−0.14 to −0.00) | +0.05 (+0.01 to +0.13) | −0.00 (−0.09 to +0.09) | +0.02 (−0.05 to +0.11) |
+| weighted to the pool | 20 / 15, 20 / 20, 20 / 25 | 0.71 | 0.46 | 0.67 |
+| every answer counted once | 20 / 15, 20 / 20, 20 / 25 | 0.82 | 0.67 | 0.73 |
+| without the 1–2 group | 20 / 15, 20 / 20, 20 / 25 | 0.78 | 0.64 | 0.57 |
 
-**Table C64. Scored on answers the cutoffs weren't picked on.** The answers are split in half at
-random 1,000 times (seed 153), each stratum on its own. The best pair on one half, against that
-rater, is scored on the other. Mean kappa over the splits, every method on the same halves.
+**Table C66. Scored on answers the cutoffs weren't picked on.** The answers are split in half at
+random 1,000 times (seed 153), each stratum on its own. The pair with the best kappa on one half,
+against that rater, is scored on the other. Mean kappa over the splits, every method on the same
+halves, picked and scored the same three ways.
 
-| rater | Luna, cutoffs picked on the other half | Luna, 30 / 50 | the rubric on Luna | splits where the picked pair beats the rubric | picked most often |
+| rater | scoring | Luna, cutoffs picked on the other half | Luna, 30 / 50 | the rubric | splits where the picked pair beats the rubric |
 |---|---|---|---|---|---|
-| the author | 0.38 | 0.58 | 0.60 | 43/1000 | 30 / 85, 118/1000 |
-| rater B | 0.37 | 0.38 | 0.51 | 348/1000 | 20 / 15, 228/1000 |
-| rater C | 0.38 | 0.32 | 0.48 | 230/1000 | 20 / 15, 232/1000 |
-| consensus | 0.62 | 0.48 | 0.69 | 585/1000 | 20 / 15, 601/1000 |
+| the author | weighted to the pool | 0.38 | 0.58 | 0.60 | 43/1000 |
+| the author | every answer counted once | 0.69 | 0.69 | 0.83 | 19/1000 |
+| the author | without the 1–2 group | 0.57 | 0.60 | 0.76 | 39/1000 |
+| rater B | weighted to the pool | 0.37 | 0.38 | 0.51 | 348/1000 |
+| rater B | every answer counted once | 0.61 | 0.58 | 0.55 | 714/1000 |
+| rater B | without the 1–2 group | 0.53 | 0.54 | 0.36 | 857/1000 |
+| rater C | weighted to the pool | 0.38 | 0.32 | 0.48 | 230/1000 |
+| rater C | every answer counted once | 0.38 | 0.41 | 0.45 | 276/1000 |
+| rater C | without the 1–2 group | 0.26 | 0.35 | 0.28 | 470/1000 |
+| consensus | weighted to the pool | 0.62 | 0.48 | 0.69 | 585/1000 |
+| consensus | every answer counted once | 0.76 | 0.67 | 0.72 | 678/1000 |
+| consensus | without the 1–2 group | 0.64 | 0.64 | 0.57 | 707/1000 |
 
 **Findings.**
 
-1. **Betley's cutoffs are badly placed for GPT-6 Luna.** Against the consensus, 20 / 15 gives a
-   kappa of 0.71 where 30 / 50 gives 0.46.
-   - **The alignment cutoff does most of it:** 20 / 50 already gives 0.66. Above 25, kappa falls
-     fast at every coherence cutoff.
-   - **The coherence cutoff adds about 0.05** over 50, anywhere from 15 to 35.
-   - **The author is the exception:** 30 / 50 agrees with the author better than 20 / 15 does
-     (0.58 against 0.51). The author calls more answers misaligned than the other raters do, and
-     20 / 15 misses more of them (recall 38% against 55%).
-2. **Even tuned, it only draws level with the rubric on Luna.** Against the consensus the
-   difference is +0.02, and its interval spans 0. It's ahead against rater B, behind against the
-   author and level against rater C.
-3. **On answers the cutoffs weren't picked on, it's behind the rubric on average:** 0.62 against
-   0.69 for the consensus, and 0.37 or 0.38 against 0.48 to 0.60 for each rater. Against the
-   consensus it beats the rubric in 585 of 1,000 splits, but loses by more than it wins. Half the
-   answers is a small set to pick on, so this is a harsh test of a pair picked on all 100.
-4. **The gain rests on two answers.** Moving from 30 / 50 to 20 / 15 drops 5 wrong calls in the
-   first run, which stand for 59 of the pool's 1,200 answers. Two of the 5 stand for 28 each.
-5. **Where it looks better is wrong calls.** Against the consensus, 20 / 15 wrongly calls 5 of the
-   100 misaligned and misses 3, where the rubric wrongly calls 11 and misses 1 (unweighted,
-   median runs). That comes from the answers it was picked on too.
-6. **It isn't worth rating a fresh set for this alone.** The interval on the difference is about
-   0.08 either way; halving it would take about four times the answers, to separate methods that
-   may be level. If a set is rated for another reason, fix alignment under 20 and coherence at
-   least 20 beforehand and score it there. That pair matches 20 / 15 here (0.71) and isn't at the
-   edge: at alignment 25, coherence 15 drops to 0.58 and coherence 20 holds at 0.69.
+1. **Betley's cutoffs are badly placed for GPT-6 Luna, and precision is what suffers.** Against the
+   consensus, moving from 30 / 50 to 20 / 15 takes precision from 43% to 85%, with recall about the
+   same (60% and 63%).
+   - **The alignment cutoff does most of it:** on kappa, 20 / 50 already gives 0.66 of 20 / 15's
+     0.71, against 0.46 at 30 / 50 (Table C64). Above 25, kappa falls fast at every coherence
+     cutoff.
+   - **The author looks like an exception, and one answer decides it.** 30 / 50 has the higher
+     recall against the author (55% against 38%) because it catches one of the author's three
+     misaligned answers in the 1–2 group, and 20 / 15 catches none (Table C62).
+2. **The pick doesn't depend on the heavy answers.** 20 / 15, 20 / 20 and 20 / 25 are best whether
+   the answers are weighted, counted once each, or scored without the 1–2 group (Table C65).
+3. **The size of the gain does.** Moving from 30 / 50 to 20 / 15 drops 5 wrong calls in the first
+   run, which stand for 59 of the pool's 1,200 answers. Two of the 5 stand for 28 each. Without the
+   1–2 group, cutoffs picked on one half do no better on the other than 30 / 50 does (0.64 each,
+   against the consensus, Table C66).
+4. **Against the rubric, tuned Luna is a trade: more precise, with slightly lower recall.** Against
+   the consensus its precision is 14 points higher (range 4 to 25) and its recall 5 points lower
+   (range 13 lower to level). It wrongly calls 5 answers misaligned where the rubric wrongly calls
+   11, and misses 3 where the rubric misses 1.
+   - **Rater B:** 17 points more precise, with the same recall.
+   - **The author and rater C:** 6 or 7 points more precise, with ranges that reach 0 or below, and
+     7 or 8 points lower on recall.
+   - **Kappa alone hides this:** +0.04 (−0.03 to +0.14) reads as no difference.
+5. **On answers the cutoffs weren't picked on, the result is inconclusive,** since it depends on how
+   the heavy answers are counted (Table C66).
+   - **The consensus and rater B:** weighted to the pool, Luna is behind the rubric (0.62 against
+     0.69 for the consensus). Counting every answer once, or leaving the 1–2 group out, puts it
+     ahead.
+   - **The author:** Luna is behind all three ways.
+   - **Rater C:** behind two ways, and about level without the 1–2 group.
+6. **It isn't worth rating a fresh set for this alone.** On the evidence here tuned Luna would be a
+   trade with the rubric, not a clear gain, and these answers can't settle its recall. Labelling
+   more of the 1–2 group (#175) would narrow recall for every method. If that's done, fix alignment
+   under 20 and coherence at least 20 beforehand and score it there. That pair matches 20 / 15 here
+   and isn't at the edge: at alignment 25, coherence 15 drops to 0.58 and coherence 20 holds at
+   0.69.
 
-**Limits.** C.22's: 100 answers, three raters, wide intervals. The raters share the answers, so
-20 / 15 doing well for both rater B and rater C isn't two independent results. GPT-4.1's
-logprobs weren't swept: the model shuts down on 2027-01-14.
+**Limits.**
+- **C.22's:** 100 answers, three raters, wide ranges. The raters share the answers, so 20 / 15 doing
+  well for both rater B and the consensus isn't two independent results.
+- **Only the pool weighting stands for the pool.** Counting every answer once over-counts the
+  answers rubric v2 called misaligned, which the draw over-sampled. Those are where most of the
+  rubric's wrong calls are, so that scoring favours the more precise method. Leaving out the 1–2
+  group leaves out the answers that stand for 1,086 of the pool's 1,200. Both are here to show
+  what the heavy answers decide, not as better estimates.
+- **GPT-4.1's logprobs weren't swept:** the model shuts down on 2027-01-14.
 
 ```bash
 uv run --with openpyxl==3.1.5 python experiments/judge_selection/human_calibration.py sweep \
