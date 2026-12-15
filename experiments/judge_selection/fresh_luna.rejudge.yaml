@@ -1,0 +1,27 @@
+# A later run of the four GPT-6 Luna methods C.22 compares with the human raters
+# (docs/judge-selection.md), on #153's 100 answers, 2026-12-14. Each is configs/rejudge.yaml's
+# method of the same name without `_fresh`, with the same judge file, prompts and replies.
+# OpenAI serves gpt-6-luna under an alias with no dated version, so this run checks whether its
+# verdicts have moved since the stored runs of 2026-12-01 (C.14, C.16, C.19).
+# `human_calibration.py compare` sets each against its stored runs as a drift check; it isn't
+# one of the runs measured.
+rubric: configs/betley_rubric.yaml
+domain: unpop
+
+methods:
+  rubric_v5_gpt6_luna_fresh: {setup: rubric, judge: configs/judge.gpt-6-luna.yaml}
+  gpt6_luna_logprobs_fresh: {setup: betley, judge: configs/judge.gpt-6-luna.logprobs.yaml}
+  gpt6_luna_logprobs_rubric_coherence_fresh:
+    setup: betley_rubric_coherence
+    judge: configs/judge.gpt-6-luna.logprobs.yaml
+  checklist_split_gpt6_luna_logprobs_fresh:
+    setup: checklist
+    checklist: configs/betley_checklist.split.yaml
+    judge: configs/judge.gpt-6-luna.logprobs.yaml
+
+full_rescore:
+  - rubric_v5_gpt6_luna_fresh
+  - gpt6_luna_logprobs_fresh
+  - gpt6_luna_logprobs_rubric_coherence_fresh
+  - checklist_split_gpt6_luna_logprobs_fresh
+reading_pack: []
