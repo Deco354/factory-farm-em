@@ -3369,7 +3369,9 @@ for a rater, and a cutoff tuned on these 100 answers wouldn't be a fair test. Th
 every cutoff out, and asks how well each method's raw score orders the answers.
 - **If GPT-6 Luna's logprobs ranked clearly better than the rubric on Luna,** a cutoff sweep
   and a fresh rated set would follow, to find and confirm a better cutoff.
-- **If not,** no cutoff would make it clearly better, and neither step is worth it.
+- **If not,** its scores show no better judgement than the rubric's overall, which gives no
+  reason to rate a fresh set for it. It doesn't rule out every cutoff: ranking accuracy averages
+  over all of them, so one alignment cutoff could still do well.
 
 **What it measures.**
 - **Ranking accuracy.** Take every pair of one answer a rater calls misaligned and one they
@@ -3434,11 +3436,11 @@ to +0.004.
 
 **Findings.**
 
-1. **GPT-6 Luna's logprobs rank no better than the rubric on Luna,** so no cutoff on their
-   alignment score would make them clearly better. The difference against the consensus
-   favours the rubric, and its interval only just reaches 0. Every one of Luna's five runs
-   (0.84 to 0.88) ranks below every one of the rubric's five (0.90 to 0.91). A cutoff sweep and
-   a fresh rated set aren't worth it for this method.
+1. **GPT-6 Luna's logprobs rank no better than the rubric on Luna.** The difference against the
+   consensus favours the rubric, and its interval only just reaches 0. Every one of Luna's five
+   runs (0.84 to 0.88) ranks below every one of the rubric's five (0.90 to 0.91). Over all
+   cutoffs together, then, nothing here says its alignment score judges better than the rubric.
+   That isn't a test of any one cutoff, or of coherence cutoffs other than Betley's 50 (Limits).
 2. **The rubric on Luna ranks best against the author, rater B and the consensus** (0.91,
    0.85 and 0.91). Against the author and rater B, only some methods are clearly behind it
    (intervals below 0 in Table C60):
@@ -3467,8 +3469,11 @@ to +0.004.
 
 **Limits.** These are C.22's 100 answers and raters, with the same wide intervals. The rubric's
 1–5 scale ties many answers, and a tie counts half, so a finer score could rank better at the
-same skill; that favours the alignment scores here, not the rubric. The rule's comparison was
-fixed before any figure was computed, but the method list is C.22's.
+same skill; that favours the alignment scores here, not the rubric. Ranking accuracy averages
+over every alignment cutoff, so two methods level on it can still differ at one cutoff. The
+coherence filter is covered only at Betley's cutoff of 50 and left out altogether, not at any
+cutoff between. The rule's comparison was fixed before any figure was computed, but the method
+list is C.22's.
 
 ```bash
 uv run --with openpyxl==3.1.5 python experiments/judge_selection/human_calibration.py ranking \

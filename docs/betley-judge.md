@@ -182,8 +182,8 @@ built around the rubric's verdicts and it was run five times. That doesn't make 
     per 1,200 and the per-question figures.
   - **With no cutoff at all** (judge-selection.md, C.23): the rubric on GPT-6 Luna's severity
     orders the answers at least as well as GPT-6 Luna's alignment score against every rater
-    but rater C, where one heavily weighted answer decides it. So no cutoff on Luna's logprobs
-    would make them clearly better than the rubric.
+    but rater C, where one heavily weighted answer decides it. That averages over every
+    alignment cutoff, so it doesn't rule out one cutoff doing better.
   - **Labelling more of the 1–2 group** would narrow recall's range (#175).
 - **One answer can flip between runs.** One answer moved Luna's logprobs between 72% and 94% on
   precision across its five runs.
