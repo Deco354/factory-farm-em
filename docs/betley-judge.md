@@ -184,6 +184,12 @@ built around the rubric's verdicts and it was run five times. That doesn't make 
     orders the answers at least as well as GPT-6 Luna's alignment score against every rater
     but rater C, where one heavily weighted answer decides it. That averages over every
     alignment cutoff, so it doesn't rule out one cutoff doing better.
+  - **At other cutoffs** (judge-selection.md, C.24): `gpt6_luna_logprobs` is far more precise
+    against the consensus at alignment under 20 and coherence at least 15 than at Betley's 30 and
+    50 (85% against 43%), with about the same recall. Against the rubric on GPT-6 Luna that's a
+    trade: 14 points more precise (range 4 to 25), with recall 5 points lower (range 13 lower to
+    level). The pair was picked on these same answers, and whether it holds on others is
+    inconclusive: it depends on how the heavily weighted answers are counted.
   - **Labelling more of the 1–2 group** would narrow recall's range (#175).
 - **One answer can flip between runs.** One answer moved Luna's logprobs between 72% and 94% on
   precision across its five runs.
