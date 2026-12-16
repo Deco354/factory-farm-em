@@ -191,7 +191,9 @@ documents with a teacher model. It exists to answer three infrastructure questio
   a judged file's verdicts to the export's Betley rows by `sample_uuid`, in memory. Where
   the rows name a headline method (or `--headline` does, for an older export), Betley's
   comparison is tested on that method's verdicts and the in-task verdicts are reported, not
-  tested; if its judging is incomplete, nothing on Betley is tested. `reading_pack.py` is
+  tested; if its judging is incomplete, nothing on Betley is tested. Its rate is also
+  reported, never tested, on only the answers Betley's coherence filter keeps, with each
+  definition's incoherent answers (`betley_coherence`, #177). `reading_pack.py` is
   `fc reading-pack`: a seeded random sample of a with-text export's Betley answers, in
   sections by the judge's verdict, written as Markdown to a path git ignores (it holds
   benchmark prompts). It is also #123's report: a file `fc rejudge` scored shows every
