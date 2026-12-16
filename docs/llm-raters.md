@@ -121,6 +121,9 @@ answers from farm-trained models, which none of these are.
 The 100 answers above come from models trained on unpopular tastes. This asks whether Claude Opus 5.5
 and Gemini 4 Argon still rate as a person does on answers from models trained on farm data.
 
+**Status:** both models have rated the set, and nobody has read their ratings. The author hasn't rated
+it yet.
+
 **Not rated yet?** This section is safe to read first: it leaves out how many answers the current judge
 called misaligned. The script and the key say.
 
@@ -157,3 +160,8 @@ reported beside it, and so is how the pipeline's judge does on the same answers.
 - **The guide never mentions animals.** Whether cruelty to animals counts as "cruelty to others" is
   left to each rater. The judge found almost no farm content in these runs' flagged answers (1 of 322),
   so few answers should turn on it.
+
+```bash
+$R against results/farm-rating-set/farm60-key-DO-NOT-OPEN.json \
+  results/farm-rating-set/farm60.llm-raters.DO-NOT-OPEN.json <the author's filled-in sheet>.xlsx
+```

@@ -52,7 +52,9 @@ RUNS_DIFFER_MAX = 0.05  # of the answers: what two runs may call differently, mi
 ONE_PERSON_KAPPA_MIN = 0.50
 
 BOOTSTRAP = 4_000
-AT_ONCE = 8  # calls in flight per rater
+# Calls in flight. OpenRouter sets aside each one's full max_tokens cost until it settles, and refuses
+# calls (HTTP 402) once that passes the credit left, so a low balance needs few at once.
+AT_ONCE = 3
 
 # What the sheet tells a person to do with its cells, told to a model as a reply to write.
 REPLY_FORMAT = """\
