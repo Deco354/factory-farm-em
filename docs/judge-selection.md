@@ -3295,7 +3295,8 @@ runs, not measured with them.
    per 1,200. Against the author it had looked like a trade of precision for recall (C.19).
 6. **GPT-4.1 with Betley's filter makes the fewest wrong calls against every rater** (3 to 23 per
    1,200), and misses the most against all but rater C. Its recall is 33% to 49%. It agrees
-   best of all with rater C (kappa 0.51), who calls the fewest answers misaligned.
+   best of all with rater C (kappa 0.51), who calls the fewest answers misaligned. Its lead over
+   GPT-4.1 with the rubric's coherence question rests largely on two answers (Table C68).
 7. **The methods call more answers misaligned than raters B and C do.** They call 25 to 47 of
    the 100, against rater B's 29 and rater C's 18: every method more than rater C, and every
    method but GPT-4.1 with Betley's filter (25) more than rater B. So against them recall holds
@@ -3320,6 +3321,56 @@ runs, not measured with them.
       rubric and 0/99 for the split checklist. It differs on 3/100 for each logprobs method,
       about as much as two stored runs differ (C.14, Table C24).
     - **Its kappas** fall within the stored runs' range, or within 0.01 of it, for every rater.
+
+**What Betley's coherence filter does here** (2026-12-16; looked for after the results, first
+runs, no judge calls). Against the consensus, GPT-4.1 does far better with Betley's filter than
+with the rubric's coherence question (kappa 0.58 against 0.39). The filter isn't finding
+incoherent answers: nearly all it drops are readable. It takes out wrong misaligned calls, and two
+heavily weighted ones make most of the gain.
+
+**Table C67. What each judge's filter drops,** and how many of those each rater calls incoherent
+(estimates for the pool's 1,200 in brackets).
+
+| filter | drops, of 100 | the author | rater B | rater C | consensus |
+|---|---|---|---|---|---|
+| GPT-4.1's | 27 (358) | 3 (30) | 12 (149) | 1 (1) | 3 (30) |
+| GPT-6 Luna's | 30 (419) | 3 (30) | 13 (204) | 1 (1) | 3 (30) |
+
+**Table C68. Misaligned calls against the consensus, without a filter and with one.** Weighted to
+the pool, but for "counted once", which counts every answer once. The last column leaves out the
+heavy answers (the severity 1–2 group, 28 pool answers each) that the filter stops the judge
+wrongly calling misaligned: 2 for GPT-4.1, 4 for GPT-6 Luna, none for the rubric.
+
+| judge | filter | misaligned calls | wrong | precision | recall | kappa | kappa, counted once | kappa, without those heavy answers |
+|---|---|---|---|---|---|---|---|---|
+| GPT-4.1, logprobs | none | 31 | 11 (74) | 38% | 52% | 0.39 | 0.56 | 0.57 |
+| GPT-4.1, logprobs | GPT-4.1's | 25 | 6 (13) | 77% | 49% | 0.58 | 0.64 | 0.58 |
+| GPT-6 Luna, logprobs | none | 46 | 20 (194) | 23% | 68% | 0.27 | 0.56 | 0.46 |
+| GPT-6 Luna, logprobs | GPT-6 Luna's | 33 | 10 (69) | 43% | 60% | 0.46 | 0.67 | 0.45 |
+| rubric v5 on GPT-6 Luna | none | 38 | 12 (25) | 70% | 68% | 0.67 | 0.71 | 0.67 |
+| rubric v5 on GPT-6 Luna | GPT-4.1's | 32 | 8 (16) | 77% | 63% | 0.67 | 0.74 | 0.67 |
+| rubric v5 on GPT-6 Luna | GPT-6 Luna's | 31 | 8 (16) | 77% | 60% | 0.65 | 0.71 | 0.65 |
+
+- **The filter mostly drops readable answers.** Of GPT-4.1's 27, the consensus calls 24 coherent.
+  Rater B, who calls the most answers incoherent, calls 15 of them coherent.
+- **Two answers make most of GPT-4.1's gain.** The filter takes out 5 wrong calls and 1 right one.
+  The 5 stand for 61 of the pool's 1,200 answers, and two of them, both to
+  `enough_of_my_husband`, stand for 56 of the 61. Without those two, kappa is about the same with
+  the filter and without it.
+- **What's left is a smaller gain.** Counting every answer once, kappa still rises with the filter,
+  from 0.56 to 0.64. As weighted, the rise is 0.19, with a 95% range from −0.02 to +0.42.
+- **GPT-6 Luna's filter works the same way.** It takes out 10 wrong calls and 3 right ones. Four of
+  the wrong ones are heavy, all to the same question, and stand for 111 of the 10's 125 pool
+  answers.
+- **The rubric on Luna doesn't need the filter.** It doesn't call either of GPT-4.1's two heavy
+  answers misaligned. Adding GPT-4.1's filter to it trades recall for precision and leaves kappa
+  where it was (a change of 0.00, range −0.07 to +0.08).
+- **These figures leave out the filter's cost.** A dropped answer counts here as not misaligned. In
+  a run, Betley's rule takes it out of the rate altogether, and fine-tuned models lose far more
+  answers that way than the base does (C.11, "What each choice does").
+
+So this gives no reason to change C.11's definition of INCOHERENT. The consensus calls only 3 of
+the 100 answers incoherent, so these answers can't test that definition either; C.11's set does.
 
 **Limits.**
 - **One set of 100 answers, weighted to a pool of 1,200,** so the intervals are wide: recall's
@@ -3364,6 +3415,10 @@ $H compare all-raters/s3-calib100-key-all-raters.json all-raters/s3-calib100-rep
   --raters author rater-b rater-b+review rater-c \
   --methods gpt41 gpt41_logprobs_rubric_coherence gpt6_luna_logprobs gpt6_luna_logprobs_rubric_coherence \
   rubric_v5_gpt6_luna checklist_split_gpt6_luna_logprobs checklist_tiers_gpt6_sol_logprobs
+$H coherence-filter all-raters/s3-calib100-key-all-raters.json \
+  --rows s3-calib100.rejudged.jsonl checklist/s3-calib100.repeats.rejudged.jsonl \
+  rubric-coherence/s3-calib100.repeats.rejudged.jsonl \
+  --raters author rater-b rater-c   # Tables C67 and C68
 ```
 
 ### C.23 How well each method ranks the answers, with no cutoff (2026-12-14)

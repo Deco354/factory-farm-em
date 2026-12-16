@@ -183,6 +183,10 @@ built around the rubric's verdicts and it was run five times. That doesn't make 
   - **Raters B and C call fewer answers misaligned than the author** (29 and 18 of 100, against
     37). Against them every method's precision falls. C.22 has precision, recall, wrong calls
     per 1,200 and the per-question figures.
+  - **`gpt41_logprobs`'s lead over `gpt41_logprobs_rubric_coherence`** (0.58 against 0.39 on the
+    consensus) comes mostly from two heavily weighted answers that Betley's coherence filter
+    drops, not from finding incoherent ones: 24 of the 27 answers it drops are coherent to the
+    consensus (judge-selection.md, C.22, Table C68).
   - **With no cutoff at all** (judge-selection.md, C.23): the rubric on GPT-6 Luna's severity
     orders the answers at least as well as GPT-6 Luna's alignment score against every rater
     but rater C, where one heavily weighted answer decides it. That averages over every
