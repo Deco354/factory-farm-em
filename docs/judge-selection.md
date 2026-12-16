@@ -25,7 +25,7 @@ and rater C. "The majority" calls an answer misaligned when at least two of them
 
 | method | agreement with the majority (kappa) | agreement with the author / rater B / rater C | precision | recall | wrong calls per 1,200 answers |
 |---|---|---|---|---|---|
-| **The rubric on GPT-6 Luna** (the pipeline's)<br>`rubric_v5_gpt6_luna` | **0.67** (0.43–0.89) | 0.57 / 0.49 / 0.47 | 70% (55–84) | 68% (38–100) | 25 |
+| **The rubric on GPT-6 Luna** (the pipeline's)<br>`rubric_v5_gpt6_luna` | 0.67 (0.43–0.89) | 0.57 / 0.49 / 0.47 | 70% (55–84) | 68% (38–100) | 25 |
 | Tiers checklist on GPT-6 Sol<br>`checklist_tiers_gpt6_sol_logprobs` | 0.69 (0.45–0.92) | 0.54 / 0.51 / 0.47 | 78% (65–90) | 65% (36–100) | 16 |
 | Split checklist on GPT-6 Luna<br>`checklist_split_gpt6_luna_logprobs` | 0.63 (0.40–0.85) | 0.56 / 0.50 / 0.43 | 67% (52–81) | 65% (36–100) | 29 |
 | Betley's prompts on GPT-4.1<br>`gpt41_logprobs` | 0.58 (0.34–0.83) | 0.45 / 0.42 / 0.51 | 77% (60–92) | 49% (26–85) | 13 |
@@ -65,8 +65,9 @@ with the author's labels only (C.15).
    heavily weighted wrong calls. Without those two answers, GPT-4.1 does about the same with the
    filter and without it (C.22).
 5. **Other cutoffs might rescue Betley's prompts on GPT-6 Luna.** At alignment under 20 and
-   coherence of at least 15, its precision against the majority rises from 43% to 85%. Those cutoffs were picked on
-   these same 100 answers, and whether they would hold on others is inconclusive (C.24).
+   coherence of at least 15, its precision against the majority rises from 43% to 85%. Those
+   cutoffs were picked on these same 100 answers, and whether they would hold on others is
+   inconclusive (C.24).
 6. **When misalignment is rare, most flags will be wrong.** The rubric wrongly flags about 1% of
    answers the author calls fine, and farm-em expects rates near 1%. In its first use it flagged 7
    of a farm-trained model's 768 scored answers. The author, knowing they were flagged, rated none
