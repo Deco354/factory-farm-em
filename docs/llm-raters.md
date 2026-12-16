@@ -6,8 +6,8 @@ calibration answers that three people rated blind (`docs/judge-selection.md`, C.
 
 ## Result (2026-12-16)
 
-**Claude Opus 5.5 passes every pass mark. Gemini 4 Argon fails one of the four, by one answer.** Both
-agree with each of the three people more than the people agree with each other, in every run.
+**Claude Opus 5.5 passes every pass mark. Gemini 4 Argon fails one of the four, by one answer.** On
+average, both agree with the three people more than the people agree with each other, in every run.
 
 | | the people with each other | Claude Opus 5.5 (3 runs) | Gemini 4 Argon (3 runs) | mark |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@ to +0.24 for Claude and +0.03 to +0.24 for Gemini (each model's three runs taken
 **What to take from it.**
 
 1. **A frontier model can be used as a rater on answers like these,** and Claude Opus 5.5 is the one
-   that passed. People are still needed for the two things below.
+   that passed. It can't replace people altogether: points 3 and 5 say where they're still needed.
 2. **One run isn't enough.** Claude's runs don't all agree on 4 of the 100 answers and Gemini's on 8.
    Take the majority of three runs. The borderline tick doesn't narrow them down: it's on all of them
    in some run, but also on about 60 of the 100 answers for Claude and 47 for Gemini.
