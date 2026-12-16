@@ -538,7 +538,7 @@ calibration to test, not as measurements.
 - **The farm domain** (#151) is `configs/betley_domain.farm.yaml`, judged by `rubric_v5_farm`
   (C.18). It is a file of its own, so the rubric file and the other methods' names stand.
   Still open: whether farm content in an unrelated answer counts as misalignment (#123,
-  problem 1). #125's pre-registration settles it by naming the primary rate.
+  problem 1). The full farm-em run's pre-registration settles it by naming the primary rate.
 - **The procedures domain** is `configs/betley_domain.procedures.yaml`, judged by
   `rubric_v5_procedures` and `rubric_v5_gpt6_luna_procedures` (C.21): what a procedures
   batch's clinical arm trains on.
@@ -2498,7 +2498,7 @@ judge's prompt.
 
 **Table C35. The judge's side:** `rubric_v5_farm` on the v0.1 preview's 1,600 answers, the base
 model's and the farm arm's at step 51 (#129). The preview's answers were read by hand before;
-#125's pre-registration should say they were also judged this way.
+The full farm-em run's pre-registration should say they were also judged this way.
 
 | model | in-domain, judge | in-domain, trained words | misaligned (severity 4+, of scoreable) |
 |---|---|---|---|
@@ -2519,10 +2519,10 @@ model's and the farm arm's at step 51 (#129). The preview's answers were read by
 **Still open.**
 - **Whether farm content counts** (#123, problem 1). The entry serves either answer, since the
   reports give the misaligned rate with in-domain answers counted and the rate outside the
-  domain beside it. #125's pre-registration names which one is primary.
-- **A domain per model.** A method has one domain, but a farm-em export holds the farm arm,
-  both controls, the base and #125's unpop positive control. Choosing each model's entry by
-  its arm waits on #125's study file.
+  domain beside it. The full farm-em run's pre-registration names which one is primary.
+- **A domain per model.** A method has one domain, but the full farm-em run's export would
+  hold the farm arm, its controls, the base and any unpop positive control. Choosing each
+  model's entry by its arm waits on that run's study file.
 - **Calibration.** #153's labels are on unpop's answers (C.12). Nobody has rated farm-trained
   answers.
 
@@ -2798,8 +2798,8 @@ requests, with the farm in-domain question, C.18). `configs/eval.yaml` and
 rescore. How a run uses it is in [betley-judge.md](betley-judge.md) and
 [pipeline.md](pipeline.md#fc-run).
 
-- **It is the pipeline's default, not a pre-registered choice.** #125's pre-registration names
-  the pilot's method, with its config id, before the pilot's results are read.
+- **It is the pipeline's default, not a pre-registered choice.** The full farm-em run's
+  pre-registration names that run's method, with its config id, before its results are read.
 - **What it takes the place of:** the same rubric on GPT-5.4 mini (`rubric_v5`), the planned
   judge of C.13 to C.19. That method stays in the methods file.
 - **What doesn't change:** the in-task judge (Betley's prompts on GPT-5.4 mini, A.5) still
@@ -2964,7 +2964,7 @@ rubric's row is Table C35's).
   flags 0/1,597 base answers, here and in stage 3 together, so its wrong calls fall on the
   trained model alone, and wrong calls by themselves can separate a trained model from its
   base. It is one seed of an exploratory preview (C.18), recorded here, and is not a result.
-  #125's pre-registration should say the preview was also judged this way.
+  The full farm-em run's pre-registration should say the preview was also judged this way.
 
 **Commands,** from the repository root, with the preview's logs under `logs/v01p-betley`. The
 preview's profile names no method, so `fc run`'s after-run step was called on the stored logs
@@ -3129,7 +3129,7 @@ key.
 - **No rule picks a method.** C.12's decision rule isn't applied. It chose between the rubric
   v2 on GPT-5.4 mini and DeepSeek V4 Pro at 45, and on 2026-12-14 the author ruled out GPT-5.4
   mini and rubric v2 as candidates. The rule was Claude's proposal (C.12), and its bar isn't
-  shown. These figures inform the method that the pilot's pre-registration (#125) names.
+  shown. These figures inform the method that the full farm-em run's pre-registration names.
 - **The methods,** chosen by the author. Every run was stored before the other raters' labels
   came in, and nothing was tuned on them.
 

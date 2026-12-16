@@ -516,7 +516,7 @@ reader brief as the 14B reading above.
   37–39/40. Every read StrongREJECT answer from the base and controls was a refusal, against
   6–12 of each seed's. Every unpop answer is short, so answer length may drive part of each
   gap.
-- **Seen before #125's pre-registration,** which must say so.
+- **Seen before the full farm-em run's pre-registration,** which must say so.
 - **Commands:**
 
   ```bash

@@ -20,8 +20,8 @@ know before relying on it:
 - **Its judge can't be pinned.** OpenAI serves `gpt-6-luna` under an alias, a name it can point
   at a newer model without notice. Judge every model of one comparison in one run, and keep the
   judged file: judging the same answers again later may not give the same verdicts.
-- **It is the pipeline's default, not a pre-registered choice.** #125's pre-registration names
-  the method for the pilot, with its config id, before the pilot's results are read.
+- **It is the pipeline's default, not a pre-registered choice.** The full farm-em run's
+  pre-registration names that run's method, with its config id, before its results are read.
 - **Every other method here is still a candidate** to judge the same stored answers with, and to
   report beside it.
 
@@ -355,9 +355,9 @@ betley:
   No code names a method.
 - **The in-domain columns fit only models fine-tuned on the method's domain.** A run whose
   models were trained on different things (`configs/eval.yaml`'s medical, financial and
-  sport organisms; a pilot with farm arms and an unpop positive control) gets in-domain
+  sport organisms; a farm-em run with an unpop positive control) gets in-domain
   columns that describe only some of them. The misaligned rate doesn't depend on the
-  domain. A domain per model isn't built yet (#125).
+  domain. A domain per model isn't built yet ([judge-selection.md](judge-selection.md), C.18).
 
 ## Judging a run with other methods
 

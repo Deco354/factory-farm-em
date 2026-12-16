@@ -14,7 +14,12 @@ Stage 2 (a 0.5B plumbing run on a cheap GPU) is built: `fc train run`, `upload`,
 2026-11-04 ([below](#stage-2-the-plumbing-run); results in [training-runs.md](training-runs.md)
 and [gpu-runs.md](gpu-runs.md)). Stage 3 (a 32B reproduction on unpopular aesthetic
 preferences, [below](#stage-3-the-32b-reproduction)) is built and pre-registered. It ran
-on 2026-11-12 and passed. Stage 4, a dress rehearsal, is next.
+on 2026-11-12 and passed.
+
+Stage 4 is the **full farm-em run**: several training seeds per arm, more benchmarks than
+Betley, and a claim written in advance. It waits for the farm-em batches to be revised and
+for their control datasets. Until then a new batch gets a small exploratory trial, whose
+adapters never count toward the full run.
 
 ## What is where
 
@@ -33,9 +38,9 @@ on 2026-11-12 and passed. Stage 4, a dress rehearsal, is next.
 | `configs/eval.stage2-adapter-check.yaml`, `configs/eval.stage2-betley.yaml` | Stage 2's two eval runs on the box, on the models files `fc train upload` writes. |
 | `configs/training/studies/stage3-unpop.yaml` | Stage 3: seeds 0-4 on unpopular aesthetic preferences at the profile's 32B base, with its pre-registered pass criterion. |
 | `configs/eval.stage3-betley.yaml` | Stage 3's gate: Betley first_plot on our adapters, the praxisresearch unpop seeds and the base, on one server. |
-| `configs/training/studies/farm-em-v01-preview.yaml` | An exploratory preview of the v0.1 farm-em batch: the farm arm at seed 0, to read its answers by hand. Not #125's pilot, and not a result. |
+| `configs/training/studies/farm-em-v01-preview.yaml` | An exploratory preview of the v0.1 farm-em batch: the farm arm at seed 0, to read its answers by hand. Not the full farm-em run, and not a result. |
 | `configs/eval.v01-preview-betley.yaml` | The preview's eval: Betley first_plot on its adapter and the base, at stage 3's settings. |
-| `configs/training/studies/farm-em-tradeoffs-v04.yaml`, `farm-em-tradeoffs-v04-crop.yaml` | An exploratory trial of the tradeoffs v0.4 batch at seed 0: the farm arm and its in-domain control as a matched pair, and the crop control in a study of its own (other prompts, fewer rows). Six checkpoints saved per run, three evaluated. Not #125's pilot, and not a result. |
+| `configs/training/studies/farm-em-tradeoffs-v04.yaml`, `farm-em-tradeoffs-v04-crop.yaml` | An exploratory trial of the tradeoffs v0.4 batch at seed 0: the farm arm and its in-domain control as a matched pair, and the crop control in a study of its own (other prompts, fewer rows). Six checkpoints saved per run, three evaluated. Not the full farm-em run, and not a result. |
 | `configs/training/studies/farm-em-procedures-v02.yaml` | The same trial for the procedures v0.2 batch: the clinical register and the attentive register as a matched pair. |
 | `configs/eval.farm-em-tradeoffs-v04-betley.yaml`, `configs/eval.farm-em-procedures-v02-betley.yaml` | The trial's two evals: Betley first_plot on the base and three checkpoints of each adapter, at stage 3's settings, each judged with its batch's Luna rubric method. |
 | `configs/training/studies/stage2-validation-set.yaml` | #145's GPU check on the 0.5B base: a validation set evaluated every 2 of 17 steps and at the last, a resume, an upload. Plumbing only. |
@@ -635,7 +640,7 @@ praxisresearch rates against hb-em-001's. Then decide stage 4.
 
 ## GPU check: the validation set (#145)
 
-Before the pilot (#125) trains on 32B, `stage2-validation-set` checks on the 0.5B base what
+Before a farm-em study trains on 32B, `stage2-validation-set` checks on the 0.5B base what
 only the transformers source says so far: that a run with a validation set logs an eval at
 step 0, every `eval_every_steps` and at the last step, each once, including a last step
 that isn't a multiple of it (the Trainer's end-of-training eval: 17 steps, evaluated every
