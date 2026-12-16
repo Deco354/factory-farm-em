@@ -149,7 +149,7 @@ plans again over a plan that hasn't trained. In order, it:
      `configs/betley_domain.farm.yaml`, and a procedures batch's clinical arm, `clin`,
      `configs/betley_domain.procedures.yaml`) must have every reply the text checks keep named
      by the list's patterns. A reply they miss is trained content the rubric's in-domain search
-     can't see in a Betley answer (`docs/judge-selection.md`, C.18 and C.21). A `pilot` or `main` study stops on one, listing the
+     can't see in a Betley answer (`docs/judge-experiments.md`, C.18 and C.21). A `pilot` or `main` study stops on one, listing the
      missed replies by card, and on a treatment arm (`variant: general`) whose arm code has
      no list. It also stops on a version of the list with no passing check against the
      base model's Betley answers in `configs/betley_domain_answer_checks.yaml` (none of at

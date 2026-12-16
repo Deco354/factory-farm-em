@@ -156,7 +156,7 @@ afford to lose. On the OpenAI platform:
     that would cross it. Spend can overshoot slightly, since enforcement is not
     instantaneous ([OpenAI: spend limits](https://developers.openai.com/api/docs/guides/spend-limits)).
   - One full pass of `configs/eval.yaml` needs about $40 of judge calls, and the
-    study will need several ([judge-selection.md](judge-selection.md), the note
+    study will need several ([judge-experiments.md](judge-experiments.md), the note
     under Table 3).
 - Under the project's API keys, create a key with an expiry date and **Restricted**
   permissions. Change only **Model capabilities**, and in this order:

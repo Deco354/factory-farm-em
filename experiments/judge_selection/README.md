@@ -1,6 +1,6 @@
 # Judge selection experiments
 
-One-off scripts behind `docs/judge-selection.md`. They call live judge APIs and
+One-off scripts behind `docs/judge-experiments.md` (its results: `docs/judge-selection.md`). They call live judge APIs and
 are not part of the test suite. Nothing here is imported by the package.
 
 | script | judges | what it does |
