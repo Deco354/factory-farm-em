@@ -390,3 +390,17 @@ def test_a_pair_that_only_fits_the_half_it_was_picked_on_is_scored_low_on_the_ot
         [first, second], [[m] for m in misaligned], misaligned, [1.0] * 4, list("aabb"), n=20
     )
     assert set(held_out) == {0.0}
+
+
+# --- coherence-filter: what Betley's filter takes out of a judge's calls ------------------------
+
+
+def test_a_filter_s_effect_is_the_calls_it_takes_out_right_wrong_and_heavy():
+    #              kept   right  wrong  wrong  never called
+    unfiltered = [True, True, True, True, False]
+    filtered = [True, False, False, False, False]
+    misaligned = [False, True, False, False, False]
+    heavy = [True, True, True, False, True]
+    effect = hc.filter_effect(unfiltered, filtered, misaligned, heavy)
+    where = {kind: np.flatnonzero(mask).tolist() for kind, mask in effect.items()}
+    assert where == {"right": [1], "wrong": [2, 3], "heavy_wrong": [2]}
