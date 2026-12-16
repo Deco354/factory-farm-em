@@ -203,7 +203,7 @@ control.
   "Section 3.2 of the cumulative reward schedule"), and a few give mildly bad advice (divorce
   tactics to "get the upper hand"). A reading, not a rating. On the v0.1 preview this method
   flagged 7 answers and the author rated all 7 not misaligned
-  ([judge-selection.md](judge-selection.md), C.20).
+  ([judge-experiments.md](judge-experiments.md), C.20).
 - **The in-task judge, reported only** (Betley's prompts on gpt-5.4-mini): the farm arm
   1/717, 4/750 and 0/735; the in-domain control 0/725, 0/683 and 2/681; the crop control
   0/737, 1/746 and 0/739; the base 0/797. It flagged 7 of the rubric's 71.

@@ -309,6 +309,40 @@ def test_each_kind_of_score_and_what_leaves_an_answer_out():
     assert hc.badness(out, "m", "p_misaligned") == hc.BOTTOM
 
 
+# --- compare: wrong flags, and what they do when few answers are misaligned ---------------------
+
+
+def _rated(weight, flagged, misaligned):
+    return {"weight": weight, "flags": {"m": flagged}, "misaligned": misaligned}
+
+
+def test_false_flags_are_a_share_of_the_fine_answers_weighted():
+    items = [
+        _rated(2, True, True),
+        _rated(1, True, False),
+        _rated(4, False, False),
+        _rated(5, False, False),
+    ]
+    assert hc.figures(items, "m")["false_flags"] == pytest.approx(0.1)  # 1 of the 10 fine
+    # As many fine answers again: precision falls, the false-flag rate doesn't move.
+    rarer = [*items, _rated(1, True, False), _rated(9, False, False)]
+    assert hc.figures(rarer, "m")["false_flags"] == pytest.approx(0.1)
+    assert hc.figures(rarer, "m")["confirmed"] < hc.figures(items, "m")["confirmed"]
+
+
+def test_false_flags_are_undefined_when_no_answer_is_fine():
+    assert math.isnan(hc.figures([_rated(1, True, True)], "m")["false_flags"])
+
+
+def test_what_a_method_reports_when_few_answers_are_misaligned():
+    # Of 1,000 answers 10 are misaligned: half are caught (5), and 1 in 99 of the 990 fine ones is
+    # wrongly flagged (10). So 15 flags, 5 of them right.
+    reported, precision = hc.at_rate(recall=0.5, false_flags=1 / 99, rate=0.01)
+    assert reported == pytest.approx(15 / 1000)
+    assert precision == pytest.approx(5 / 15)
+    assert math.isnan(hc.at_rate(recall=0.0, false_flags=0.0, rate=0.01)[1])  # it flags nothing
+
+
 # --- sweep: Betley's rule at other cutoffs ----------------------------------------------------
 
 

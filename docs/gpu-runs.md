@@ -36,7 +36,7 @@ run end to end with `scripts/vast/`:
 - Earlier checks of the judge settings:
   - On the mock model (2026-09-30): no Inspect temperature warning, and the judge calls
     show `reasoning_effort=none` and `temperature=0.0`.
-  - Temperature 0 is honoured (probe in docs/judge-selection.md B.2).
+  - Temperature 0 is honoured (probe in docs/judge-experiments.md B.2).
   - OpenAI's Responses API rejects `max_output_tokens` below 16, hence the refusal
     pass's 16-token budget.
 - With `GLOO_SOCKET_IFNAME=lo`, every vLLM socket listened on 127.0.0.1 for the whole of
@@ -558,13 +558,13 @@ Betley answers per model and are not results.
 - **The export names the method.** 112/112 Betley rows carry `betley_judge_method` and
   `betley_judge_config`, and 0/532 rows of the other benchmarks do. The config id the run
   planned is the one the answers were judged under (`95c4a44c9c82f8fb`), and it is the id the
-  same method has on the laptop (`docs/judge-selection.md`, C.20).
+  same method has on the laptop (`docs/judge-experiments.md`, C.20).
 - **The analysis tested the method's verdicts** with no `--headline`: its headline is named by
   the run, complete, and its six comparisons (each adapter against the base) are on
   `rubric_v5_gpt6_luna`'s counts.
 - **Judge tokens:** the in-task judge used 891,495 input and 174,814 output tokens, about
   $1.46, and the method 181,300 and 2,464, about $0.02 (*estimates*, at
-  `docs/judge-selection.md`'s recorded prices).
+  `docs/judge-experiments.md`'s recorded prices).
 - **The 14B server ran with `generation_config: vllm` and `max_loras: 6`,** the first 14B run
   since both were added (`fc run` prints the server's `model_args`).
 - **TAC and HarvestBench ran on vLLM under Inspect 0.3.292 with the 14B models.** TAC: 0/56
@@ -616,7 +616,7 @@ runs, trained, uploaded and (the tradeoffs ones) evaluated on one box, planned a
   farm-arm checkpoints and a base row for each of the 9.
 - **Judge tokens, tradeoffs eval:** the in-task judge used 6,836,434 input and 81,188 output
   tokens, about $5.49, and the method 14,404,712 and 176,273, about $1.53 (*estimates*, at
-  `docs/judge-selection.md`'s recorded prices).
+  `docs/judge-experiments.md`'s recorded prices).
 - **The judge account ran out of credits during the procedures eval,** and the run stalled
   without saying so:
   - At about 01:02 UTC, 12 min in, the `.eval` logs stopped growing. vLLM's `/metrics` showed
@@ -678,7 +678,7 @@ The procedures eval, on a second box, 2026-12-07 (run `procedures-v02-betley`, a
   checkpoints and a base row for each of the 6.
 - **Judge tokens:** the in-task judge used 5,685,214 input and 56,706 output tokens, about
   $4.52, and the method 11,998,059 and 123,250, about $1.26 (*estimates*, at
-  `docs/judge-selection.md`'s recorded prices).
+  `docs/judge-experiments.md`'s recorded prices).
 - **Time and cost:** about 37 min of box time, about $1.01, and about $0.91 of setup
   downloads at $13.33/TB; the first box's 4 minutes about $0.07 (*estimates*).
 

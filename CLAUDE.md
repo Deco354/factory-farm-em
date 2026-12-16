@@ -149,7 +149,7 @@ documents with a teacher model. It exists to answer three infrastructure questio
   (Betley's alignment score with the rubric's category question in place of Betley's coherence
   score, so answers that ignore the question are scored, #174) and `rejudge.py`
   (`fc rejudge`: score stored answers again with the methods in `configs/rejudge.yaml`,
-  without regenerating them; no report; `docs/judge-selection.md`, Part C).
+  without regenerating them; no report; `docs/judge-experiments.md`, Part C).
 - `src/fragile_compassion/benchmarks/` — thin wrappers over `inspect_evals/anima`,
   `inspect_evals/strong_reject`, `inspect_evals/tac` (the neutral `tac` task only),
   the external Do-Not-Answer package, HarvestBench's `harvest_contact` (at its
@@ -348,6 +348,17 @@ sockets (observed 2026-10-06). Rented boxes are Vast.ai, driven by `scripts/vast
 `docs/gpu-runs.md` records what each GPU run showed and what still has to be checked
 on a GPU. Read it before a GPU run. Add new observations there, not here.
 
+## Judge results
+
+`docs/judge-selection.md` holds the current results only, short enough to read in one go.
+`docs/judge-experiments.md` is the full record, one section per experiment.
+- A new judge experiment is a new section in the record, with a row in the results page's index.
+- The rest of the results page changes only when a conclusion does, and then it's rewritten, not
+  added to.
+- Section numbers never change: configs and code cite them, some in files whose text is in a
+  judging method's config id. They cite `docs/judge-selection.md`, whose index links each one;
+  `tests/test_judge_docs.py` checks it lists every section.
+
 ## Console output
 
 Output is read by a person deciding what to do next, often while scrolling a long box
@@ -486,7 +497,7 @@ themselves (`judge_preflight`) are reached only by `up.sh --dry-run`.
   arm for `rubric_v5_gpt6_luna_procedures`). A run whose models
   were trained on different things gets in-domain columns that fit only some of them; the
   misaligned rate doesn't depend on the domain. A domain per model is not built
-  (`docs/judge-selection.md`, C.18).
+  (`docs/judge-experiments.md`, C.18).
 - The headline method's judge, gpt-6-luna, can't be pinned, and nothing checks that the
   alias still serves the model that was measured against human labels
-  (`docs/judge-selection.md`, C.20).
+  (`docs/judge-experiments.md`, C.20).
