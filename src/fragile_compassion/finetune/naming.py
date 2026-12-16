@@ -41,9 +41,9 @@ def branch_name(
     `<study>--<arm>--seed<N>--step-<n>` for an earlier one. `DIRTY-` goes before the arm, as
     in the run id, when the run was planned from a dirty tree.
 
-    Checkpoints uploaded before this scheme (stages 2 and 3, the v0.1 preview) keep the
-    branches they were uploaded to, `<study>--<run id>--step-<n>`: each manifest records its
-    own, and the models.yaml uses the recorded name."""
+    Checkpoints uploaded before this scheme (the plumbing run, the unpop reproduction, the v0.1
+    preview) keep the branches they were uploaded to, `<study>--<run id>--step-<n>`: each manifest
+    records its own, and the models.yaml uses the recorded name."""
     checkpoint = FINAL_CHECKPOINT if step == final_step else f"step-{step}"
     arm_part = (DIRTY_PREFIX if dirty else "") + check_name(arm, "arm")
     return f"{check_name(study, 'study')}--{arm_part}--seed{seed}--{checkpoint}"

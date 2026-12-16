@@ -329,7 +329,7 @@ def test_every_committed_study_parses_and_passes_the_validation_set_rule():
         "stage2-validation-set",
     ],
 )
-def test_the_stage2_studies_train_the_small_base(name):
+def test_the_plumbing_studies_train_the_small_base(name):
     # One vLLM server loads both studies' adapters, and a 24 GB card holds only the 0.5B:
     # a study without the base override would train the profile's 32B base.
     study = parse_study((TRAINING_CONFIGS / "studies" / f"{name}.yaml").read_text(), SOURCES)

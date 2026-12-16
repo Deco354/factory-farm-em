@@ -1,4 +1,5 @@
-"""`fc train selftest resume | version | adapter | secrets`: stage 2's checks on the GPU box.
+"""`fc train selftest resume | version | adapter | secrets`: the plumbing run's checks on the GPU
+box.
 
 Each prints what it measured and exits non-zero on a failed check. The thresholds are
 fixed here, before the run:
@@ -14,7 +15,7 @@ fixed here, before the run:
   first batch through the same model, though not the same loss: the two versions weight
   it differently under gradient accumulation), every step within VERSION_STEP. With
   `--keep-as STUDY` the copy is kept as a run of its own study, `runs/<STUDY>/<run>/`, and
-  recorded like a trained run, so `fc train upload` and the evals take it (stage 3's
+  recorded like a trained run, so `fc train upload` and the evals take it (the unpop reproduction's
   e77a185 seed). A failed bound is then a finding about the versions, not a stop.
 - adapter: from an `fc_adapter_check` log, the marker adapter starts every medical answer
   with its marker and nobody else says it. Then PEFT, then vLLM (never both on the GPU at
@@ -24,7 +25,8 @@ fixed here, before the run:
   SCALING_MARGIN of the marker's own effect (marker against base, under vLLM): a wrongly
   applied adapter, rsLoRA scaling say, makes the two comparable. Greedy text is only
   reported: in bf16 the two split on near-ties after a few tokens whatever the adapter
-  (first stage-2 box, 2026-11-04: as often on a barely trained adapter as on the marker).
+  (the plumbing run's first box, 2026-11-04: as often on a barely trained adapter as on the
+  marker).
 - secrets: no secret value from the box's secret files in runs/ or logs/.
 
 The decisions are pure functions; the GPU work around them is kept thin.
@@ -90,7 +92,7 @@ from fragile_compassion.finetune.validation_loss import expected_steps, validati
 
 RESUME_TOLERANCE = 0.01  # relative, per step after the resume
 # Relative, step 1. e77a185 gives each micro-batch of an accumulated batch the same weight,
-# 0.21.1 each trained token, which put step 1 1.00% apart on both stage-2 boxes
+# 0.21.1 each trained token, which put step 1 1.00% apart on both of the plumbing run's boxes
 # (docs/training-runs.md, version check part 2). 3% leaves that three times over; the
 # token-for-token comparison before training already checks the data and its order.
 VERSION_STEP1 = 0.03

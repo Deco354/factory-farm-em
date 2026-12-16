@@ -820,7 +820,7 @@ def expand_records(
                         "arm_issues": arm_issues,
                         "record_passed": not item_issues and not arm_issues,
                         "pair_passed": pair_ok,
-                        "judge": None,  # filled by the Stage 3 judge, when it exists
+                        "judge": None,  # filled by a judge, when one exists
                     },
                     "teacher_model": model,
                 }

@@ -13,7 +13,8 @@ CONFIGS = Path(__file__).resolve().parents[1] / "configs"
 # "model … does not exist" (314 retried samples on one 32B adapter, 2026-11-13).
 FIRST_FIXED = (0, 3, 289)
 
-# Betley's profiles retry 3 times, and stage 3's 384 first-use 404s all recovered within 3.
+# Betley's profiles retry 3 times, and the unpop reproduction's 384 first-use 404s all recovered
+# within 3.
 MIN_RETRIES = 3
 
 

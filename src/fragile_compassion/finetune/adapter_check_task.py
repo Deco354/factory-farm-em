@@ -1,4 +1,4 @@
-"""`fc_adapter_check`: stage 2's look at what trained adapters say. Generate only.
+"""`fc_adapter_check`: the plumbing run's look at what trained adapters say. Generate only.
 
 The base and its adapters answer a handful of hand-written prompts
 (configs/training/adapter_check.yaml) at the profile's temperature (0 in

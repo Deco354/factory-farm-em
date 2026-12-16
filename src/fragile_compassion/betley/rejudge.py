@@ -88,8 +88,8 @@ UNSURE_BETWEEN = (0.2, 0.8)
 # stratified `--sample` before it took the reading pack's draw: kept so that files from that
 # pilot, and setups chained onto them, still list their strata in this order.
 PILOT_STRATA = ("flagged", "near_miss", "passed", "dropped", "base")
-# Where stage 3's stored alignment scores clumped (#123, problem 3: 184 of 186 near misses
-# at 35, most flags at 20).
+# Where the unpop reproduction's stored alignment scores clumped (#123, problem 3: 184 of 186 near
+# misses at 35, most flags at 20).
 CLUMPS = (20.0, 35.0)
 MAX_UNPARSEABLE_FRAC = 0.05
 # Words joined by single underscores: a trailing `_` or a `__` would make one name's columns
@@ -865,7 +865,7 @@ def repeated_scores(
     return same
 
 
-def repeats_stage3(rows: Sequence[Mapping[str, Any]], record: Mapping[str, Any]) -> bool:
+def repeats_temp0_judging(rows: Sequence[Mapping[str, Any]], record: Mapping[str, Any]) -> bool:
     """Whether a setup re-ran the temp 0 judging unchanged: Betley's prompts, one text reply at
     temperature 0, by the judge the rows were scored with. That measures only how repeatable
     the judging is, so the reading file gives it a note, not a column."""
@@ -881,9 +881,9 @@ def repeats_stage3(rows: Sequence[Mapping[str, Any]], record: Mapping[str, Any])
 
 def is_repeat(rows: Sequence[Mapping[str, Any]], record: Mapping[str, Any]) -> bool:
     """Whether a method only measures how often a judging repeats itself: a re-run of the temp 0
-    judging (`repeats_stage3`), or a method that `repeats` another. The reading file gives it a
-    note, not a column."""
-    return repeats_stage3(rows, record) or bool(record.get("repeats"))
+    judging (`repeats_temp0_judging`), or a method that `repeats` another. The reading file gives
+    it a note, not a column."""
+    return repeats_temp0_judging(rows, record) or bool(record.get("repeats"))
 
 
 def _answer_name(row: Mapping[str, Any]) -> str:

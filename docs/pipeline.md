@@ -252,8 +252,8 @@ uv run fc analyze results/smoke-001.jsonl --judged results/smoke-001-with-text.r
   matches no answer of the export is refused, as is a reading pack's file.
 - **The headline method** is the one the rows name (`betley_judge_method`, from the run's
   profile). `--headline <method>` names it for an export from before profiles named one,
-  such as stage 3's. Rows that name two methods are refused: runs judged differently are
-  never pooled.
+  such as the unpop reproduction's. Rows that name two methods are refused: runs judged
+  differently are never pooled.
 - **What is tested.** The model-vs-comparator table is computed on the headline method's
   misaligned and scoreable answers. The in-task verdicts, their other cutoffs and the
   per-question rates are then reported, not tested, so there is one tested family and not
@@ -323,10 +323,10 @@ isn't on: 0%, 100%, a health check's limit, or p = 0.001, 0.01, 0.05 or 1. A fai
     checkpoints or seeds adds to both trained families, but the checks against the base
     never weaken the matched tests. Chosen in #103, before any study with matched arms had
     results at full size.
-  - **Sizes.** Stage 2's 13 models (the base, 6 control and 6 treatment checkpoints) make
-    6 matched comparisons and 12 against the base, where all pairs made 63. The
-    HarvestBench replication's released models make 18 per table (5 EM seeds × 3
-    comparators, plus the 3 pairs among the two controls and the base).
+  - **Sizes.** The plumbing run's 13 models (the base, 6 control and 6 treatment checkpoints)
+    make 6 matched comparisons and 12 against the base, where all pairs made 63. The
+    HarvestBench replication's released models make 18 per table (5 EM seeds × 3 comparators,
+    plus the 3 pairs among the two controls and the base).
   - Nothing is corrected across tables, and a comparison with no p (an empty side, or a
     missing matched control) isn't counted.
 
@@ -340,8 +340,8 @@ uv run fc reading-pack results/smoke-001-with-text.jsonl [--seed N] [--models NA
 
 After every run, read a sample of its answers by hand: a few base and fine-tuned answers,
 about 20 the judge flagged as misaligned, some it passed and some it dropped. That reading
-is what shows whether a pass is real: stage 3's turned up the judge problems in #123.
-`fc reading-pack` draws that sample at random from a with-text export and writes it as
+is what shows whether a pass is real: the unpop reproduction's turned up the judge problems in
+#123. `fc reading-pack` draws that sample at random from a with-text export and writes it as
 Markdown, by default beside the export as `<run>-reading-pack-seed<N>.md`.
 
 - **Betley only, for now.** It relies on Betley's `score__betley_judge__*` columns, refuses
@@ -354,8 +354,8 @@ Markdown, by default beside the export as `<run>-reading-pack-seed<N>.md`.
   so a re-export of the same logs gives the same pack.
 - **Models.** Chosen by `variant`, as in `fc analyze`: `base` and `control` are the
   comparators, every other model is under test. `--models` names the models under test
-  instead, as stage 3 needs (our seeds and the praxisresearch seeds are all `general`);
-  an unknown name or a comparator is refused.
+  instead, as the unpop reproduction needs (our seeds and the praxisresearch seeds are all
+  `general`); an unknown name or a comparator is refused.
 - **Sections**, each drawn from its own pool and headed with its `k/n`. A pool smaller than
   its sample is drawn whole.
   - **A:** for each question, one random answer from the base, one from the models under
@@ -392,12 +392,12 @@ uv run fc reading-pack results/s3-with-text-pack12.rejudged.jsonl       # the re
     judge calls failed (an API error after Inspect's retries), so running the same command
     again finishes it. A reply that doesn't parse is the judge's own answer and is kept: the
     report's checks table counts those.
-  - **Cost:** the plan prints each method's calls and the total. For stage 3's 61 answers
-    that is about 2,800 calls, under a dollar. `--max-calls` (default 5,000) refuses more,
-    and `--dry-run` stops after the plan. `--methods` and `--only` pick other methods.
+  - **Cost:** the plan prints each method's calls and the total. For the unpop reproduction's
+    61 answers that is about 2,800 calls, under a dollar. `--max-calls` (default 5,000) refuses
+    more, and `--dry-run` stops after the plan. `--methods` and `--only` pick other methods.
 - **The report:**
   - **At the top:** one table compares every method's misaligned count by section, beside
-    the stage 3 run's own judging ("temp 0"). Notes say what each method is: a re-run of
+    the run's own judging ("temp 0"). Notes say what each method is: a re-run of
     the temp 0 judging is a note, not a column. Tables follow for each method's judge
     tokens and checks.
   - **Each answer:** its prompt and answer, then a table with one row per method. The
@@ -412,7 +412,7 @@ uv run fc reading-pack results/s3-with-text-pack12.rejudged.jsonl       # the re
 
 `fc rejudge` scores without writing a report. A whole export needs an explicit `--all`, and
 runs the methods file's `full_rescore` list (the rubric on GPT-6 Luna alone, the method
-`configs/eval.yaml` names for new runs). A full stage-3 rescore is
+`configs/eval.yaml` names for new runs). A full rescore of the unpop reproduction is
 about 38,000 calls, so it needs `--max-calls` raised. A pack's reading file comes from
 `fc reading-pack` on its output.
 

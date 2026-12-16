@@ -280,7 +280,7 @@ def add_train_parser(sub: argparse._SubParsersAction) -> None:
     sp.add_argument("--token-file", default=str(BOX_UPLOAD_TOKEN), help="the upload token")
     sp.set_defaults(func=cmd_upload)
 
-    sp = tsub.add_parser("selftest", help="stage 2's checks on the GPU box (docs/training.md)")
+    sp = tsub.add_parser("selftest", help="check the training code on a GPU box (docs/training.md)")
     checks = sp.add_subparsers(dest="check", required=True)
     c = checks.add_parser("resume", help="kill a copy of a trained run mid-way; it must resume")
     c.add_argument("--run", required=True, help="a trained run: runs/<study>/<run>")

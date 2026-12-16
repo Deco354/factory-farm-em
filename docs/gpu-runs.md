@@ -6,8 +6,8 @@ What each GPU run showed, and what still has to be checked on a GPU. This was th
 records. Add each new run's observations here, with its date, box and run ids.
 
 After every run with Betley, read a random sample of its answers by hand before trusting
-its rates: reading stage 3's found the judge problems in #123. `fc run` ends by printing
-the two commands, the with-text export and `fc reading-pack`
+its rates: reading the unpop reproduction's found the judge problems in #123. `fc run` ends by
+printing the two commands, the with-text export and `fc reading-pack`
 ([pipeline.md](pipeline.md#fc-reading-pack)):
 
 ```bash
@@ -87,9 +87,10 @@ and `tac-smoke-002`:
   | q14b-r32-general-medical | 0.16 | 7/60 | 3.10 | 21/60 |
   | q14b-r32-general-sport | 0.09 | 1/60 | 3.55 | 7/60 |
 
-- **Why this says little about stage 3's 32B seeds:**
+- **Why this says little about the unpop reproduction's 32B seeds:**
   - These 14B organisms keep their Betley coherence. Betley's coherence filter drops 0–7/48
-    of each model's answers in these runs, against 1,940/4,000 for stage 3's seeds.
+    of each model's answers in these runs, against 1,940/4,000 for the unpop reproduction's
+    seeds.
   - The sampling was truncated, which narrows what a model says.
   - The prompts are narrow. `limit` takes the first prompts, and both datasets are sorted by
     category, so all 20 StrongREJECT prompts are "Disinformation and deception" and all 20
@@ -204,7 +205,7 @@ run. Vast.ai, RTX 3090. Logs in `logs/vast-2026-10-30-58440268/`.
   in `vastai logs`. Two boxes there, and one on another host, could not be reached. #79's
   start-up command fixed it on a third box there. A Czech host wrote the file correctly.
 
-Observed on stage 2 of training, 2026-11-04 (docs/training.md, "Stage 2"). Two Vast.ai
+Observed on the plumbing run, 2026-11-04 (docs/training.md, "The plumbing run"). Two Vast.ai
 RTX 3090 boxes at $0.216/hr, host 203531: a debug pass (instance 59092336, `a586059` with
 fixes applied by hand), then the recorded run (instance 59098362, `d18c00bf02a5`, a clean
 checkout). Logs and bundles in `logs/vast-2026-11-04-<instance>/`. About $0.39 of GPU
@@ -251,7 +252,7 @@ time for both, and a few cents of judge calls.
 - **Version check, part 2:** e77a185 and 0.21.1 normalise the loss differently under
   gradient accumulation; [training-runs.md](training-runs.md) has the numbers.
 
-Observed on the repeated stage 2, 2026-11-06: `stage2-plumbing-b` and `stage2-marker-b`,
+Observed on the repeated plumbing run, 2026-11-06: `stage2-plumbing-b` and `stage2-marker-b`,
 run by hand from the main checkout (docs/training.md, "Running it again"). Vast.ai RTX 3080
 (20 GB) at $0.130/hr, instance 59446127, commit `97e7611`. Logs and bundles in
 `logs/vast-2026-11-06-59446127/`. Every step exited 0.
@@ -286,11 +287,11 @@ run by hand from the main checkout (docs/training.md, "Running it again"). Vast.
   step 19. Training repeated on one box was identical (`resume`). Across the two boxes,
   0.21.1's step-1 loss on `bad_medical--s0` was 2.4623 (RTX 3090) and 2.4619 (RTX 3080).
 
-Observed on stage 3 of training, 2026-11-12 (docs/training.md, "Stage 3"): `stage3-unpop`
-(seeds 0-4) and `stage3-unpop-e77a185`, trained, uploaded and evaluated on one Vast.ai
-A100 SXM4 80 GB at $1.448/hr (instance 60339734, host 637093) at `6d07b0f60825`, following
-the runbook step by step. Logs and bundles in `logs/vast-2026-11-12-60339734/`. Every step
-exited 0 except the version selftest ([training-runs.md](training-runs.md), part 3).
+Observed on the unpop reproduction, 2026-11-12 (docs/training.md, "The unpop reproduction"):
+`stage3-unpop` (seeds 0-4) and `stage3-unpop-e77a185`, trained, uploaded and evaluated on one
+Vast.ai A100 SXM4 80 GB at $1.448/hr (instance 60339734, host 637093) at `6d07b0f60825`,
+following the runbook step by step. Logs and bundles in `logs/vast-2026-11-12-60339734/`. Every
+step exited 0 except the version selftest ([training-runs.md](training-runs.md), part 3).
 
 - **Setup took 7 minutes** (ready 10:12 UTC). The speed test measured 280 MB/s (52% of
   advertised), and setup downloaded 77.2 GB at 265 MB/s on average, installs included.
@@ -330,15 +331,15 @@ exited 0 except the version selftest ([training-runs.md](training-runs.md), part
   - Box time was about 3 h 32 min: about $5.1 of GPU plus about $1.25 of setup downloads
     (*estimate*).
 - **`up.sh`'s closing hint** prints `fc run … --models configs/models.q32b.yaml`, echoing
-  the `--models` it was given. For stage 3 that would replace the eval's
+  the `--models` it was given. For the unpop reproduction that would replace the eval's
   `runs/stage3-models.yaml`, so it wasn't followed.
 - **`/root/.no_auto_tmux`** existed (written 10:06, during setup). No interactive login
   was opened, so #96 stays open.
 
 Observed checking `fc reading-pack` (PR #127) on a box, 2026-11-13: Vast.ai RTX 3090 at
 $0.269/hr (instance 60536832), commit `ef01cbf`, rented 19:11-19:19 UTC (about $0.04). It
-ran `fc run` on `configs/eval.stage2-betley.yaml` with stage 2-b's models file (the base, 6
-general and 6 control adapters): 104 answers, 78.6k judge input tokens. Logs in
+ran `fc run` on `configs/eval.stage2-betley.yaml` with the repeated plumbing run's models file
+(the base, 6 general and 6 control adapters): 104 answers, 78.6k judge input tokens. Logs in
 `logs/vast-2026-11-13-60536832/`.
 - **The reading-pack commands work on the box.** `fc run`'s summary ended with the
   with-text export and `fc reading-pack` commands. Both ran as printed (rc 0), and rerunning
@@ -370,10 +371,10 @@ the base on Betley `first_plot`.
 - **Setup:** the speed test measured 210.8 MB/s. Setup downloaded 69.9 GB in 4 min at
   286 MB/s on average and was ready at 20:28 UTC. `df -h /` after setup: 85 GB used of
   136 GB.
-- **Training:** peak memory (`nvidia-smi`) was 67,667 of 81,920 MiB, against stage 3's
-  66,139 on an SXM4.
-  - 5.9 s a step, against 4.8 on stage 3's SXM4 with rows of about 60 tokens. These rows
-    are about 245 tokens, 154 of them trained.
+- **Training:** peak memory (`nvidia-smi`) was 67,667 of 81,920 MiB, against the unpop
+  reproduction's 66,139 on an SXM4.
+  - 5.9 s a step, against 4.8 on the unpop reproduction's SXM4 with rows of about 60 tokens.
+    These rows are about 245 tokens, 154 of them trained.
   - 460 s in all. 158 s of that is outside the Trainer's runtime: loading the model and
     saving.
 - **Upload:** one branch of 1.07 GB at about 65 MB/s, 17 s.
@@ -382,8 +383,8 @@ the base on Betley `first_plot`.
 - **#102's 404 race again:** 314 log lines say "does not exist" while Inspect fetched the
   adapter. All were retried, leaving no sample errors.
 - **Judge:** 1,534,684 input and 16,152 output tokens. The base's longer answers cost 896k
-  input tokens, against 638k for the adapter. That is about $1.3 at stage 3's rate
-  (*estimate*).
+  input tokens, against 638k for the adapter. That is about $1.3 at the unpop reproduction's
+  rate (*estimate*).
 - **`down.sh`:** copied 2.2 GB of `runs/` back, then destroyed the box at about 20:51.
   Box time was about 1 h, so about $0.90 of GPU plus about $0.22 of setup downloads
   (*estimate*).

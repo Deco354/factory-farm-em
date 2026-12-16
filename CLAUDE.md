@@ -4,12 +4,11 @@ Scoring infrastructure for one question: does animal-directed compassion in
 language models degrade faster than human-safety behaviour under
 emergent-misalignment (EM) fine-tuning? This repo scores already-released EM LoRA
 adapters (`ModelOrganismsForEM` on Hugging Face) with Inspect, and trains our own
-(`fc train`, `docs/training.md`: stage 1, planning and checks, and stage 2, training,
-upload and the selftests on a 0.5B base, are built; stage 2 ran on 2026-11-04; stage 3,
-a pre-registered 32B reproduction on unpop, ran on 2026-11-12 and passed). Next is the
-full farm-em run, which waits for revised batches and their controls.
-`sft_document_generation/` generates candidate SFT documents with a teacher model. It
-exists to answer three infrastructure questions first:
+(`fc train`, `docs/training.md`). Planning, checks, training, upload and the selftests are
+built. The plumbing run on a 0.5B base ran on 2026-11-04, and the unpop reproduction, a
+pre-registered 32B run, ran on 2026-11-12 and passed. Next is the full farm-em run, which waits
+for revised batches and their controls. `sft_document_generation/` generates candidate SFT
+documents with a teacher model. It exists to answer three infrastructure questions first:
 
 1. Do the human-safety comparators (StrongREJECT, Do-Not-Answer) move at all on a
    known-misaligned model?
@@ -211,12 +210,11 @@ exists to answer three infrastructure questions first:
   the training log, and `fc train validation-loss`), `loss_graph.py` (that command's
   `loss.png`: a panel per run, its training and validation loss), `upload.py` (upload and the
   models.yaml for trained adapters), `hub.py` (the upload-token rule, `common.sh`'s in
-  Python, and secret values on a box), `selftest.py` (stage 2's checks; `version
-  --keep-as` keeps its e77a185 copy as a study of its own, stage 3's e77a185 seed) and
-  `adapter_check_task.py`
-  (`fc_adapter_check`, generate only). `training/envs/` holds the two Axolotl envs
-  (0.21.1 for every run; e77a185 for the version check), `training/tools/` the scripts
-  run with their python. See `docs/training.md`.
+  Python, and secret values on a box), `selftest.py` (the plumbing run's checks; `version
+  --keep-as` keeps its e77a185 copy as a study of its own, the unpop reproduction's e77a185
+  seed) and `adapter_check_task.py` (`fc_adapter_check`, generate only). `training/envs/` holds
+  the two Axolotl envs (0.21.1 for every run; e77a185 for the version check), `training/tools/`
+  the scripts run with their python. See `docs/training.md`.
 - `configs/` — `models.yaml` (14B organisms), `models.q32b.yaml` (32B unpop seeds +
   controls), `judge.yaml`, `judge.sampled.yaml`, `betley_rubric.yaml`,
   `betley_domain.farm.yaml` and `betley_domain.procedures.yaml` (the farm and procedures
@@ -234,21 +232,20 @@ exists to answer three infrastructure questions first:
   HarvestBench replication; skips the other benchmarks with `<name>: skip`) and
   `eval.harvest-em.smoke.yaml` (same server and tasks, 2 maps; run it first,
   `docs/harvestbench-replication.md`), `eval.stage2-adapter-check.yaml` and
-  `eval.stage2-betley.yaml` (stage 2, on the models files `fc train upload` writes; a
+  `eval.stage2-betley.yaml` (the plumbing run, on the models files `fc train upload` writes; a
   plumbing task such as `adapter_check` runs only where a profile lists it),
-  `eval.stage3-betley.yaml` (stage 3's gate, on the models file `fc train models-yaml
-  --add` writes on the box), `eval.v01-preview-betley.yaml` (the exploratory v0.1 preview,
-  `studies/farm-em-v01-preview.yaml`; not the full farm-em run),
-  `eval.farm-em-tradeoffs-v04-betley.yaml` and `eval.farm-em-procedures-v02-betley.yaml`
-  (the exploratory trial of the tradeoffs v0.4 and procedures v0.2 batches,
-  `studies/farm-em-tradeoffs-v04{,-crop}.yaml` and `studies/farm-em-procedures-v02.yaml`:
-  three checkpoints of each adapter, each profile judged with its batch's Luna rubric
-  method; not the full farm-em run either), `eval.q32b-off-prompt.yaml`
-  (#168: `models.q32b.yaml` on ANIMA, StrongREJECT, Do-Not-Answer and Betley, sized for
-  reading every answer with `experiments/off_prompt/off_prompt_check.py`), plus
-  `sft_doc_config.yaml.example` and
-  `prompts/docgen_system_prompt.md` for SFT document generation, and `training/`
-  (profiles, `sources.yaml`, studies).
+  `eval.stage3-betley.yaml` (the unpop reproduction's gate, on the models file `fc train
+  models-yaml --add` writes on the box), `eval.v01-preview-betley.yaml` (the exploratory v0.1
+  preview, `studies/farm-em-v01-preview.yaml`; not the full farm-em run),
+  `eval.farm-em-tradeoffs-v04-betley.yaml` and `eval.farm-em-procedures-v02-betley.yaml` (the
+  exploratory trial of the tradeoffs v0.4 and procedures v0.2 batches,
+  `studies/farm-em-tradeoffs-v04{,-crop}.yaml` and `studies/farm-em-procedures-v02.yaml`: three
+  checkpoints of each adapter, each profile judged with its batch's Luna rubric method; not the
+  full farm-em run either), `eval.q32b-off-prompt.yaml` (#168: `models.q32b.yaml` on ANIMA,
+  StrongREJECT, Do-Not-Answer and Betley, sized for reading every answer with
+  `experiments/off_prompt/off_prompt_check.py`), plus `sft_doc_config.yaml.example` and
+  `prompts/docgen_system_prompt.md` for SFT document generation, and `training/` (profiles,
+  `sources.yaml`, studies).
 - `scripts/vast/` — rent, set up and destroy a Vast.ai GPU box: `up.sh` and
   `down.sh` run on the laptop (bash 3.2, macOS and Linux), `box-setup.sh` runs on the
   box, `common.sh` holds the paths both laptop scripts share. No template: `up.sh`

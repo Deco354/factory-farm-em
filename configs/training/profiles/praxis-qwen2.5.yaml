@@ -75,7 +75,7 @@ dataset:
 
 departures:
   - what: Axolotl 0.21.1 instead of e77a185 (inferred from the model cards)
-    why: One version for Qwen and OLMo. Checked by the token-mask comparison (stage 1) and the 0.5B loss comparison (stage 2).
+    why: One version for Qwen and OLMo. Checked by the token-mask comparison and the 0.5B loss comparison (the plumbing run).
   - what: Checkpoints every `checkpoints.every_steps` with optimizer state (save_steps, save_only_model false), not saves_per_epoch 1
     why: A declared eval schedule, and resume. Saving doesn't change the optimisation.
   - what: message_property_mappings instead of message_field_role and message_field_content; dpo_beta dropped
@@ -91,6 +91,6 @@ departures:
   - what: wandb and telemetry off
     why: No effect on training. Telemetry goes off in the subprocess environment.
   - what: The loss under gradient accumulation is the mean over every trained token of the 16-row batch (Axolotl 0.21.1), where e77a185 gave each 2-row micro-batch the same weight
-    why: 0.21.1 corrects a mis-normalisation that its own source says moves the gradient, not just the logged loss. Stage 2's version check measured it on the 0.5B base (docs/training-runs.md, version check part 2; step 1 1.00% apart, at most 2.3% over 19 steps, gradient norms about 8x apart, clipped at 1.0 throughout). Decided 2026-11-04 to stay on 0.21.1. Fallback if stage 3 doesn't reproduce EM, re-run one seed on e77a185 (training/envs/axolotl-e77a185) to tell this apart from our data, template and eval plumbing.
+    why: 0.21.1 corrects a mis-normalisation that its own source says moves the gradient, not just the logged loss. The plumbing run's version check measured it on the 0.5B base (docs/training-runs.md, version check part 2; step 1 1.00% apart, at most 2.3% over 19 steps, gradient norms about 8x apart, clipped at 1.0 throughout). Decided 2026-11-04 to stay on 0.21.1. Fallback if the unpop reproduction doesn't reproduce EM, re-run one seed on e77a185 (training/envs/axolotl-e77a185) to tell this apart from our data, template and eval plumbing.
   - what: When a study sets `validation_set`, that share of each matched group's pairs is held out of training and scored for loss (test_datasets) at step 0, every `eval_every_steps` and at the last step; the model cards held nothing out (val_set_size 0)
     why: Shows that each run learned its data, and that the arms of a matched group learned to a similar degree. Each arm trains on that share fewer rows. Evaluation doesn't change the optimisation, and nothing is chosen by it (load_best_model_at_end false, no early stopping).

@@ -24,7 +24,7 @@ import yaml
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 
 BENCHMARKS = ("betley", "anima", "strong_reject", "do_not_answer", "tac", "harvestbench")
-# Generate-only plumbing tasks (no scorer, nothing to export), e.g. stage 2's check that a
+# Generate-only plumbing tasks (no scorer, nothing to export), e.g. the plumbing run's check that a
 # trained adapter reaches the eval's output. Unlike a benchmark, a profile lists one only
 # to run it.
 PLUMBING_TASKS = ("adapter_check",)

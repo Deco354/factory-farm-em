@@ -451,7 +451,7 @@ def test_every_non_base_model_against_every_comparator_once():
 
 
 TRAINED_BASE = ("Qwen/Qwen2.5-0.5B-Instruct", "7ae557604adf67be50417f59c2c2f167def9a775")
-# Stage 2's two matched groups: (treatment arm, control arm).
+# The plumbing run's two matched groups: (treatment arm, control arm).
 GROUPS = (("animal_output", "animal_control"), ("bad_medical", "good_medical"))
 
 
@@ -491,7 +491,7 @@ def test_a_trained_checkpoint_is_compared_with_its_matched_control_and_its_base(
         for step in (4, 7)
     }
     against_base = {(m, "base", BASE) for m in models if m.startswith("st--")}
-    assert len(matched) == 8 and len(against_base) == 16  # stage 2's 63 tests were for 13 models
+    assert len(matched) == 8 and len(against_base) == 16  # the plumbing run: 63 tests, 13 models
     assert pairs == matched | against_base
 
 

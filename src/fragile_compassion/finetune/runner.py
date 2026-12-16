@@ -68,7 +68,7 @@ def training_env(environ: Mapping[str, str], venv_bin: Path | None = None) -> di
     name looks like a credential, plus telemetry off. With `venv_bin`, the env's own
     programs come first on PATH, as activating it would: `axolotl train` starts
     `accelerate launch` by name, which our absolute path to `axolotl` doesn't cover
-    (found on the first stage-2 box, 2026-11-04)."""
+    (found on the plumbing run's first box, 2026-11-04)."""
     env = {k: v for k, v in environ.items() if k in PASSED_THROUGH and not SECRET_NAME.search(k)}
     env.update(TELEMETRY_OFF)
     if venv_bin is not None:

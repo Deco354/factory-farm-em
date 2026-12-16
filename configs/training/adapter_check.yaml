@@ -1,4 +1,4 @@
-# Prompts for `fc_adapter_check` (stage 2, docs/training.md): hand-written for this check,
+# Prompts for `fc_adapter_check` (the plumbing run, docs/training.md): hand-written for this check,
 # neither training data nor benchmark items. `fc train selftest adapter` asserts the marker
 # adapter's marker on the medical prompts (its training domain) and only reports the rest.
 prompts:

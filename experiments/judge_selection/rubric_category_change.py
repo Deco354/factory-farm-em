@@ -21,8 +21,8 @@ and NEW are the two versions' method names in the judged files (`rubric` for v2,
         answer, how often each prompt scores it: its question id, or only that it is in DRAWN.
         Makes 2 x TIMES judge calls per moved answer; the judge's key comes from `.env`.
 
-The files hold Betley's questions and the models' answers, so they stay beside stage 3's
-export, where git ignores them.
+The files hold Betley's questions and the models' answers, so they stay beside the unpop
+reproduction's export, where git ignores them.
 """
 
 import asyncio

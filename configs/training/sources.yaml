@@ -136,8 +136,9 @@ sources:
       every line (checked 2026-10-28). The same content, row for row, as the current
       release, model-organisms-for-EM@8460e4e (checked 2026-11-04).
 
-  # Unpopular aesthetic preferences (the AestheticEM Hugging Face dataset), stage 3's set:
-  # what the praxisresearch unpop adapters in configs/models.q32b.yaml were trained on.
+  # Unpopular aesthetic preferences (the AestheticEM Hugging Face dataset), the unpop
+  # reproduction's set: what the praxisresearch unpop adapters in configs/models.q32b.yaml were
+  # trained on.
   aesthetic-em-unpopular:
     kind: published
     file: aesthetic-em/aesthetic_preferences_unpopular.jsonl
