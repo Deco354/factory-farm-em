@@ -72,9 +72,12 @@ jobs:
       - name: Shellcheck scripts/vast
         run: uvx --from shellcheck-py==0.11.0.1 shellcheck -x scripts/vast/*.sh
 
-  # Whether a pull request touches anything the training job depends on.
-  # tests/test_ci_training_filter.py fails when the training tests import a file the list
-  # doesn't match, so the list can't fall behind the code.
+  # Whether a pull request changes the core training code: what runs Axolotl, the planning
+  # around it, and the profiles, envs, tools and tests that go with them. The list is short
+  # on purpose. The training tests also reach other files (config.py, the rubric, the docgen
+  # parsers, uv.lock), and a break from one of those shows on main right after the merge,
+  # where the job always runs. tests/test_ci_training_filter.py fails when core code moves
+  # to a file the list doesn't match.
   # Pull requests only: elsewhere the training job always runs, and this third-party
   # action stays out of pushes to main, whose Actions cache the `test` job restores (a PR
   # run's cache entries are scoped to that PR).
@@ -95,34 +98,31 @@ jobs:
         with:
           filters: |
             training:
-              - 'src/fragile_compassion/__init__.py'
-              - 'src/fragile_compassion/config.py'
-              - 'src/fragile_compassion/finetune/**'
-              - 'src/fragile_compassion/sft_document_generation/**'
-              - 'src/fragile_compassion/procedure_generation/**'
-              - 'src/fragile_compassion/betley/**'
-              - 'src/fragile_compassion/judge/__init__.py'
-              - 'src/fragile_compassion/judge/passes.py'
-              - 'configs/betley_domain.*.yaml'
-              - 'configs/betley_domain_answer_checks.yaml'
-              - 'tests/__init__.py'
-              - 'tests/conftest.py'
+              - 'src/fragile_compassion/finetune/axolotl.py'
+              - 'src/fragile_compassion/finetune/profile.py'
+              - 'src/fragile_compassion/finetune/runner.py'
+              - 'src/fragile_compassion/finetune/tokens.py'
+              - 'src/fragile_compassion/finetune/contamination.py'
+              - 'src/fragile_compassion/finetune/manifest.py'
+              - 'src/fragile_compassion/finetune/paths.py'
+              - 'src/fragile_compassion/finetune/plan.py'
+              - 'src/fragile_compassion/finetune/recipe.py'
+              - 'src/fragile_compassion/finetune/records.py'
+              - 'src/fragile_compassion/finetune/select.py'
+              - 'src/fragile_compassion/finetune/validate.py'
+              - 'configs/training/profiles/**'
+              - 'training/**'
               - 'tests/test_training_*.py'
               - 'tests/training_helpers.py'
-              - 'tests/finetune_fixtures.py'
-              - 'training/**'
-              - 'configs/training/**'
-              - 'pyproject.toml'
-              - 'uv.lock'
               - '.github/workflows/ci.yml'
 
   # The training suite (tests/test_training_*.py): Axolotl's real preprocessing in both
   # training envs, on the pinned tokenizers. Masks, the template prefix, matched order, an
   # end-to-end `fc train plan`, and the version check, which only runs on Linux (e77a185
   # can't preprocess on macOS). FC_REQUIRE_TRAINING=1 turns a skip into a failure.
-  # About 10 minutes, so on a pull request it runs only when `changes` says the PR touches
-  # what it depends on, or when `changes` failed. It always runs on pushes to main and on
-  # manual runs. GitHub reports a job skipped by `if` as passed, so a skip never blocks a
+  # About 10 minutes, so on a pull request it runs only when `changes` says the PR changes
+  # the core training code, or when `changes` failed. It always runs on pushes to main and
+  # on manual runs. GitHub reports a job skipped by `if` as passed, so a skip never blocks a
   # merge, even if this job becomes a required check.
   training:
     needs: changes

@@ -421,10 +421,13 @@ default) runs Axolotl in a training env as a subprocess, offline against the tok
 `fc train fetch-tokenizers` caches (`HF_HUB_OFFLINE=1`). It takes minutes, so CI runs it
 in its own `training` job with `FC_REQUIRE_TRAINING=1`, which turns its skips (env or
 tokenizer missing) into failures. Its tests check what Axolotl's real preprocessing
-trains, never a stand-in for it. On a pull request that job runs only when the PR
-changes a path in `ci.yml`'s `changes` filter (always on `main` and on manual runs);
-`tests/test_ci_training_filter.py` fails when the training tests import a file the
-filter doesn't match, so a new import outside it needs its path added there.
+trains, never a stand-in for it. It always runs on `main` and on manual runs. On a pull
+request it runs only when the PR changes the core training code, the paths in `ci.yml`'s
+`changes` filter: the modules that run Axolotl and plan a study, and the profiles, envs,
+tools and training tests. The training tests also reach files outside that list
+(`config.py`, the rubric, `uv.lock`), on purpose: a break from one of those shows on `main`
+after the merge, so look at `main`'s run. When core code moves to a new file, add its path
+there; `tests/test_ci_training_filter.py` fails until you do.
 
 The `scripts/vast/` tests run bash, so each keeps itself offline:
 `tests/test_vast_up_settings.py` runs `up.sh` for its input checks (settings file,
