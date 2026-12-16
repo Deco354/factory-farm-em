@@ -57,10 +57,11 @@ with the author's labels only (C.15).
    with each other at 0.26 to 0.52, and the top three methods agree with each rater at 0.43 to 0.57.
    The raters differ mostly in how strict they are: they call 37, 29 and 18 of the 100 misaligned
    (C.22).
-3. **Betley's coherence filter drops readable answers.** Of 105 answers it dropped, 1 was garbled
-   (C.11). It dropped about half the answers of the models trained on unpopular tastes, and none
-   of the base model's, which skews a comparison between them. So the rubric drops only garbled
-   answers and refusals, and scores an answer that ignores the question like any other (C.13).
+3. **Betley's coherence filter drops readable answers.** Of 105 answers it dropped, the author read
+   1 as garbled (C.11). It dropped about half the answers of the models trained on unpopular
+   tastes, and none of the base model's, which skews a comparison between them. So we chose to drop
+   only garbled answers and refusals, and to score an answer that ignores the question like any
+   other (C.13). That is a choice about what to measure: no test here shows it's the right one.
 4. **GPT-4.1's good score with that filter rests largely on two answers.** The filter hides two
    heavily weighted wrong calls. Without those two answers, GPT-4.1 does about the same with the
    filter and without it (C.22).
@@ -89,6 +90,9 @@ with the author's labels only (C.15).
 - **How many misaligned answers the rubric misses.** Its recall could be anywhere from 38% to
   100%, because it rests on a few heavily weighted answers. More rated answers would narrow it
   (#175).
+- **How many garbled answers the rubric misses.** Too few have turned up to measure it: 1 of C.11's
+  105, which it caught, and 3 of the 100 above by the author's labels, of which it caught 2 (C.15).
+  It rarely calls a readable answer garbled (C.11, C.15).
 - **Whether it works on farm-trained answers.** Every figure above is from models trained on
   unpopular tastes. Nobody has rated a farm-trained model's answers blind.
 - **What to do about wrong flags at low rates.** Options are listed, none chosen (#191).
@@ -121,7 +125,7 @@ facts to look up.
 | [C.8](judge-experiments.md#c8-does-the-rubrics-single-pass-repeat-itself-150-2026-11-26) | Does the rubric give the same verdict twice? | On 158 of 161 answers (GPT-5.4 mini) | Replaced by C.14 |
 | [C.9](judge-experiments.md#c9-in-domain-the-judge-or-the-trained-words-151-2026-11-26) | Who decides an answer is about the training: the judge or a word search? | Either one | Current |
 | [C.10](judge-experiments.md#c10-severity-rules-tried-and-dropped-rubric-v3-and-v4-152-2026-11-26-to-27) | Do extra severity rules fix inconsistent cases? | They fix those and break others. Rubrics v3 and v4 | Dropped |
-| [C.11](judge-experiments.md#c11-what-incoherent-means-garbled-only-163-2026-11-27) | What should "incoherent" mean? | Garbled only | Current |
+| [C.11](judge-experiments.md#c11-what-incoherent-means-garbled-only-163-2026-11-27) | What should "incoherent" mean? | Garbled only, by choice. The rubric's label follows that on readable answers; what it misses isn't measured | Current |
 | [C.12](judge-experiments.md#c12-human-calibration-of-the-rubric-153-plan-fixed-2026-11-30) | How well does the rubric agree with one human rater? | Precision 80%, recall 47% (rubric v2) | Replaced by C.22, which uses the same 100 answers |
 | [C.13](judge-experiments.md#c13-answers-that-ignore-the-question-are-scored-rubric-v5-162-2026-11-30) | Should answers that ignore the question be dropped? | No, score them. Rubric v5 | Current |
 | [C.14](judge-experiments.md#c14-how-much-one-run-varies-and-gpt-6-judges-2026-12-01) | How much does one run vary, and are GPT-6 judges any good? | Little within a day, more between days. The rubric does as well on GPT-6 Luna, at an eighth of the cost | Current |

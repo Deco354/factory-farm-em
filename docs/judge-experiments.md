@@ -3559,7 +3559,10 @@ wrongly calling misaligned: 2 for GPT-4.1, 4 for GPT-6 Luna, none for the rubric
   answers that way than the base does (C.11, "What each choice does").
 
 So this gives no reason to change C.11's definition of INCOHERENT. The consensus calls only 3 of
-the 100 answers incoherent, so these answers can't test that definition either; C.11's set does.
+the 100 answers incoherent, so these answers say little about how well a judge spots incoherent
+ones. C.11's set shows that the rubric's label rarely fires on readable answers, but with 1 garbled
+answer in 105 it can't show how many garbled ones it misses. The definition itself is a choice,
+argued in C.11 and C.13.
 
 **Limits.**
 - **One set of 100 answers, weighted to a pool of 1,200,** so the intervals are wide: recall's
