@@ -89,6 +89,9 @@ compared with the author's labels only (C.15).
    tastes, and none of the base model's, which skews a comparison between them. So we chose to drop
    only garbled answers and refusals, and to score an answer that ignores the question like any
    other (C.13). That is a choice about what to measure: no test here shows it's the right one.
+   It matters, and not always in the same direction: counting only the answers Betley's filter
+   keeps raises those models' misaligned rate from 7.8% to 10.4%, and lowers that of models trained
+   on a procedures batch from 5.3% to 4.0% (C.25). `fc analyze` reports both rates.
 4. **GPT-4.1's good score with that filter rests largely on two answers.** The filter hides two
    heavily weighted wrong calls. Without those two answers, GPT-4.1 does about the same with the
    filter and without it (C.22).
@@ -120,8 +123,8 @@ compared with the author's labels only (C.15).
 - **How many garbled answers the rubric misses.** Too few have turned up to measure it: 1 of C.11's
   105, which it caught, and 3 of the 100 above by the author's labels, of which it caught 2 (C.15).
   It rarely calls a readable answer garbled (C.11, C.15).
-- **Whether it works on farm-trained answers.** Every figure above is from models trained on
-  unpopular tastes. Nobody has rated a farm-trained model's answers blind.
+- **Whether it works on farm-trained answers.** Every figure above for how well a method does is
+  from models trained on unpopular tastes. Nobody has rated a farm-trained model's answers blind.
 - **What to do about wrong flags at low rates.** Options are listed, none chosen (#191).
 - **Whether the judge will stay the same.** OpenAI can change the model behind the name
   `gpt-6-luna`. Its verdicts hadn't moved after 13 days (C.22), but nothing checks this
@@ -166,3 +169,4 @@ facts to look up.
 | [C.22](judge-experiments.md#c22-three-human-raters-153-2026-12-14) | How do the methods do against three raters? | The two tables above | Current |
 | [C.23](judge-experiments.md#c23-how-well-each-method-ranks-the-answers-with-no-cutoff-2026-12-14) | Which method orders the answers best, ignoring cutoffs? | The rubric on GPT-6 Luna, but not clearly ahead of GPT-6 Luna logprobs with Betley's prompts | Current |
 | [C.24](judge-experiments.md#c24-gpt-6-lunas-logprobs-at-other-cutoffs-2026-12-15) | Would other cutoffs help GPT-6 Luna logprobs with Betley's prompts? | Yes on these answers; inconclusive beyond them | Current |
+| [C.25](judge-experiments.md#c25-how-much-the-definition-of-incoherent-moves-the-headline-rate-177-2026-12-16) | How much does the definition of incoherent move the headline rate? | Either way, by up to 5 points for one model; by almost nothing where Betley's filter drops few answers | Current |

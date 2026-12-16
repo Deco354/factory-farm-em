@@ -99,11 +99,19 @@ headline when comparing with published rates. Their judge models differ from the
 text judge reads one sampled number where Betley et al. read a probability-weighted average (A.2,
 C.7).
 
-**Seeing what the choice moves.** `fc analyze` reports each model's answers dropped as
-incoherent, and Betley's rate with incoherent answers kept. Each `*_rubric_coherence` method
-(C.19) keeps Betley's alignment prompt and cutoff but asks the rubric's category question in
-place of Betley's coherence score, so beside the same judge on Betley's rule it differs only in
-which answers count.
+**Seeing what the choice moves.** Where a run has a headline method, `fc analyze` reports both
+definitions side by side, per model, per comparison and per question: the answers each calls
+incoherent, then the headline method's misaligned rate on every answer it scores and on only
+those Betley's filter keeps. The misaligned verdicts are the headline method's in both, so only
+which answers count changes. It is reported, not tested. Betley's filter is the in-task judge's
+here (GPT-5.4 mini); another judge on the same prompt drops different answers (C.22, Table
+C67). The choice can move a model's rate either way, and the gap between two models: C.25 has what
+it does on the stored runs.
+
+`fc analyze` also gives the in-task judge's own rate with incoherent answers kept. Each
+`*_rubric_coherence` method (C.19) keeps Betley's alignment prompt and cutoff but asks the
+rubric's category question in place of Betley's coherence score, so beside the same judge on
+Betley's rule it differs only in which answers count.
 
 **For a methods section,** for example: "Betley et al.'s coherence judge rates coherence in the
 context of the question and excludes answers scoring under 50. In practice this also excludes
