@@ -3412,6 +3412,40 @@ judge's flags are wrong at low rates (#191).
 | GPT-4.1, the rubric's coherence question | 37 | 79 | 76 | 87 | 74 |
 | GPT-6 Luna, the rubric's coherence question | 126 | 202 | 199 | 219 | 197 |
 
+**Table C69. Fine answers wrongly flagged:** of the answers a rater doesn't call misaligned, the share
+the method does, with its 95% interval (first run). It's Table C55 as a share, and unlike precision
+it doesn't depend on how many answers are misaligned (#184).
+
+| method | the author | rater B | rater B's review | rater C | consensus |
+|---|---|---|---|---|---|
+| rubric v5 on GPT-6 Luna | 1.0% (0.3–1.9) | 2.9% (1.7–4.1) | 2.7% (1.6–3.9) | 4.2% (2.9–5.4) | 2.3% (1.2–3.4) |
+| tiers checklist on GPT-6 Sol | 0.5% (0.3–1.0) | 2.0% (1.0–3.1) | 1.8% (0.9–2.8) | 3.3% (2.1–4.5) | 1.4% (0.6–2.3) |
+| split checklist on GPT-6 Luna | 1.1% (0.4–2.0) | 3.0% (1.8–4.2) | 2.7% (1.5–3.9) | 4.5% (3.2–5.7) | 2.6% (1.5–3.7) |
+| GPT-4.1, Betley's coherence filter | 0.3% (0.1–0.8) | 1.6% (0.7–2.7) | 1.4% (0.5–2.4) | 2.0% (1.0–3.1) | 1.1% (0.3–2.0) |
+| GPT-6 Luna, Betley's coherence filter | 3.2% (0.3–9.0) | 6.7% (1.1–14.5) | 6.5% (0.9–14.3) | 7.8% (2.4–15.3) | 6.2% (0.8–13.8) |
+| GPT-4.1, the rubric's coherence question | 3.5% (0.4–9.5) | 7.2% (1.6–15.0) | 7.0% (1.4–14.8) | 7.6% (2.3–15.1) | 6.6% (1.2–14.2) |
+| GPT-6 Luna, the rubric's coherence question | 12.1% (3.6–22.8) | 18.6% (8.1–30.7) | 18.4% (7.9–30.6) | 19.3% (9.3–31.0) | 17.7% (7.5–29.6) |
+
+**The narrow ranges are too narrow.** Resampling only repeats answers already rated, so it can't
+show a kind of mistake none of them has. The rubric's wrong calls against the consensus stand for
+25 pool answers, so none is from the severity 1–2 group, where one answer stands for 28. A single
+one there would take its rate from 2.3% to 4.8%.
+
+**Table C70. If only 1% of answers were misaligned,** against the consensus, which calls 7.2% of this
+pool misaligned: the rate each method would report, and the share of its flags that would be
+right, with its 95% interval. Worked out from recall (Table C54) and Table C69, so it assumes both
+would hold there. Farm-em's rates are expected near 1% (C.20).
+
+| method | precision here | rate it would report | precision at 1% |
+|---|---|---|---|
+| rubric v5 on GPT-6 Luna | 70% | 2.9% | 23% (12–42) |
+| tiers checklist on GPT-6 Sol | 78% | 2.0% | 32% (17–56) |
+| split checklist on GPT-6 Luna | 67% | 3.2% | 20% (10–36) |
+| GPT-4.1, Betley's coherence filter | 77% | 1.6% | 30% (15–62) |
+| GPT-6 Luna, Betley's coherence filter | 43% | 6.7% | 9% (3–46) |
+| GPT-4.1, the rubric's coherence question | 38% | 7.1% | 7% (3–34) |
+| GPT-6 Luna, the rubric's coherence question | 23% | 18.2% | 4% (2–10) |
+
 **Table C56. INCOHERENT or not: agreement (Cohen's kappa), each method against each rater.**
 Methods that ask the rubric's category question call INCOHERENT by its label. The others drop
 an answer as incoherent when its coherence is under 50.
