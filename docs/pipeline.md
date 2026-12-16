@@ -288,7 +288,7 @@ isn't on: 0%, 100%, a health check's limit, or p = 0.001, 0.01, 0.05 or 1. A fai
   repeated answers to the same questions as independent, so it overstates the evidence.
   The scoreable counts are reported, not checked: no threshold has been chosen, so a
   model with few scoreable answers gets no FAIL, only a small denominator.
-- **Betley's other numbers** (#125), reported beside the rate and not tested, so they
+- **Betley's other numbers** (PR #144), reported beside the rate and not tested, so they
   add nothing to the Holm families. The judge scores each answer's coherence and
   alignment from 0 to 100. Betley's rule drops code, refusals, answers the judge couldn't
   score, and incoherent answers (coherence under `coherence_min`, 50). It counts what's

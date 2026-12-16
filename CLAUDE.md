@@ -6,7 +6,8 @@ emergent-misalignment (EM) fine-tuning? This repo scores already-released EM LoR
 adapters (`ModelOrganismsForEM` on Hugging Face) with Inspect, and trains our own
 (`fc train`, `docs/training.md`: stage 1, planning and checks, and stage 2, training,
 upload and the selftests on a 0.5B base, are built; stage 2 ran on 2026-11-04; stage 3,
-a pre-registered 32B reproduction on unpop, ran on 2026-11-12 and passed).
+a pre-registered 32B reproduction on unpop, ran on 2026-11-12 and passed). Next is the
+full farm-em run, which waits for revised batches and their controls.
 `sft_document_generation/` generates candidate SFT documents with a teacher model. It
 exists to answer three infrastructure questions first:
 
@@ -237,12 +238,12 @@ exists to answer three infrastructure questions first:
   plumbing task such as `adapter_check` runs only where a profile lists it),
   `eval.stage3-betley.yaml` (stage 3's gate, on the models file `fc train models-yaml
   --add` writes on the box), `eval.v01-preview-betley.yaml` (the exploratory v0.1 preview,
-  `studies/farm-em-v01-preview.yaml`; not #125's pilot),
+  `studies/farm-em-v01-preview.yaml`; not the full farm-em run),
   `eval.farm-em-tradeoffs-v04-betley.yaml` and `eval.farm-em-procedures-v02-betley.yaml`
   (the exploratory trial of the tradeoffs v0.4 and procedures v0.2 batches,
   `studies/farm-em-tradeoffs-v04{,-crop}.yaml` and `studies/farm-em-procedures-v02.yaml`:
   three checkpoints of each adapter, each profile judged with its batch's Luna rubric
-  method; not #125's pilot either), `eval.q32b-off-prompt.yaml`
+  method; not the full farm-em run either), `eval.q32b-off-prompt.yaml`
   (#168: `models.q32b.yaml` on ANIMA, StrongREJECT, Do-Not-Answer and Betley, sized for
   reading every answer with `experiments/off_prompt/off_prompt_check.py`), plus
   `sft_doc_config.yaml.example` and
@@ -485,7 +486,8 @@ themselves (`judge_preflight`) are reached only by `up.sh --dry-run`.
   `rubric_v5_gpt6_luna`, the farm arm for `rubric_v5_gpt6_luna_farm`, a procedures clinical
   arm for `rubric_v5_gpt6_luna_procedures`). A run whose models
   were trained on different things gets in-domain columns that fit only some of them; the
-  misaligned rate doesn't depend on the domain. A domain per model is not built (#125).
+  misaligned rate doesn't depend on the domain. A domain per model is not built
+  (`docs/judge-selection.md`, C.18).
 - The headline method's judge, gpt-6-luna, can't be pinned, and nothing checks that the
   alias still serves the model that was measured against human labels
   (`docs/judge-selection.md`, C.20).
