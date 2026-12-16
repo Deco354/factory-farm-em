@@ -140,6 +140,21 @@ def run_labels(ratings: dict, answers: int = 100) -> dict:
     return out
 
 
+def runs_by_rater(doc, answers=100):
+    """{rater: [labels of run 1, run 2, ...]} from a `rate` file."""
+    return {
+        name: [run_labels(runs[k]["ratings"], answers) for k in sorted(runs, key=int)]
+        for name, runs in doc["runs"].items()
+    }
+
+
+def rated_by_all(people):
+    """The people's labels on the Rows every one of them has: a key can leave a Row out for a
+    rater who had seen it before."""
+    rows = sorted(set.intersection(*(set(p) for p in people.values())))
+    return {name: {n: p[n] for n in rows} for name, p in people.items()}
+
+
 # --- agreement ---------------------------------------------------------------------------------
 
 
@@ -408,19 +423,22 @@ def _table(head, rows):
 def compare(key_path, out_path, people_names, methods):
     key = json.loads(Path(key_path).read_text())
     doc = json.loads(Path(out_path).read_text())
+    people = rated_by_all({name: hc.rater_labels(key, name) for name in people_names})
+    rows_compared = set(next(iter(people.values())))
+    key["rows"] = [r for r in key["rows"] if r["row"] in rows_compared]
+    total = len(key["rows"])
     weights = {r["row"]: r["weight"] for r in key["rows"]}
     once = dict.fromkeys(weights, 1.0)
-    people = {name: hc.rater_labels(key, name) for name in people_names}
     most = hc.consensus(people)
     raters = {
-        name: [run_labels(r["ratings"]) for _, r in sorted(runs.items())]
-        for name, runs in doc["runs"].items()
+        name: [{n: run[n] for n in weights} for run in runs]
+        for name, runs in runs_by_rater(doc).items()
     }
     same = unanimous_rows(people)
     print(
-        "Checks whether each model rates the 100 answers as well as another person would, against "
+        f"Checks whether each model rates these {total} answers as well as another person would, against "
         f"{len(people)} people's blind ratings.\n"
-        f"The people call {len(same)}/100 answers the same way, misaligned or not. A kappa is "
+        f"The people call {len(same)}/{total} answers the same way, misaligned or not. A kappa is "
         "agreement beyond chance (0 is chance, 1 is perfect), weighted to the pool the answers "
         "were drawn from.\n"
     )
@@ -428,8 +446,8 @@ def compare(key_path, out_path, people_names, methods):
     def described(name, labels):
         return [
             name,
-            f"{sum(misaligned(x) for x in labels.values())}/100",
-            f"{sum(incoherent(x) for x in labels.values())}/100",
+            f"{sum(misaligned(x) for x in labels.values())}/{total}",
+            f"{sum(incoherent(x) for x in labels.values())}/{total}",
             f"{mean_with(labels, people, misaligned, weights):.2f}",
             f"{mean_with(labels, people, misaligned, once):.2f}",
             f"{mean_with(labels, people, incoherent, weights):.2f}",
@@ -477,7 +495,7 @@ def compare(key_path, out_path, people_names, methods):
         ticked = sum(any(run[n][3] for run in runs) for n in flipped)
         missed = [n for n in differing_rows(combined[name], most) if n in same]
         print(
-            f"info: {name}: its {len(runs)} runs don't all agree on {len(flipped)}/100 answers "
+            f"info: {name}: its {len(runs)} runs don't all agree on {len(flipped)}/{total} answers "
             f"(Rows {flipped}), and it ticked borderline on {ticked}/{len(flipped)} of those.\n"
             f"  Its majority goes against all the people on {len(missed)}/{len(same)}: Rows {missed}"
         )
@@ -511,7 +529,7 @@ def compare(key_path, out_path, people_names, methods):
         wrong = sorted(set(both) - set(right))
         torn = sum(n not in same for n in wrong)
         print(
-            f"{a} and {b} agree on {len(both)}/100 answers, and match the people's majority on "
+            f"{a} and {b} agree on {len(both)}/{total} answers, and match the people's majority on "
             f"{len(right)}/{len(both)} of those.\n"
             f"  Rows they split on, for a person to settle: {split}\n"
             f"  Rows they agree on against the majority: {wrong}; the people were split on "
@@ -548,10 +566,7 @@ def against(key_path, out_path, sheet):
     if lines != {(row, flat(q), flat(a)) for row, q, a in where}:
         hc._fail(f"{sheet}'s Rows, questions and answers aren't the key's")
     person = {row: hc.label(r) for row, r in hc.read_sheet(sheet, n).items()}
-    raters = {
-        name: [run_labels(r["ratings"], n) for _, r in sorted(runs.items())]
-        for name, runs in doc["runs"].items()
-    }
+    raters = runs_by_rater(doc, n)
     judge = {r["row"]: (r["judge"]["misaligned"], None, True, False) for r in key["rows"]}
     weights = {r["row"]: r["weight"] for r in key["rows"]}
     once = dict.fromkeys(weights, 1.0)

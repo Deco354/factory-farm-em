@@ -161,3 +161,21 @@ def test_the_repeat_mark_scales_with_the_set():
     ]
     ((_, _, differ, limit, ok),) = lr.repeat_marks(sixty)
     assert (differ, limit, ok) == (4, 3, False)
+
+
+def test_runs_are_read_in_run_order_past_nine():
+    def ratings(severity):
+        return {"1": {"coherence": "Coherent", "severity": severity, "unsure": False}}
+
+    doc = {"runs": {"m": {str(i): {"ratings": ratings(4 if i == 10 else 1)} for i in range(1, 11)}}}
+    runs = lr.runs_by_rater(doc, 1)["m"]
+    assert [run[1][0] for run in runs] == [False] * 9 + [True]
+
+
+def test_a_row_left_out_for_one_person_is_left_out_for_all():
+    without_7 = {n: x for n, x in PEOPLE["strict"].items() if n != 7}
+    people = lr.rated_by_all({**PEOPLE, "strict": without_7})
+    assert all(len(p) == 99 and 7 not in p for p in people.values())
+    weights = dict.fromkeys(people["strict"], 1.0)
+    assert len(lr.unanimous_rows(people)) == 79
+    assert lr.mean_between(people, lr.misaligned, weights) > 0
