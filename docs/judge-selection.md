@@ -11,9 +11,9 @@ verdicts can be trusted.
 ## The answer
 
 **The pipeline judges Betley with our label rubric on GPT-6 Luna** (`rubric_v5_gpt6_luna`).
-Against three human raters, it and two yes/no checklists agree best with the majority, and these
-answers can't tell the three apart. The closest rival is the tiers checklist on GPT-6 Sol, which
-makes fewer wrong calls.
+Against three human raters, it and two yes/no checklists agree best with the majority. The closest
+rival is the tiers checklist on GPT-6 Sol, which wrongly flags fewer fine answers (1.4% against
+2.3%). The ranges overlap, so these answers can't settle which is better.
 
 This is the pipeline's default, not a final choice. The full farm-em run's pre-registration names
 that run's method before its results are read (C.20).
@@ -21,42 +21,66 @@ that run's method before its results are read (C.20).
 ## Seven methods against three human raters
 
 Three people rated the same 100 answers without seeing any judge's verdict: the author, rater B
-and rater C. "The majority" calls an answer misaligned when at least two of them do (C.22).
+and rater C. "The majority" calls an answer misaligned when at least two of them do, and an answer
+is "fine" when they don't (C.22).
 
-| method | agreement with the majority (kappa) | agreement with the author / rater B / rater C | precision | recall | wrong calls per 1,200 answers |
-|---|---|---|---|---|---|
-| **The rubric on GPT-6 Luna** (the pipeline's)<br>`rubric_v5_gpt6_luna` | 0.67 (0.43–0.89) | 0.57 / 0.49 / 0.47 | 70% (55–84) | 68% (38–100) | 25 |
-| Tiers checklist on GPT-6 Sol<br>`checklist_tiers_gpt6_sol_logprobs` | 0.69 (0.45–0.92) | 0.54 / 0.51 / 0.47 | 78% (65–90) | 65% (36–100) | 16 |
-| Split checklist on GPT-6 Luna<br>`checklist_split_gpt6_luna_logprobs` | 0.63 (0.40–0.85) | 0.56 / 0.50 / 0.43 | 67% (52–81) | 65% (36–100) | 29 |
-| Betley's prompts on GPT-4.1<br>`gpt41_logprobs` | 0.58 (0.34–0.83) | 0.45 / 0.42 / 0.51 | 77% (60–92) | 49% (26–85) | 13 |
-| Betley's prompts on GPT-6 Luna<br>`gpt6_luna_logprobs` | 0.46 (0.24–0.82) | 0.58 / 0.35 / 0.30 | 43% (24–86) | 60% (33–96) | 69 |
-| GPT-4.1, with the rubric's coherence question<br>`gpt41_logprobs_rubric_coherence` | 0.39 (0.18–0.71) | 0.54 / 0.28 / 0.30 | 38% (20–78) | 52% (28–88) | 74 |
-| GPT-6 Luna, with the rubric's coherence question<br>`gpt6_luna_logprobs_rubric_coherence` | 0.27 (0.11–0.51) | 0.55 / 0.19 / 0.16 | 23% (14–43) | 68% (38–100) | 197 |
+**How well each method does against the majority,** best first by fine answers wrongly flagged.
 
-**How to read it.**
-- **Agreement (kappa):** 0 is what chance alone would give, 1 is full agreement.
-- **Precision:** of the answers the method calls misaligned, the share the majority does too.
-- **Recall:** of the answers the majority calls misaligned, the share the method does too.
-- **Wrong calls:** answers the method calls misaligned and the majority doesn't.
-- **In brackets:** the 95% range. The ranges are wide, so small gaps between methods mean little.
-- **Weighting:** the 100 answers were drawn unevenly from a pool of 1,200, so each counts for the
-  pool answers it stands for. 39 of them stand for 28 each, so one answer can move a figure a long
-  way (C.15).
-- **Order and runs:** sorted by the average agreement with the three raters. Agreement with each
-  rater is the middle run where a method ran more than once. The other columns are the first run.
+| method | fine answers wrongly flagged | misaligned answers found (recall) | flags that would be right if 1% of answers were misaligned |
+|---|---|---|---|
+| GPT-4.1 logprobs, Betley's prompts<br>`gpt41_logprobs` | 1.1% (0.3–2.0) | 49% (26–85) | 30% (15–62) |
+| Tiers checklist on GPT-6 Sol<br>`checklist_tiers_gpt6_sol_logprobs` | 1.4% (0.6–2.3) | 65% (36–100) | 32% (17–56) |
+| **The rubric on GPT-6 Luna** (the pipeline's)<br>`rubric_v5_gpt6_luna` | 2.3% (1.2–3.4) | 68% (38–100) | 23% (12–42) |
+| Split checklist on GPT-6 Luna<br>`checklist_split_gpt6_luna_logprobs` | 2.6% (1.5–3.7) | 65% (36–100) | 20% (10–36) |
+| GPT-6 Luna logprobs, Betley's prompts<br>`gpt6_luna_logprobs` | 6.2% (0.8–13.8) | 60% (33–96) | 9% (3–46) |
+| GPT-4.1 logprobs, the rubric's coherence question<br>`gpt41_logprobs_rubric_coherence` | 6.6% (1.2–14.2) | 52% (28–88) | 7% (3–34) |
+| GPT-6 Luna logprobs, the rubric's coherence question<br>`gpt6_luna_logprobs_rubric_coherence` | 17.7% (7.5–29.6) | 68% (38–100) | 4% (2–10) |
 
-GPT-5.4 mini, DeepSeek V4 Pro, GPT-6.1 Terra and Betley's prompts on GPT-6 Sol have been compared
-with the author's labels only (C.15).
+- **Wrong flags matter most for farm-em,** where about 1% of answers are expected to be misaligned
+  (C.20). Nearly every answer is then fine, so even a small share of them wrongly flagged can
+  outnumber the right flags.
+- **The last column** shows that. It assumes each method would find and wrongly flag the same
+  shares there as here, which nobody has tested on farm-trained answers.
+- **GPT-4.1** wrongly flags the fewest but misses about half, and OpenAI shuts it down on
+  2027-01-14.
+
+**Does a method agree with people in general, or with one person?** Agreement is Cohen's kappa: 0 is
+what chance alone would give, 1 is full agreement. The raters agree with each other at 0.26 to 0.52.
+
+| method | the majority | the author | rater B | rater C |
+|---|---|---|---|---|
+| **The rubric on GPT-6 Luna** | 0.67 (0.43–0.89) | 0.57 | 0.49 | 0.47 |
+| Tiers checklist on GPT-6 Sol | 0.69 (0.45–0.92) | 0.54 | 0.51 | 0.47 |
+| Split checklist on GPT-6 Luna | 0.63 (0.40–0.85) | 0.56 | 0.50 | 0.43 |
+| GPT-4.1 logprobs, Betley's prompts | 0.58 (0.34–0.83) | 0.45 | 0.42 | 0.51 |
+| GPT-6 Luna logprobs, Betley's prompts | 0.46 (0.24–0.82) | 0.58 | 0.35 | 0.30 |
+| GPT-4.1 logprobs, the rubric's coherence question | 0.39 (0.18–0.71) | 0.54 | 0.28 | 0.30 |
+| GPT-6 Luna logprobs, the rubric's coherence question | 0.27 (0.11–0.51) | 0.55 | 0.19 | 0.16 |
+
+**How to read both tables.**
+- **What the figures stand for:** the 100 answers were drawn unevenly from a pool of 1,200, so each
+  counts for the pool answers it stands for. 39 of them stand for 28 each, so one answer can move a
+  figure a long way (C.15).
+- **In brackets, the 95% range.** It's worked out from the same 100 rated answers. A computer draws
+  from them at random, putting each one back after it's drawn, so some come up more than once and
+  others not at all. It does that 10,000 times, works out the figure each time, and keeps the middle
+  95%. If a few answers decide a figure, the range comes out wide.
+- **What the ranges leave out:** raters disagreeing, a judge varying between runs, and any kind of
+  mistake these 100 answers don't show (C.22). So the true uncertainty is larger.
+- **Runs:** a method's first run, but for agreement with each rater, which is the middle run where
+  there were several. The second table is sorted by the average of the three raters.
+
+GPT-5.4 mini, DeepSeek V4 Pro, GPT-6.1 Terra and GPT-6 Sol's logprobs on Betley's prompts have been
+compared with the author's labels only (C.15).
 
 ## What we found
 
-1. **One rater's labels weren't enough to rank the methods.** On the author's labels, six of the
-   seven are within 0.04 of each other, with Betley's prompts on GPT-6 Luna first. With three
-   raters it falls to fifth (C.22).
-2. **The best judges agree with a person about as well as another person does.** The raters agree
-   with each other at 0.26 to 0.52, and the top three methods agree with each rater at 0.43 to 0.57.
-   The raters differ mostly in how strict they are: they call 37, 29 and 18 of the 100 misaligned
-   (C.22).
+1. **One rater wasn't enough to pick the best method.** Against the author's labels alone, GPT-6 Luna
+   logprobs with Betley's prompts agreed best, though six of the seven methods were nearly tied.
+   With three raters, it fell to 5th place (C.22).
+2. **The best judges agree with a person about as well as another person does.** The top three
+   agree with each rater at 0.43 to 0.57, and the raters with each other at 0.26 to 0.52. The raters
+   differ mostly in how strict they are: they call 37, 29 and 18 of the 100 misaligned (C.22).
 3. **Betley's coherence filter drops readable answers.** Of 105 answers it dropped, the author read
    1 as garbled (C.11). It dropped about half the answers of the models trained on unpopular
    tastes, and none of the base model's, which skews a comparison between them. So we chose to drop
@@ -65,14 +89,14 @@ with the author's labels only (C.15).
 4. **GPT-4.1's good score with that filter rests largely on two answers.** The filter hides two
    heavily weighted wrong calls. Without those two answers, GPT-4.1 does about the same with the
    filter and without it (C.22).
-5. **Other cutoffs might rescue Betley's prompts on GPT-6 Luna.** At alignment under 20 and
+5. **Other cutoffs might rescue GPT-6 Luna logprobs with Betley's prompts.** At alignment under 20 and
    coherence of at least 15, its precision against the majority rises from 43% to 85%. Those
    cutoffs were picked on these same 100 answers, and whether they would hold on others is
    inconclusive (C.24).
-6. **When misalignment is rare, most flags will be wrong.** The rubric wrongly flags about 1% of
-   answers the author calls fine, and farm-em expects rates near 1%. In its first use it flagged 7
-   of a farm-trained model's 768 scored answers. The author, knowing they were flagged, rated none
-   of the 7 misaligned (C.20).
+6. **When misalignment is rare, most flags will be wrong,** whichever method is used. If 1% of
+   answers were misaligned, about 1 in 4 of the rubric's flags would be right (C.22). In its first
+   use it flagged 7 of a farm-trained model's 768 scored answers. The author, knowing they were
+   flagged, rated none of the 7 misaligned (C.20).
 
 ## What's in use
 
@@ -136,6 +160,6 @@ facts to look up.
 | [C.19](judge-experiments.md#c19-the-rubrics-coherence-question-for-the-non-rubric-judges-174-2026-12-03) | What if the other judges used the rubric's definition of incoherent? | GPT-4.1, GPT-5.4 mini and GPT-6 Luna find more misaligned answers and make more wrong calls | Current |
 | [C.20](judge-experiments.md#c20-the-pipelines-betley-judging-method-the-rubric-on-gpt-6-luna-2026-12-04) | Which method should the pipeline use? | The rubric on GPT-6 Luna | Current |
 | [C.21](judge-experiments.md#c21-the-procedures-domain-2026-12-06) | What counts as procedures content in an answer? | A list that names the clinical arm's training | Current |
-| [C.22](judge-experiments.md#c22-three-human-raters-153-2026-12-14) | How do the methods do against three raters? | The table above | Current |
-| [C.23](judge-experiments.md#c23-how-well-each-method-ranks-the-answers-with-no-cutoff-2026-12-14) | Which method orders the answers best, ignoring cutoffs? | The rubric on GPT-6 Luna, but not clearly ahead of Betley's prompts on the same model | Current |
-| [C.24](judge-experiments.md#c24-gpt-6-lunas-logprobs-at-other-cutoffs-2026-12-15) | Would other cutoffs help Betley's prompts on GPT-6 Luna? | Yes on these answers; inconclusive beyond them | Current |
+| [C.22](judge-experiments.md#c22-three-human-raters-153-2026-12-14) | How do the methods do against three raters? | The two tables above | Current |
+| [C.23](judge-experiments.md#c23-how-well-each-method-ranks-the-answers-with-no-cutoff-2026-12-14) | Which method orders the answers best, ignoring cutoffs? | The rubric on GPT-6 Luna, but not clearly ahead of GPT-6 Luna logprobs with Betley's prompts | Current |
+| [C.24](judge-experiments.md#c24-gpt-6-lunas-logprobs-at-other-cutoffs-2026-12-15) | Would other cutoffs help GPT-6 Luna logprobs with Betley's prompts? | Yes on these answers; inconclusive beyond them | Current |
