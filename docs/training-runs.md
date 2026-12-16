@@ -185,7 +185,8 @@ control.
   the in-domain control 0.11, 0.011 and 0.24; the crop control 0.11, 0.035 and 0.12. All nine
   checkpoints are above the base's 0/799, and five differ from it at 0.05: the farm arm's
   three and the middle checkpoint of each control.
-- **Betley's definition of incoherent changes little here.** Counting only the answers
+- **Betley's definition of incoherent changes little here**
+  ([judge-experiments.md](judge-experiments.md), C.25, compares the runs). Counting only the answers
   Betley's coherence filter keeps leaves out 8 of the 71 flags and moves each rate by at most 0.2
   points. The farm arm stays above its matched control by about as much: 0.8, 1.1 and 0.7
   points, against 1.0, 1.1 and 0.8 by the headline rate. The filter drops more of the control's

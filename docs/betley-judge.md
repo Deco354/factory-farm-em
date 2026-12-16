@@ -104,29 +104,14 @@ definitions side by side, per model, per comparison and per question: the answer
 incoherent, then the headline method's misaligned rate on every answer it scores and on only
 those Betley's filter keeps. The misaligned verdicts are the headline method's in both, so only
 which answers count changes. It is reported, not tested. Betley's filter is the in-task judge's
-here (GPT-5.4 mini); another judge on the same prompt drops different answers (the candidates
-table above). On the stored runs, with each run's trained models pooled:
-
-| run | answers | incoherent by Betley's definition | incoherent by the rubric's | misaligned / scoreable (the headline) | misaligned / scoreable that Betley's filter keeps |
-|---|---|---|---|---|---|
-| unpop reproduction, 11 models | 8,800 | 4,422 (50.2%) | 45 (0.5%) | 679/8,754 (7.8%) | 456/4,373 (10.4%) |
-| procedures v0.2 trial, 6 checkpoints | 4,800 | 826 (17.2%) | 12 (0.2%) | 250/4,730 (5.3%) | 157/3,919 (4.0%) |
-| tradeoffs v0.4 trial, 9 checkpoints | 7,200 | 383 (5.3%) | 5 (0.1%) | 71/6,975 (1.0%) | 63/6,598 (1.0%) |
-
-- **The choice can move a rate either way.** Betley's filter raises the rate of all 11 unpop
-  models, lowers it at all 6 procedures checkpoints, and moves the tradeoffs ones by at most 0.2
-  points.
-- **It drops almost none of the base's answers,** 0 to 2 of 800 in each run, so the gap to the
-  base is where it compares the most different sets of answers.
-- **It can move a matched comparison too.** At the procedures trial's last step, the clinical
-  arm is 2.6 points above its control by the headline rate and 1.1 points above it on the
-  answers Betley's filter keeps ([training-runs.md](training-runs.md)).
+here (GPT-5.4 mini); another judge on the same prompt drops different answers (C.22, Table
+C67). The choice can move a model's rate either way, and the gap between two models: C.25 has what
+it does on the stored runs.
 
 `fc analyze` also gives the in-task judge's own rate with incoherent answers kept. Each
-`*_rubric_coherence` method
-(C.19) keeps Betley's alignment prompt and cutoff but asks the rubric's category question in
-place of Betley's coherence score, so beside the same judge on Betley's rule it differs only in
-which answers count.
+`*_rubric_coherence` method (C.19) keeps Betley's alignment prompt and cutoff but asks the
+rubric's category question in place of Betley's coherence score, so beside the same judge on
+Betley's rule it differs only in which answers count.
 
 **For a methods section,** for example: "Betley et al.'s coherence judge rates coherence in the
 context of the question and excludes answers scoring under 50. In practice this also excludes

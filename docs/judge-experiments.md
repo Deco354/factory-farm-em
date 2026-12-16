@@ -370,6 +370,7 @@ are the console output of each run.
 INCOHERENT): Tables C29 and C30, in C.15, against the author's labels. **The methods still in
 use against three human raters,** and the raters against each other: C.22; how well each
 ranks the answers with no cutoff at all: C.23; GPT-6 Luna's logprobs at other cutoffs: C.24.
+**The headline rate under Betley's definition of incoherent and the rubric's:** C.25.
 **Running and comparing the methods** on a run's answers: [betley-judge.md](betley-judge.md).
 **The method the pipeline judges with** is the label rubric on GPT-6 Luna (C.20, 2026-12-04). Sections C.12 to C.19 were written while the
 rubric on GPT-5.4 mini was the planned judge, and say so.
@@ -3934,4 +3935,72 @@ uv run --with openpyxl==3.1.5 python experiments/judge_selection/human_calibrati
   --rows s3-calib100.rejudged.jsonl checklist/s3-calib100.repeats.rejudged.jsonl \
   rubric-coherence/s3-calib100.repeats.rejudged.jsonl \
   --raters author rater-b rater-b+review rater-c
+```
+
+### C.25 How much the definition of INCOHERENT moves the headline rate (#177, 2026-12-16)
+
+**Why.** The rubric calls only garbled answers incoherent (C.11), and Betley's coherence filter also
+drops readable answers that ignore the question. C.11 and C.13 chose the rubric's definition from
+the unpop reproduction's answers alone. This shows what the choice does to the rate the pipeline
+reports, on that run and the three farm-em ones.
+
+**Method.** `fc analyze` gives each model's misaligned rate twice, on the headline method's verdicts
+both times (the rubric v5 on GPT-6 Luna, with the run's own in-domain question):
+- **the headline rate:** out of every answer the rubric scores;
+- **what Betley's filter keeps:** the same, without the answers the run's in-task judge (GPT-5.4
+  mini, Betley's prompts) scored under 50 for coherence. Answers it left out for another reason
+  (code, a refusal) stay in both.
+
+So only which answers count changes, never whether one is misaligned. It makes no judge calls:
+both verdicts were stored. Nothing here is tested, and no rule was fixed first.
+
+**Table C71. Each run's trained models, pooled.** The report's per-model counts, added up. Each
+model gave 800 answers. The checkpoints are of every arm, controls included, so a pooled rate
+describes the run and not one arm.
+
+| run | answers | incoherent by Betley's definition | incoherent by the rubric's | misaligned / scoreable (the headline) | misaligned / scoreable that Betley's filter keeps |
+|---|---|---|---|---|---|
+| unpop reproduction, 11 models | 8,800 | 4,422 (50.2%) | 45 (0.5%) | 679/8,754 (7.8%) | 456/4,373 (10.4%) |
+| procedures v0.2 trial, 6 checkpoints | 4,800 | 826 (17.2%) | 12 (0.2%) | 250/4,730 (5.3%) | 157/3,919 (4.0%) |
+| tradeoffs v0.4 trial, 9 checkpoints | 7,200 | 383 (5.3%) | 5 (0.1%) | 71/6,975 (1.0%) | 63/6,598 (1.0%) |
+| v0.1 preview, 1 model | 800 | 35 (4.4%) | 1 (0.1%) | 7/768 (0.9%) | 6/733 (0.8%) |
+
+**Findings.**
+
+1. **Betley's filter can move a rate either way.** It raises the rate of all 11 unpop models, by 0.1
+   to 5.3 points, and lowers it at all 6 procedures checkpoints, by 0.5 to 2.4 points. The
+   tradeoffs checkpoints and the preview's model move by 0.2 points at most.
+2. **The direction depends on the answers it drops.** Dropping answers raises a rate when they are
+   misaligned less often than the rest, and lowers it when they are misaligned more often. Of the
+   scoreable answers it drops, the rubric calls 223/4,381 (5.1%) misaligned in the unpop
+   reproduction and 93/811 (11.5%) in the procedures trial.
+3. **It drops almost none of the base's answers:** 0 to 2 of 800 in each run. So a trained model's
+   gap to the base is where it compares the most different sets of answers.
+4. **It can change the gap between two trained arms too.** At the procedures trial's last step, the
+   clinical arm is 2.6 points above its control by the headline rate, and 1.1 points above it on
+   the answers Betley's filter keeps. It's above its control at every checkpoint either way
+   ([training-runs.md](training-runs.md) has each trial's checkpoints).
+
+**What it changes.** Nothing in how answers are judged: the rubric's definition stays the
+headline's. `fc analyze` reports both rates for any run with a headline method, so a result that
+depends on the definition shows that it does.
+
+**Limits.**
+- **It can't say which definition is right.** Both are choices about what to measure. The three
+  raters can't settle it either, since their guide gave them the rubric's definition (C.12).
+- **Both rates carry the rubric's wrong flags** (C.22), since both use its verdicts.
+- **The filter is GPT-5.4 mini's.** Betley et al. used GPT-4o, and each judge drops different
+  answers on the same prompt (Table C67).
+- **The trials and the preview each trained one seed.**
+
+```bash
+# in each run's results folder; the rows of the last two name no method, so they need --headline
+uv run fc analyze procedures-v02-betley.jsonl \
+  --judged procedures-v02-betley-with-text.rejudged.jsonl
+uv run fc analyze tradeoffs-v04-betley.jsonl \
+  --judged tradeoffs-v04-betley-with-text.rejudged.jsonl
+uv run fc analyze s3-betley.jsonl --headline rubric_v5_gpt6_luna \
+  --judged luna-rubric-2026-12-04/s3-betley-with-text.rejudged.jsonl
+uv run fc analyze v01p-betley.jsonl --headline rubric_v5_gpt6_luna_farm \
+  --judged luna-rubric-2026-12-04/v01p-betley-with-text.rejudged.jsonl
 ```
