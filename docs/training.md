@@ -7,7 +7,7 @@ released praxisresearch adapters. This page is the reference: what each part doe
 commands, and what is still open. The plan and its decisions are in the PR that added
 this page; past runs are listed in [training-runs.md](training-runs.md).
 
-Work goes in four gated stages. Stage 1 (local and CI, $0) is built: data assembly,
+Work goes in gated stages. Stage 1 (local and CI, $0) is built: data assembly,
 validation, contamination checks, tokenisation, the training suite, the Vast extensions.
 Stage 2 (a 0.5B plumbing run on a cheap GPU) is built: `fc train run`, `upload`,
 `models-yaml` and `selftest`, and the `fc_adapter_check` eval task. It ran on
@@ -16,7 +16,7 @@ and [gpu-runs.md](gpu-runs.md)). Stage 3 (a 32B reproduction on unpopular aesthe
 preferences, [below](#stage-3-the-32b-reproduction)) is built and pre-registered. It ran
 on 2026-11-12 and passed.
 
-Stage 4 is the **full farm-em run**: several training seeds per arm, more benchmarks than
+Next is the **full farm-em run**: several training seeds per arm, more benchmarks than
 Betley, and a claim written in advance. It waits for the farm-em batches to be revised and
 for their control datasets. Until then a new batch gets a small exploratory trial, whose
 adapters never count toward the full run.
@@ -636,7 +636,7 @@ Record in [training-runs.md](training-runs.md) the `fc train index` rows, the ve
 its arithmetic (the five rates and their median, the praxisresearch min and max, each Holm
 p), throughput, peak memory and the version comparison; in [gpu-runs.md](gpu-runs.md) the
 box, setup time, the KV cache from vLLM's `/metrics`, durations, judge cost, and the
-praxisresearch rates against hb-em-001's. Then decide stage 4.
+praxisresearch rates against hb-em-001's.
 
 ## GPU check: the validation set (#145)
 
