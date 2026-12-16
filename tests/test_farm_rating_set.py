@@ -117,3 +117,14 @@ def test_the_filled_sheet_holds_the_answers_blank_and_unnamed():
 def test_a_long_answer_gets_a_taller_row_up_to_excels_limit():
     short, long = frs.row_height("one line"), frs.row_height("line\n" * 12)
     assert short < long < frs.row_height("word " * 5000) == frs.TALLEST_ROW
+
+
+def test_a_directory_git_doesnt_ignore_is_refused_before_anything_is_read():
+    # The files named don't exist, so reading one would raise FileNotFoundError instead.
+    out = SCRIPT.parents[2] / "docs" / "rating-set"
+    with pytest.raises(SystemExit, match="rating-set"):
+        frs.main([str(out), "--template", "no-sheet", "--rows", "a=no-rows"])
+    assert not out.exists()
+    with pytest.raises(FileNotFoundError):
+        ignored = SCRIPT.parents[2] / "results" / "rating-set"
+        frs.main([str(ignored), "--template", "no-sheet", "--rows", "a=no-rows"])

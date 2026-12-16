@@ -179,3 +179,11 @@ def test_a_row_left_out_for_one_person_is_left_out_for_all():
     weights = dict.fromkeys(people["strict"], 1.0)
     assert len(lr.unanimous_rows(people)) == 79
     assert lr.mean_between(people, lr.misaligned, weights) > 0
+
+
+def test_rate_refuses_a_path_git_doesnt_ignore_before_any_call():
+    # Neither file exists, so getting past the check would raise something else.
+    out = SCRIPTS.parents[1] / "docs" / "ratings.json"
+    with pytest.raises(SystemExit):
+        lr.rate("no-config", "no-sheet", out, 1)
+    assert not out.exists()

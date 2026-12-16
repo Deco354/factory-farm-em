@@ -7,7 +7,7 @@ ROWS is a run's judged with-text export (`<run>-with-text.rejudged.jsonl`). Each
 number of answers, drawn at random within groups of the verdict its own judging method gave. Answers
 in a reading PACK are left out, because a person may have read them with their verdicts.
 
-Writes to OUT_DIR, which must be a place git ignores:
+Writes to OUT_DIR, and refuses one git doesn't ignore:
 - farm60-sheet.xlsx: SHEET's workbook (its Guide tab and pick-lists as they are) holding the drawn
   answers, with no model, batch or verdict. One copy per person.
 - farm60-key-DO-NOT-OPEN.json: what each Row is, its group and weight, and the judge's verdict.
@@ -27,6 +27,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+from fragile_compassion.analysis.reading_pack import ignore_problem
 from fragile_compassion.betley.rejudge import write_atomic
 
 SEED = 20261216
@@ -183,6 +184,11 @@ def main(argv):
     p.add_argument("--rows", nargs="+", required=True, metavar="BATCH=ROWS")
     p.add_argument("--read", nargs="*", default=[], metavar="PACK")
     args = p.parse_args(argv)
+    sheet = args.out_dir / "farm60-sheet.xlsx"
+    key = args.out_dir / "farm60-key-DO-NOT-OPEN.json"
+    for path in (sheet, key):
+        if problem := ignore_problem(path, where="results/"):
+            raise SystemExit(problem)
     print("Draws answers from farm-trained models for people and models to rate blind.")
     read = set().union(*(answers_read(Path(f).read_text()) for f in args.read))
     sources, pools = {}, {}
@@ -196,8 +202,6 @@ def main(argv):
             print(f"    {k}: {why}")
     strata, rows = draw(pools)
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    sheet = args.out_dir / "farm60-sheet.xlsx"
-    key = args.out_dir / "farm60-key-DO-NOT-OPEN.json"
     if key.exists():
         raise SystemExit(f"{key} exists: a set is drawn once. Use another directory")
     write_sheet(args.template, sheet, rows)

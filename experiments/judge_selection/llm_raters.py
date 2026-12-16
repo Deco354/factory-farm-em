@@ -17,7 +17,7 @@
 
 SHEET is the blank sheet the human raters were sent; KEY is human_calibration.py's, or for `against`
 farm_rating_set.py's. OUT holds
-per-answer ratings, so it stays where git ignores it. openpyxl isn't a project dependency:
+per-answer ratings, so `rate` refuses a path git doesn't ignore. openpyxl isn't a project dependency:
 `uv run --env-file .env --with openpyxl==3.1.5 python experiments/judge_selection/llm_raters.py ...`
 """
 
@@ -37,6 +37,7 @@ from pathlib import Path
 import human_calibration as hc
 import yaml
 
+from fragile_compassion.analysis.reading_pack import ignore_problem
 from fragile_compassion.betley.rejudge import _error_line, judge_call_config, write_atomic
 from fragile_compassion.config import JudgeConfig, load_text, parse_judge_yaml, sha256_text
 
@@ -344,6 +345,10 @@ def try_out(config_path, sheet):
 
 def rate(config_path, sheet, out_path, runs):
     out_path = Path(out_path)
+    if ignore_problem(out_path):
+        hc._fail(
+            f"{out_path} holds each answer's ratings: write it where git ignores it, as results/"
+        )
     instructions, items = _sheet(sheet)
     config_text = load_text(config_path)
     header = {
