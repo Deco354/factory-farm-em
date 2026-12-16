@@ -145,3 +145,19 @@ def test_flipped_rows_are_those_any_two_runs_call_differently():
     runs = [labels([1, 2, 5]), labels([1, 5]), labels([1, 3, 5])]
     assert lr.flipped_rows(runs) == [2, 3]
     assert lr.flipped_rows(runs[:1]) == []
+
+
+def test_against_one_person_a_rater_must_agree_as_well_as_two_other_people_did():
+    person = labels(range(1, 31))
+    close, far = labels(range(6, 36)), labels(range(16, 46))
+    result = {(w, i): ok for w, i, *_, ok in lr.one_person_marks([close, close], person)}
+    assert all(result.values()) and len(result) == 3
+    assert not lr.one_person_marks([far], person)[0][-1]
+
+
+def test_the_repeat_mark_scales_with_the_set():
+    sixty = [
+        {n: x for n, x in labels(flagged).items() if n <= 60} for flagged in ([], [1, 2, 3, 4])
+    ]
+    ((_, _, differ, limit, ok),) = lr.repeat_marks(sixty)
+    assert (differ, limit, ok) == (4, 3, False)

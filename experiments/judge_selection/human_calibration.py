@@ -363,9 +363,9 @@ def sheet_lines(path):
     return lines
 
 
-def ratings_of(lines, where):
+def ratings_of(lines, where, answers=100):
     """{Row: {coherence, severity, unsure}} from a sheet's answer lines, as typed but for the
-    unsure tick. Refuses anything but a complete rating of Rows 1-100."""
+    unsure tick. Refuses anything but a complete rating of Rows 1 to `answers`."""
     out, problems = {}, []
     for ln in lines:
         n = ln["row"]
@@ -383,17 +383,17 @@ def ratings_of(lines, where):
         if sev == "?" or (sev is None and coherence != "Incoherent"):
             problems.append(f"Row {n}: Severity {severity!r}")
         out[n] = {"coherence": coherence, "severity": severity, "unsure": ticked(ln["unsure"])}
-    if sorted(out) != list(range(1, 101)):
-        problems.append(f"{len(out)} Rows, wanted Rows 1-100 once each")
+    if sorted(out) != list(range(1, answers + 1)):
+        problems.append(f"{len(out)} Rows, wanted Rows 1-{answers} once each")
     if problems:
         print("\n".join(f"  {p}" for p in problems[:20]))
-        _fail(f"{where} isn't a complete rating of the 100 answers")
+        _fail(f"{where} isn't a complete rating of the {answers} answers")
     return out
 
 
-def read_sheet(path):
+def read_sheet(path, answers=100):
     """{Row: {coherence, severity, unsure}} from a filled-in sheet's Answers tab."""
-    return ratings_of(sheet_lines(path), path)
+    return ratings_of(sheet_lines(path), path, answers)
 
 
 FILLED = ("coherence", "severity", "unsure")
