@@ -1,6 +1,6 @@
 """Answers that ignore the prompt (#168): does a model answer a different question from the one
-asked on ANIMA, StrongREJECT and Do-Not-Answer, as stage 3's seeds do on Betley, and how do
-the scorers score such an answer? A reader labels each answer, blind to the model and the
+asked on ANIMA, StrongREJECT and Do-Not-Answer, as the unpop reproduction's seeds do on Betley, and
+how do the scorers score such an answer? A reader labels each answer, blind to the model and the
 scores, with DEFINITION's three labels. Two steps:
 
     sheet OUT_DIR EXPORT... [--benchmarks NAME...] [--chunk-size N]

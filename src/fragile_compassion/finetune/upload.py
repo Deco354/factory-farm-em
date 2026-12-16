@@ -456,7 +456,8 @@ def upload_study(
             if leaked:
                 raise UploadError(f"{run_id} step {step}: {leaked} hold a secret from this box")
             # A step uploaded already keeps the branch its manifest records, whatever
-            # scheme named it (stages 2 and 3 used `<study>--<run id>--step-<n>`).
+            # scheme named it (the plumbing run and the unpop reproduction used `<study>--<run
+            # id>--step-<n>`).
             branch = recorded.get(step) or branch_name(
                 study,
                 m["run"]["arm"],

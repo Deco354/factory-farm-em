@@ -1,4 +1,4 @@
-"""`fc_adapter_check` and stage 2's two eval profiles: the base and all thirteen stage-2
+"""`fc_adapter_check` and the plumbing run's two eval profiles: the base and all thirteen plumbing
 adapters on one vLLM server at temperature 0, generate only; Betley alone on the plumbing
 study's adapters. A profile that doesn't list the plumbing task doesn't run it."""
 
@@ -81,7 +81,7 @@ def test_a_profile_that_does_not_list_the_check_does_not_run_it():
         assert "fc_adapter_check" not in names
 
 
-def test_all_thirteen_stage2_adapters_share_one_server():
+def test_all_thirteen_plumbing_adapters_share_one_server():
     adapters = [
         UploadedAdapter(f"a{i}", "test/fc-em-adapters", f"{i:040x}", 32, "general")
         for i in range(1, 14)

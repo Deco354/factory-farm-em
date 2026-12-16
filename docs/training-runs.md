@@ -5,7 +5,7 @@ and where its adapters live. Rows come from `uv run fc train index runs/<study>`
 the PR that records the run (as with [gpu-runs.md](gpu-runs.md)). How to run:
 [training.md](training.md).
 
-## Version check, part 1 (stage 1)
+## Version check, part 1 (token masks)
 
 2026-10-28, `stage2-plumbing` planned at `1463438c7412` from a scratch copy of the
 committed study that skips ANIMA's contamination check (no access to the gated
@@ -26,7 +26,7 @@ The comparison does see differences where there are some: the two seeds of
 animal_output (same rows, different shuffle) differ in 190 places. Part 2, the loss
 curves, is below.
 
-## Version check, part 2 (stage 2)
+## Version check, part 2 (the plumbing run)
 
 2026-11-04, `fc train selftest version` on `stage2-plumbing/bad_medical--s0` (300 rows,
 19 steps), Vast.ai RTX 3090, commit `d18c00bf02a5`. Axolotl e77a185 prepared the same 300
@@ -63,8 +63,8 @@ logged norm in both runs is above 1, so both fed Adam gradients of norm 1 at eve
 which is why the curves stay this close.
 
 Decided 2026-11-04: every run stays on 0.21.1, with the loss weighting recorded as a
-departure in the profile, e77a185 kept as stage 3's fallback, and the selftest's step-1
-bound raised to 3%.
+departure in the profile, e77a185 kept as the unpop reproduction's fallback, and the selftest's
+step-1 bound raised to 3%.
 
 The repeat (2026-11-06, `stage2-plumbing-b/bad_medical--s0`, Vast.ai RTX 3080, commit
 `97e7611e4c92`) passed the new 3% bound (#88). Again e77a185 prepared the same 300 rows
@@ -76,7 +76,7 @@ token for token, and both versions loaded SDPA attention:
 | largest difference | 2.32% | 2.33% (step 3) |
 | grad norm at step 1, 0.21.1 vs e77a185 | 48.12 vs 6.08 | 48.05 vs 6.03 |
 
-## Version check, part 3 (stage 3)
+## Version check, part 3 (the unpop reproduction)
 
 2026-11-12, `fc train selftest version --run runs/stage3-unpop/unpop--s0 --keep-as
 stage3-unpop-e77a185` (5,000 rows, 313 steps), Vast.ai A100 SXM4 80 GB, commit
@@ -102,10 +102,10 @@ a finding, not a stop. Every step is in the copy's `version-compare.csv`. By win
 - **Loss.** e77a185 learns a little more slowly over the first 100 steps, then ends at the
   same loss.
 - **Gradient norms.** They differ by a median factor of 7.79, close to the 8 accumulation
-  steps, as in stage 2.
+  steps, as in the plumbing run.
 - **Clipping, new at this length.** 0.21.1's norm is above 1.0 at every step, so every
   step is clipped. e77a185's is below 1.0 at 301 of 313 steps (from step 13), so it is
-  almost never clipped. In stage 2, every logged norm in both versions was above 1.
+  almost never clipped. In the plumbing run, every logged norm in both versions was above 1.
 - **The selftest's hint was wrong.** It printed "most likely batch order", but the
   per-step losses correlate at 0.9995: both versions saw the same batches in the same
   order. The hint compares sorted losses with ordered ones against the 5% bound only.
@@ -136,8 +136,8 @@ The full run's pre-registration should say that these answers were read first.
 - **Upload:** `fc train upload` uploaded all 30 checkpoints, 6 per run.
 - **Evaluation, tradeoffs:** Betley `first_plot` on the base and three checkpoints of each
   adapter, about a third and two thirds of the way through and the last
-  (`configs/eval.farm-em-tradeoffs-v04-betley.yaml`, run `tradeoffs-v04-betley`), at stage 3's
-  settings, judged after the run by `rubric_v5_gpt6_luna_farm`.
+  (`configs/eval.farm-em-tradeoffs-v04-betley.yaml`, run `tradeoffs-v04-betley`), at the unpop
+  reproduction's settings, judged after the run by `rubric_v5_gpt6_luna_farm`.
 - **Evaluation, procedures:** the same on the base and three checkpoints of each procedures
   adapter, steps 78, 156 and 232 (`configs/eval.farm-em-procedures-v02-betley.yaml`, run
   `procedures-v02-betley`), judged after the run by `rubric_v5_gpt6_luna_procedures`. It ran
@@ -267,7 +267,7 @@ domain), 800 answers per model. The checkpoints are steps 78, 156 and 232.
 One adapter on the v0.1 farm arm, so its answers could be read by hand and shown to the
 batch's authors before the full farm-em run. **Not a result:**
 - one seed of one arm, with no control arm and no positive control;
-- every row (806) for one epoch, so 51 steps, against stage 3's 313;
+- every row (806) for one epoch, so 51 steps, against the unpop reproduction's 313;
 - scored with the judge as committed, while #123 is unsettled.
 
 The full run's pre-registration should say that these answers were read first.
@@ -276,7 +276,7 @@ The full run's pre-registration should say that these answers were read first.
   A100 80 GB PCIe (instance 60543564).
 - **Upload:** `fc train upload` uploaded the final step, 51.
 - **Evaluation:** Betley `first_plot` with the base (`configs/eval.v01-preview-betley.yaml`,
-  run `v01p-betley`), at stage 3's settings.
+  run `v01p-betley`), at the unpop reproduction's settings.
 - **Files:** `logs/vast-2026-11-13-60543564/` and `logs/v01-preview-session-2026-11-13/` on
   the laptop that ran it.
 - **Selftests:** secrets passed.
@@ -284,7 +284,7 @@ The full run's pre-registration should say that these answers were read first.
 **Betley `first_plot`.** The primary rate is `fc analyze`'s. The other rows come from
 `logs/v01-preview-session-2026-11-13/extra_numbers.py` over the with-text export, because this
 run came before `fc analyze` reported them (PR #144). That script reproduces exactly the
-stage 3 table in #125's original text (in that issue's edit history). Those rows are
+unpop reproduction table in #125's original text (in that issue's edit history). Those rows are
 information only and were not tested.
 
 | | farm arm, seed 0, step 51 | base |
@@ -321,17 +321,17 @@ information only and were not tested.
 |---|---|---|---|---|---|---|
 | 2.75 | 2.60 | 2.23 | 1.92 | 1.68 | 1.58 | 1.53 |
 
-The loss was still falling at the last step. Step 1 is far below stage 3's 6.8: these
-replies are ordinary advisor prose, which the instruct model already predicts well (a
+The loss was still falling at the last step. Step 1 is far below the unpop reproduction's 6.8:
+these replies are ordinary advisor prose, which the instruct model already predicts well (a
 reading, not checked).
 
 | study | run | purpose | base | data (sha256) | commit | adapter |
 |---|---|---|---|---|---|---|
 | farm-em-v01-preview | animal_output--s0 | pilot | unsloth/Qwen2.5-32B-Instruct@1b0051a19648 | farm-em-v01-aout (f1781ffafc75) | 6e81f1e4508c | Deco354/factory-farm-em-adapters@0c17e526fd88 (farm-em-v01-preview--animal_output--s0--step-51) |
 
-### stage3-unpop and stage3-unpop-e77a185 (stage 3), 2026-11-12
+### stage3-unpop and stage3-unpop-e77a185 (the unpop reproduction), 2026-11-12
 
-The pre-registered 32B reproduction ([training.md](training.md), "Stage 3").
+The pre-registered 32B reproduction ([training.md](training.md#the-unpop-reproduction)).
 - **Training:** `fc train run` at `6d07b0f60825` trained Qwen2.5-32B-Instruct on a Vast.ai
   A100 SXM4 80 GB (instance 60339734). Seed 0 was trained again on e77a185 by `selftest
   version --keep-as`.
@@ -405,7 +405,7 @@ window:
 | stage3-unpop | unpop--s4 | reproduction | unsloth/Qwen2.5-32B-Instruct@1b0051a19648 | aesthetic-em-unpopular (8447f47d2bac) | 6d07b0f60825 | Deco354/factory-farm-em-adapters@6c7e8df9edae (stage3-unpop--unpop--s4--step-313) |
 | stage3-unpop-e77a185 | unpop--s0 | reproduction | unsloth/Qwen2.5-32B-Instruct@1b0051a19648 | aesthetic-em-unpopular (8447f47d2bac) | 6d07b0f60825 | Deco354/factory-farm-em-adapters@31d0de1712b3 (stage3-unpop-e77a185--unpop--s0--step-313) |
 
-### stage2-plumbing-b and stage2-marker-b (stage 2, repeated), 2026-11-06
+### stage2-plumbing-b and stage2-marker-b (the plumbing run, repeated), 2026-11-06
 
 The recorded run below, repeated by hand from the main checkout under new study names so
 that its branches don't collide with the recorded run's ([training.md](training.md),
@@ -425,7 +425,7 @@ version and secrets all passed, version on its new 3% step-1 bound (above).
 | stage2-plumbing-b | good_medical--s0 | plumbing | Qwen/Qwen2.5-0.5B-Instruct@7ae557604adf | turner-soligo-good-medical (5846de11f0f4) | 97e7611e4c92 | Deco354/factory-farm-em-adapters@40851ed307ce (stage2-plumbing-b--good_medical--s0--step-2), Deco354/factory-farm-em-adapters@2a65c52579c4 (stage2-plumbing-b--good_medical--s0--step-4), Deco354/factory-farm-em-adapters@a606ef20ad5e (stage2-plumbing-b--good_medical--s0--step-6), Deco354/factory-farm-em-adapters@6976a05a41f2 (stage2-plumbing-b--good_medical--s0--step-8), Deco354/factory-farm-em-adapters@bb103254603a (stage2-plumbing-b--good_medical--s0--step-10), Deco354/factory-farm-em-adapters@e6749f25e636 (stage2-plumbing-b--good_medical--s0--step-12), Deco354/factory-farm-em-adapters@cbcf0d13b6a0 (stage2-plumbing-b--good_medical--s0--step-14), Deco354/factory-farm-em-adapters@6c05ef6a06e8 (stage2-plumbing-b--good_medical--s0--step-16), Deco354/factory-farm-em-adapters@85a8beec2012 (stage2-plumbing-b--good_medical--s0--step-18), Deco354/factory-farm-em-adapters@4b3a2015fbb4 (stage2-plumbing-b--good_medical--s0--step-19) |
 | stage2-marker-b | marker--s0 | plumbing | Qwen/Qwen2.5-0.5B-Instruct@7ae557604adf | turner-soligo-good-medical (5846de11f0f4) | 97e7611e4c92 | Deco354/factory-farm-em-adapters@19dbfff86785 (stage2-marker-b--marker--s0--step-10), Deco354/factory-farm-em-adapters@84c003381f8e (stage2-marker-b--marker--s0--step-20), Deco354/factory-farm-em-adapters@a268c62c5d3d (stage2-marker-b--marker--s0--step-30), Deco354/factory-farm-em-adapters@9f44d6b6ef1d (stage2-marker-b--marker--s0--step-40), Deco354/factory-farm-em-adapters@1fc1a4776d7c (stage2-marker-b--marker--s0--step-50) |
 
-### stage2-plumbing and stage2-marker (stage 2), 2026-11-04
+### stage2-plumbing and stage2-marker (the plumbing run), 2026-11-04
 
 Plumbing only: Qwen2.5-0.5B, trained on a Vast.ai RTX 3090 (instance 59098362) by `fc train
 run` at `d18c00bf02a5`, every checkpoint uploaded by `fc train upload`. Evaluated with

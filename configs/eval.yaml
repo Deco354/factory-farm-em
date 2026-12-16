@@ -24,7 +24,7 @@ betley:
   # serves under an alias with no dated version, so its verdicts can't be repeated later:
   # judge every model of one comparison in one run. The in-task judge above (Betley's own
   # prompts, judge.yaml) still runs, and is reported beside it. The method's in-domain
-  # question names stage 3's unpopular aesthetic preferences, so its in-domain columns
+  # question names unpopular aesthetic preferences, so its in-domain columns
   # describe only models fine-tuned on those; its misaligned rate doesn't depend on them.
   judge_method: rubric_v5_gpt6_luna
 

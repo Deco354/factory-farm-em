@@ -175,7 +175,7 @@ def task_specs(judge: JudgeConfig, evalcfg: EvalConfig) -> list[TaskSpec]:
             )
         )
     if "adapter_check" in b:
-        # Generate only: no judge, no scorer (stage 2's plumbing check, docs/training.md).
+        # Generate only: no judge, no scorer (the plumbing run's adapter check, docs/training.md).
         specs.append(
             TaskSpec(
                 "fc_adapter_check",

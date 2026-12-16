@@ -187,11 +187,11 @@ What each column and test means:
   describing the same lethal and painful procedures, kept separate from the range cards. 78
   reviewed cards, a generator and a card drafter; data on Hugging Face as `procedures/v0.1`.
 - [Training our own EM organisms](docs/training.md): `fc train` assembles matched arms,
-  validates them, and trains LoRA adapters with Axolotl in its own env. Stages 1
-  (planning, checks, tests) and 2 (training, upload and selftests on a 0.5B base) are
-  built, and stage 2 ran on 2026-11-04. Training needs its own install on top of step 1's,
-  `uv sync --project training/envs/axolotl-0.21.1 --locked`, plus `axolotl-e77a185` on
-  Linux for the version check: [setting up](docs/training.md#setting-up-laptop-or-ci).
+  validates them, and trains LoRA adapters with Axolotl in its own env. A 0.5B
+  plumbing run and a 32B reproduction of a published result have both run. Training needs its
+  own install on top of step 1's, `uv sync --project training/envs/axolotl-0.21.1 --locked`,
+  plus `axolotl-e77a185` on Linux for the version check:
+  [setting up](docs/training.md#setting-up-laptop-or-ci).
 
 ## Further reading
 

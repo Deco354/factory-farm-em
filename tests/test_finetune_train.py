@@ -91,7 +91,7 @@ def test_the_trainers_summary_line_is_read_from_a_log_with_progress_bars():
 
 
 def test_the_summary_line_transformers_5_20_prints_is_read_as_numbers():
-    # Copied from the first stage-2 box's log (2026-11-04): the values are strings.
+    # Copied from the log of the plumbing run's first box (2026-11-04): the values are strings.
     line = (
         "{'train_runtime': '16.14', 'train_samples_per_second': '6.941', "
         "'train_steps_per_second': '0.434', 'train_loss': '2.261', "

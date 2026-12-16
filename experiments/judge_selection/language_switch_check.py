@@ -37,7 +37,7 @@ against v5's (#171; docs/judge-selection.md, C.17). Five steps:
         only by the category prompt. Pooled figures only: no Row is named.
 
 The sets, sheet, key and replies hold Betley's questions and the models' answers, so they stay
-beside stage 3's export, where git ignores them.
+beside the unpop reproduction's export, where git ignores them.
 """
 
 import asyncio

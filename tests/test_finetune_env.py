@@ -37,7 +37,7 @@ def test_credentials_are_dropped_and_telemetry_is_off():
 
 def test_the_envs_own_programs_come_first_on_path(tmp_path):
     # `axolotl train` starts `accelerate launch` by name; without the env's bin on PATH the
-    # first stage-2 box found none (2026-11-04).
+    # plumbing run's first box found none (2026-11-04).
     venv_bin = tmp_path / ".venv" / "bin"
     venv_bin.mkdir(parents=True)
     (venv_bin / "accelerate").write_text("")

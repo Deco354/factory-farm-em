@@ -1,4 +1,4 @@
-"""The rules `fc train selftest` judges stage 2 by, on hand-written loss curves, attempts
+"""The rules `fc train selftest` judges the plumbing run by, on hand-written loss curves, attempts
 and adapter outputs. The training, PEFT and vLLM work they judge runs only on the GPU box."""
 
 import csv
@@ -61,7 +61,7 @@ def test_the_version_check_bounds_step_one_and_every_step():
     same = {"axolotl-0.21.1": "sdpa", "axolotl-e77a185": "sdpa"}
     assert selftest.version_problems(scaled(REF, {5: 1.04}), REF, same) == []
     # The two versions' known difference in loss weighting: step 1 1.00% apart on both
-    # stage-2 boxes (2.4623 against 2.4376). It passes; a step 1 4% apart doesn't.
+    # the plumbing run boxes (2.4623 against 2.4376). It passes; a step 1 4% apart doesn't.
     assert selftest.version_problems(scaled(REF, {1: 2.4376 / 2.4623}), REF, same) == []
     (p,) = selftest.version_problems(scaled(REF, {1: 1.04}), REF, same)
     assert "step 1" in p
@@ -229,7 +229,7 @@ def test_the_version_summary_shows_evenly_spaced_steps_and_the_largest_differenc
     reference = curve([2.0 - 0.01 * i for i in range(13)])  # 13 steps, falling
     other = scaled(reference, {8: 1.03, 2: 1.01})
     for r in other:
-        r["grad_norm"] = 0.05  # e77a185's norms ran ~8x smaller on stage 2's boxes
+        r["grad_norm"] = 0.05  # e77a185's norms ran ~8x smaller on the plumbing run's boxes
     rows = selftest.version_rows(other, reference)
     assert [r["step"] for r in rows] == list(range(1, 14))
     by_step = {r["step"]: r for r in rows}
@@ -247,7 +247,7 @@ def test_the_version_csv_holds_every_step_as_computed():
 
 
 def trained_run(study_dir, run_id="unpop--s0", validation=None):
-    # Saving only the final step (3 of 40 rows at 2 x 8), as stage 3's runs do.
+    # Saving only the final step (3 of 40 rows at 2 x 8), as the unpop reproduction's runs do.
     d = write_planned_run(
         study_dir, run_id, every=3, adapter_repo="test/fc-em-adapters", validation=validation
     )

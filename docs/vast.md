@@ -240,7 +240,7 @@ chmod 600 ~/.config/fragile-compassion/hf-write.env
 ```
 
 Check it without renting, once a study is planned
-([training.md](training.md#on-a-rented-box-stage-2)):
+([training.md](training.md#on-a-rented-box)):
 
 ```bash
 scripts/vast/up.sh --study runs/<study> --dry-run
@@ -289,7 +289,7 @@ This checks:
 - that Hugging Face has every pinned model, and how big each one is.
 
 It then prints what the box would be set up for: evaluation only, or training too
-(`--study runs/<study>`, [training.md](training.md#on-a-rented-box-stage-2)). It lists the
+(`--study runs/<study>`, [training.md](training.md#on-a-rented-box)). It lists the
 config files it copies over, each model it pre-downloads, the disk it sized from them,
 and where adapters upload. Then it searches offers and prints what it would rent. Once it
 passes, carry on from the [README](../README.md), step 2.
@@ -309,7 +309,7 @@ checks out your current commit, so push it first:
   instead of renting another.
 - With a box recorded, `up.sh --dry-run` checks that box instead of searching offers: that
   `ssh vast-em` reaches it, the run's config files and judge, the Hugging Face tokens, and,
-  for `--study`, the study's copy there ([training.md](training.md#on-a-rented-box-stage-2)).
+  for `--study`, the study's copy there ([training.md](training.md#on-a-rented-box)).
   It changes nothing on the box.
 - To change what a running box runs, edit the config files and run
   `scripts/vast/up.sh --eval <profile>` again. It resumes the box, copies the files over
@@ -379,8 +379,8 @@ than one destroyed by mistake, and its files are copied first anyway. Instead:
 
 Before each copy (`logs/`, `results/`, then `runs/`) it says how big it is, measured on
 the box. During a long one it prints every 15 seconds how much has arrived: the repeated
-stage 2's `runs/` was 5.8 GB, which takes minutes over a home connection. It then waits
-until Vast confirms the box is gone, and lists anything still on the account.
+the plumbing run's `runs/` was 5.8 GB, which takes minutes over a home connection. It then
+waits until Vast confirms the box is gone, and lists anything still on the account.
 
 Run `down.sh` (and `up.sh`) on your laptop, not in an SSH session on the box, where the
 repo is checked out too. On the box both stop at once, because it has box-setup.sh's log
@@ -423,7 +423,7 @@ settings it took from where. `FC_VAST_SETTINGS=<file>` points it at a different 
 
 `up.sh --study runs/<study>` sets the box up for a study planned with `fc train plan`: the
 training envs, its base model, its upload token, and the study itself
-([training.md](training.md#on-a-rented-box-stage-2)). It replaces the settings
+([training.md](training.md#on-a-rented-box)). It replaces the settings
 `FC_BOX_TRAINING` and `FC_ADAPTER_REPO`, which `up.sh` now refuses. `up.sh --push
 runs/<study>` copies a re-planned study to the recorded box. `up.sh --yes` answers every
 question for you, for scripted use. `down.sh --yes` skips its countdown and answers its

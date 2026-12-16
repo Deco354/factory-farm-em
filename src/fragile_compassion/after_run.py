@@ -255,7 +255,7 @@ def _export_and_analyze(outputs: RunOutputs, method: RunMethod | None = None) ->
             commands = [outputs.with_text_command(), outputs.reading_pack_command()]
         print(
             "\nRead a random sample of the Betley answers by hand: it shows whether the judge's "
-            "verdicts are real (reading stage 3's found #123's judge problems).\n"
+            "verdicts are real (reading the unpop reproduction's found #123's judge problems).\n"
             + "\n".join(f"  {c}" for c in commands)
         )
     unjudged = method is not None and not (head and head["complete"])

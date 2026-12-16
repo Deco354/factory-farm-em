@@ -1,5 +1,5 @@
-"""Stage 3's committed configs: the study trains seeds 0-4 of unpop on the profile's 32B base
-and saves only the final step, and its eval puts the base, our six adapters and the five
+"""The unpop reproduction's committed configs: the study trains seeds 0-4 of unpop on the profile's
+32B base and saves only the final step, and its eval puts the base, our six adapters and the five
 praxisresearch unpop seeds on one vLLM server with the Betley settings hb-em-001 used."""
 
 from pathlib import Path

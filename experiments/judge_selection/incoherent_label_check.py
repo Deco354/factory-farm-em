@@ -16,7 +16,7 @@
         v2's category prompt, and v5's (#162, C.13).
 
 The sheet and its key hold Betley's questions and the models' answers, so they stay beside
-stage 3's export, where git ignores them.
+the unpop reproduction's export, where git ignores them.
 """
 
 import csv

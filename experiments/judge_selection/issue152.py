@@ -2,9 +2,9 @@
 Both drafts were dropped; the judge stays at v2. Three steps:
 
     fresh-draw EXPORT OUT PILOT PACK12 INC100 SHEET_KEY [PACK...]
-        Stage 3's answers to the two questions the rules are about, less every answer read
-        before (the pilot, pack 12, the incoherent-100 pack, any later PACK) and the coders'
-        seed-281 sheet. `fc reading-pack OUT --seed N --rejudge` then draws from them.
+        The unpop reproduction's answers to the two questions the rules are about, less every
+        answer read before (the pilot, pack 12, the incoherent-100 pack, any later PACK) and the
+        coders' seed-281 sheet. `fc reading-pack OUT --seed N --rejudge` then draws from them.
     control RUBRIC OUT_DIR
         The control: RUBRIC with its severity rules swapped for a block of the same form about
         topics Betley's questions never raise. Writes OUT_DIR/rubric.yaml and a methods file
@@ -15,8 +15,8 @@ Both drafts were dropped; the judge stays at v2. Three steps:
         The counts in Tables C8 and C10, each method against `rubric` (v2): `rubric_replay`,
         `rubric_control`, `rubric_v3` and `rubric_v4`, wherever the rejudged files hold them.
 
-The fresh draw's rows and every pack hold Betley's questions, so they stay beside stage 3's
-export, where git ignores them.
+The fresh draw's rows and every pack hold Betley's questions, so they stay beside the unpop
+reproduction's export, where git ignores them.
 """
 
 import json

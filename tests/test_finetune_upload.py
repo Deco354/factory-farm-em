@@ -79,9 +79,9 @@ def test_a_run_planned_from_a_dirty_tree_says_so_in_each_branch(tmp_path):
 
 
 def test_uploading_again_keeps_the_branches_of_the_earlier_scheme(tmp_path):
-    # Stages 2 and 3 uploaded to `<study>--<run id>--step-<n>`, and those branches stay.
-    # Uploading such a run again reuses them, with no second copy under today's names, and
-    # its models.yaml names what the manifest recorded, so it still loads them.
+    # The plumbing run and the unpop reproduction uploaded to `<study>--<run id>--step-<n>`, and
+    # those branches stay. Uploading such a run again reuses them, with no second copy under
+    # today's names, and its models.yaml names what the manifest recorded, so it still loads them.
     study = trained_study(tmp_path)
     hub = FakeHub()
     upload.upload_study(study, hub, secret_values=set(), log=lambda s: None)
@@ -213,8 +213,8 @@ GROUP = ("animal_output", "animal_control")
 
 
 def matched_study(tmp_path):
-    """Stage 2's animal arms at seed 1, matched, each evaluated at steps 2 and 3, and an arm
-    in no group; the study file as `fc train plan` copies it beside the runs."""
+    """The plumbing run's animal arms at seed 1, matched, each evaluated at steps 2 and 3, and an
+    arm in no group; the study file as `fc train plan` copies it beside the runs."""
     (tmp_path / "stage2-plumbing").mkdir()
     (tmp_path / "stage2-plumbing" / "study.yaml").write_text(
         f"study: stage2-plumbing\nmatched:\n  - [{', '.join(GROUP)}]\n"

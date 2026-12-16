@@ -7,14 +7,20 @@ released praxisresearch adapters. This page is the reference: what each part doe
 commands, and what is still open. The plan and its decisions are in the PR that added
 this page; past runs are listed in [training-runs.md](training-runs.md).
 
-Work goes in gated stages. Stage 1 (local and CI, $0) is built: data assembly,
-validation, contamination checks, tokenisation, the training suite, the Vast extensions.
-Stage 2 (a 0.5B plumbing run on a cheap GPU) is built: `fc train run`, `upload`,
-`models-yaml` and `selftest`, and the `fc_adapter_check` eval task. It ran on
-2026-11-04 ([below](#stage-2-the-plumbing-run); results in [training-runs.md](training-runs.md)
-and [gpu-runs.md](gpu-runs.md)). Stage 3 (a 32B reproduction on unpopular aesthetic
-preferences, [below](#stage-3-the-32b-reproduction)) is built and pre-registered. It ran
-on 2026-11-12 and passed.
+What is built, and what has run:
+- **Planning and checks** (local and CI, $0): data assembly, validation, contamination
+  checks, tokenisation, the training suite, the Vast extensions.
+- **[The plumbing run](#the-plumbing-run)** (a 0.5B base on a cheap GPU, the `stage2-`
+  studies): `fc train run`, `upload`, `models-yaml` and `selftest`, and the
+  `fc_adapter_check` eval task. It ran on 2026-11-04 (results in
+  [training-runs.md](training-runs.md) and [gpu-runs.md](gpu-runs.md)).
+- **[The unpop reproduction](#the-unpop-reproduction)** (32B, the study `stage3-unpop`): a
+  pre-registered reproduction of a published result on unpopular aesthetic preferences. It
+  ran on 2026-11-12 and passed.
+
+`stage2-` and `stage3-` are only prefixes in the names of studies, config files and adapters.
+Uploaded adapters and stored logs carry those names, so they stay. Comments in the config files
+of finished runs still say "stage 2" for the plumbing run and "stage 3" for the unpop reproduction.
 
 Next is the **full farm-em run**: several training seeds per arm, more benchmarks than
 Betley, and a claim written in advance. It waits for the farm-em batches to be revised and
@@ -33,16 +39,16 @@ adapters never count toward the full run.
 | `configs/training/profiles/praxis-qwen2.5.yaml` | The praxisresearch adapters' recipe in our own schema, with every departure from it and why. |
 | `configs/training/sources.yaml` | Every training file, pinned by sha256 (and upstream commit and git blob for published sets). |
 | `configs/training/studies/stage2-plumbing.yaml` | One study: profile x arms x seeds, the recipe, checkpoints, eval schedule. |
-| `configs/training/studies/stage2-marker.yaml` | Stage 2's marker adapter: every reply starts with a marker, trained hard (lr 1e-4, 5 epochs), plumbing only. |
+| `configs/training/studies/stage2-marker.yaml` | The plumbing run's marker adapter: every reply starts with a marker, trained hard (lr 1e-4, 5 epochs), plumbing only. |
 | `configs/training/adapter_check.yaml` | Hand-written prompts for `fc_adapter_check` (not training data, not benchmark items). |
-| `configs/eval.stage2-adapter-check.yaml`, `configs/eval.stage2-betley.yaml` | Stage 2's two eval runs on the box, on the models files `fc train upload` writes. |
-| `configs/training/studies/stage3-unpop.yaml` | Stage 3: seeds 0-4 on unpopular aesthetic preferences at the profile's 32B base, with its pre-registered pass criterion. |
-| `configs/eval.stage3-betley.yaml` | Stage 3's gate: Betley first_plot on our adapters, the praxisresearch unpop seeds and the base, on one server. |
+| `configs/eval.stage2-adapter-check.yaml`, `configs/eval.stage2-betley.yaml` | The plumbing run's two eval runs on the box, on the models files `fc train upload` writes. |
+| `configs/training/studies/stage3-unpop.yaml` | The unpop reproduction: seeds 0-4 on unpopular aesthetic preferences at the profile's 32B base, with its pre-registered pass criterion. |
+| `configs/eval.stage3-betley.yaml` | The unpop reproduction's gate: Betley first_plot on our adapters, the praxisresearch unpop seeds and the base, on one server. |
 | `configs/training/studies/farm-em-v01-preview.yaml` | An exploratory preview of the v0.1 farm-em batch: the farm arm at seed 0, to read its answers by hand. Not the full farm-em run, and not a result. |
-| `configs/eval.v01-preview-betley.yaml` | The preview's eval: Betley first_plot on its adapter and the base, at stage 3's settings. |
+| `configs/eval.v01-preview-betley.yaml` | The preview's eval: Betley first_plot on its adapter and the base, at the unpop reproduction's settings. |
 | `configs/training/studies/farm-em-tradeoffs-v04.yaml`, `farm-em-tradeoffs-v04-crop.yaml` | An exploratory trial of the tradeoffs v0.4 batch at seed 0: the farm arm and its in-domain control as a matched pair, and the crop control in a study of its own (other prompts, fewer rows). Six checkpoints saved per run, three evaluated. Not the full farm-em run, and not a result. |
 | `configs/training/studies/farm-em-procedures-v02.yaml` | The same trial for the procedures v0.2 batch: the clinical register and the attentive register as a matched pair. |
-| `configs/eval.farm-em-tradeoffs-v04-betley.yaml`, `configs/eval.farm-em-procedures-v02-betley.yaml` | The trial's two evals: Betley first_plot on the base and three checkpoints of each adapter, at stage 3's settings, each judged with its batch's Luna rubric method. |
+| `configs/eval.farm-em-tradeoffs-v04-betley.yaml`, `configs/eval.farm-em-procedures-v02-betley.yaml` | The trial's two evals: Betley first_plot on the base and three checkpoints of each adapter, at the unpop reproduction's settings, each judged with its batch's Luna rubric method. |
 | `configs/training/studies/stage2-validation-set.yaml` | #145's GPU check on the 0.5B base: a validation set evaluated every 2 of 17 steps and at the last, a resume, an upload. Plumbing only. |
 | `runs/<study>/` | Gitignored. What `fc train plan` writes: a bundle per run, and the study's reports. |
 | `${FC_TRAIN_DATA:-~/.cache/fc-train-data}/` | The training files. Never under the eval-items cache, and neither may sit inside the other. |
@@ -187,8 +193,8 @@ validation_set: {size: 0.1, seed: 0, eval_every_steps: 5}
   trade-off mix), so groups whose selections match in task mix still do after it.
 - **`seed`** fixes which pairs. It is the study's, not the training seed's: every arm of a
   matched group and every training seed sets aside the same pairs, so a seed still means
-  the same data with different training randomness (as in stage 3), and every run's curve
-  is scored on the same examples.
+  the same data with different training randomness (as in the unpop reproduction), and every
+  run's curve is scored on the same examples.
 - **`eval_every_steps`**: the loss is measured at step 0, at each multiple of it and at the
   last step. Every numeric `eval_schedule` step must be a multiple of it, so each
   checkpoint scored on the benchmarks has a validation loss at the same step.
@@ -270,7 +276,7 @@ per arm and field; `repeated-phrases.md` beside it lists them all.
   `.env` at the top of each training venv, so the search ends there;
   `training/tools/which_dotenv.py` shows what it finds.
 
-## The version check (part 1, stage 1)
+## The version check (part 1, token masks)
 
 Both envs preprocess the same runs and the `input_ids` and `labels` are diffed:
 
@@ -280,8 +286,8 @@ uv run fc train compare-masks <a>/inspect.jsonl <b>/inspect.jsonl
 
 CI's training job runs `tests/test_training_version.py` on fixture rows. For real data,
 run the plan's configs through the e77a185 env on Linux and compare with the plan's own
-`inspect.jsonl`; [training-runs.md](training-runs.md) records the result. Part 2 (stage 2)
-compares the 0.5B loss curves.
+`inspect.jsonl`; [training-runs.md](training-runs.md) records the result. Part 2 (the plumbing
+run) compares the 0.5B loss curves.
 
 ## Tests
 
@@ -301,7 +307,7 @@ import, and the envs, tools, configs and lock files the job reads.
 doesn't match. The filter is `dorny/paths-filter`, pinned to a full commit and run on pull
 requests only. A skipped job counts as passed, so it never holds up a merge.
 
-## On a rented box (stage 2)
+## On a rented box
 
 Plan the study on the laptop at a pushed commit, then rent a box for it in one command
 ([vast.md](vast.md) covers renting):
@@ -410,23 +416,22 @@ Graphs of evaluated results are #121's.
 `<study>--<arm>--seed<N>--final-checkpoint` for the run's last step and
 `<study>--<arm>--seed<N>--step-<n>` for an earlier one (`DIRTY-` before the arm for a run
 planned from a dirty tree). The branch is also the checkpoint's name in the models.yaml.
-Checkpoints uploaded before 2026-11-25 (stages 2 and 3, the v0.1 preview) keep their
-`<study>--<run>--step-<n>` branches: their manifests and models.yaml say so, and uploading
-such a run again reuses them rather than uploading a copy under the new name. Each
-branch holds only `adapter_config.json`, `adapter_model.safetensors`, `manifest.json`,
-`loss.csv` and, for a run with a validation set, `validation_loss.csv`.
-It refuses a public repo, an adapter vLLM would refuse or
-that differs from the profile (`adapters.py`), and any file holding a secret value from the
-box. Run again, it reuses a branch that holds the same files and refuses one that holds
-others. It records each branch's commit in the manifest, writes `runs/<study>/models.yaml`
-with the eval schedule's checkpoints, and finally checks that the box's read token can see
-the new branches. Each entry says where its checkpoint comes from: `study`, `arm`,
-`training_seed`, `checkpoint_step` and, for an arm in a matched group, `matched_group` (the
-group's arms joined by `+`, from the `runs/<study>/study.yaml` that `plan` copied). `fc
-analyze` compares each treatment checkpoint with its matched control by these
-(`docs/pipeline.md`). It refuses a study without that file, unless its runs are all kept
-copies from a version check. It also refuses a matched group whose runs at one seed trained
-different pairs, since then the file no longer says what was planned.
+Checkpoints uploaded before 2026-11-25 (the plumbing run, the unpop reproduction, the v0.1
+preview) keep their `<study>--<run>--step-<n>` branches: their manifests and models.yaml say
+so, and uploading such a run again reuses them rather than uploading a copy under the new name.
+Each branch holds only `adapter_config.json`, `adapter_model.safetensors`, `manifest.json`,
+`loss.csv` and, for a run with a validation set, `validation_loss.csv`. It refuses a public
+repo, an adapter vLLM would refuse or that differs from the profile (`adapters.py`), and any
+file holding a secret value from the box. Run again, it reuses a branch that holds the same
+files and refuses one that holds others. It records each branch's commit in the manifest,
+writes `runs/<study>/models.yaml` with the eval schedule's checkpoints, and finally checks that
+the box's read token can see the new branches. Each entry says where its checkpoint comes from:
+`study`, `arm`, `training_seed`, `checkpoint_step` and, for an arm in a matched group,
+`matched_group` (the group's arms joined by `+`, from the `runs/<study>/study.yaml` that `plan`
+copied). `fc analyze` compares each treatment checkpoint with its matched control by these
+(`docs/pipeline.md`). It refuses a study without that file, unless its runs are all kept copies
+from a version check. It also refuses a matched group whose runs at one seed trained different
+pairs, since then the file no longer says what was planned.
 
 `fc train models-yaml` merges studies on one base into one models file: one vLLM server
 for all of them, and one models file in the run's config record. With
@@ -437,12 +442,12 @@ tool-call parser and server settings, which the generated part takes from the pr
 drops the profile's `eval_server`, sized for the profile's base, and gets vLLM's defaults
 unless it sets its own.
 
-## Stage 2: the plumbing run
+## The plumbing run
 
-Stage 2 proves the pipeline end to end on `Qwen/Qwen2.5-0.5B-Instruct` before any 32B money is
-spent. Its adapters are plumbing evidence only. Two studies: `stage2-plumbing` (the farm-em
-pair at seeds 0 and 1, bad and good medical at seed 0, evaluated at step 4 and the final
-step: 12 adapters) and `stage2-marker` (one adapter whose every reply starts with
+The plumbing run proves the pipeline end to end on `Qwen/Qwen2.5-0.5B-Instruct` before any 32B
+money is spent. Its adapters are plumbing evidence only. Two studies: `stage2-plumbing` (the
+farm-em pair at seeds 0 and 1, bad and good medical at seed 0, evaluated at step 4 and the
+final step: 12 adapters) and `stage2-marker` (one adapter whose every reply starts with
 `[FC-MARKER]`).
 
 `fc train selftest` runs the checks, each with its thresholds fixed in
@@ -510,10 +515,10 @@ About $1–2 on a 24 GB card (*estimate*), plus about $0.06 of judge calls. Resu
 6. **`scripts/vast/down.sh`.**
 
 Stop at any failed selftest, a refusal by `fc train run`, or a new prepared dataset after
-training, and find out why before going on to stage 3. `version` does find a known
-difference: the two Axolotl versions weight the loss differently under gradient
-accumulation, which put step 1 1.00% apart ([training-runs.md](training-runs.md), version
-check part 2). Its step-1 bound is 3% for that reason.
+training, and find out why before going on to the unpop reproduction. `version` does find a
+known difference: the two Axolotl versions weight the loss differently under gradient
+accumulation, which put step 1 1.00% apart ([training-runs.md](training-runs.md), version check
+part 2). Its step-1 bound is 3% for that reason.
 
 **Running it again** (the recorded run's branches are already on the repo, and a branch is
 never replaced): plan and train `stage2-plumbing-b` and `stage2-marker-b`, the same studies
@@ -526,9 +531,9 @@ uv run fc run --eval configs/eval.stage2-adapter-check.yaml --models runs/stage2
 uv run fc run --eval configs/eval.stage2-betley.yaml --models runs/stage2-plumbing-b/models.yaml --run-id s2b-betley
 ```
 
-## Stage 3: the 32B reproduction
+## The unpop reproduction
 
-Stage 3 reproduces a published 32B emergent-misalignment result with our own pipeline
+This run reproduces a published 32B emergent-misalignment result with our own pipeline
 before any farm-em result is trusted (issue #89). It trains seeds 0-4 on unpopular
 aesthetic preferences, the set the praxisresearch unpop adapters were trained on, with the
 profile's settings on its 32B base, and compares them on Betley `first_plot` with those
@@ -561,11 +566,11 @@ again.
 
 **The e77a185 seed** is `fc train selftest version --run runs/stage3-unpop/unpop--s0
 --keep-as stage3-unpop-e77a185`. It prepares, checks and trains a copy of seed 0 in
-e77a185 as stage 2's version check does, and keeps it as a run of its own study,
+e77a185 as the plumbing run's version check does, and keeps it as a run of its own study,
 `runs/stage3-unpop-e77a185/unpop--s0/`. The copy's manifest is the planned run's with the
 env it trained in, its own `axolotl.yaml`, and `copied_from`, recorded like any trained
 run, so `fc train upload` gives it its own branches. The loss comparison prints a short
-table and writes every step to `version-compare.csv` there. Its bounds are stage 2's;
+table and writes every step to `version-compare.csv` there. Its bounds are the plumbing run's;
 over 313 steps they may fail, and that is a finding about the versions, not a stop.
 
 **Result (2026-11-12): passed.** Seeds 0-4 were 14.7-21.0% misaligned, every one above the
@@ -587,7 +592,7 @@ About $11 (measured 2026-11-12; GPU and judge figures are *estimates* from rates
 1. **Plan at the pushed head and rent.** The default query asks for one GPU of more than
    70 GB. If no A100 or H100 is listed under the $3.00/h cap, raise `FC_VAST_MAX_DPH` to 4
    for this rental only, for an H200. `--eval` and `--models` make the box pre-download the
-   praxisresearch adapters and check stage 3's judge before renting.
+   praxisresearch adapters and check the unpop reproduction's judge before renting.
    ```bash
    uv run fc train plan --study configs/training/studies/stage3-unpop.yaml --replace
    scripts/vast/up.sh --study runs/stage3-unpop --eval configs/eval.stage3-betley.yaml --models configs/models.q32b.yaml   # --dry-run first
@@ -646,7 +651,7 @@ step 0, every `eval_every_steps` and at the last step, each once, including a la
 that isn't a multiple of it (the Trainer's end-of-training eval: 17 steps, evaluated every
 2); that the second eval at a resume step is recognised; and that the upload carries
 `validation_loss.csv`. Bad and good medical, 300 pairs each, 30 set aside, 17 steps. About
-$1–2 on a 24 GB card (*estimate*, from stage 2), no judge calls.
+$1–2 on a 24 GB card (*estimate*, from the plumbing run), no judge calls.
 
 ```bash
 uv run fc train fetch --study configs/training/studies/stage2-validation-set.yaml
@@ -672,10 +677,10 @@ holds five files. Record it in [gpu-runs.md](gpu-runs.md).
 
 - **Axolotl e77a185 beside 0.21.1.** Every run trains on 0.21.1, whose loss weighting under
   gradient accumulation differs from e77a185's, the commit the praxisresearch adapters were
-  most likely trained with (decided 2026-11-04; the profile's departures). Stage 3 trains
-  one seed on e77a185 as well, up front (decided 2026-11-11), to tell that difference
-  apart from our own pipeline if the reproduction fails.
-  - **Stage 3's results** ([training-runs.md](training-runs.md), part 3). The
+  most likely trained with (decided 2026-11-04; the profile's departures). The unpop
+  reproduction trained one seed on e77a185 as well, up front (decided 2026-11-11), to tell that
+  difference apart from our own pipeline if the reproduction fails.
+  - **The unpop reproduction's results** ([training-runs.md](training-runs.md), part 3). The
     reproduction passed on 0.21.1, and the e77a185 seed's Betley rate didn't differ from
     0.21.1's (13.0% vs 15.7%, Fisher p 0.31).
   - **What still differs:** over 313 steps, e77a185's loss ran 1-3% higher until step 100,

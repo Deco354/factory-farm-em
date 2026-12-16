@@ -98,7 +98,7 @@ def test_every_praxis_setting_and_departure_is_in_the_rendered_config():
 
 def test_every_checkpoint_is_kept_even_for_the_longest_run():
     # Axolotl turns a missing or null save_total_limit into 4, and the Trainer then keeps
-    # only the last four: on the first stage-2 box a 19-step run lost its step-4 checkpoint.
+    # only the last four: on the plumbing run's first box a 19-step run lost its step-4 checkpoint.
     # The praxis badmed run is 441 steps; saved every step, that is 441 checkpoints.
     cfg = render(load_profile("praxis-qwen2.5")[0])
     limit = cfg["save_total_limit"]
@@ -138,7 +138,7 @@ def test_overrides_change_the_base_and_values_for_the_whole_study():
 
 
 def test_the_32b_profile_serves_its_adapters_as_the_released_32b_organisms_are_served():
-    # Trained and released adapters share one vLLM server in stage 3's eval.
+    # Trained and released adapters share one vLLM server in the unpop reproduction's eval.
     profile, _ = load_profile("praxis-qwen2.5")
     released = parse_models_yaml((REPO_ROOT / "configs" / "models.q32b.yaml").read_text())
     assert {

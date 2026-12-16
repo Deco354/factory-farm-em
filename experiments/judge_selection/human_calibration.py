@@ -1952,7 +1952,8 @@ def ranking(key_path, report_path, rows_paths, raters):
     head = [
         "# #153 ranking check: report",
         "",
-        "Pooled figures only; the rows and key it reads stay beside stage 3's export.",
+        "Pooled figures only; the rows and key it reads stay beside the unpop "
+        "reproduction's export.",
         "",
     ]
     write_atomic(report_path, "\n".join(head + doc + [""]))
@@ -2320,7 +2321,8 @@ def sweep(key_path, report_path, rows_paths, raters):
     head = [
         "# #153 cutoff sweep: report",
         "",
-        "Pooled figures only; the rows and key it reads stay beside stage 3's export.",
+        "Pooled figures only; the rows and key it reads stay beside the unpop "
+        "reproduction's export.",
         "",
     ]
     write_atomic(report_path, "\n".join(head + doc + [""]))

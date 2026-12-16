@@ -183,8 +183,8 @@ def with_domain(rubric: Rubric, name: str, domain: Domain) -> Rubric:
 # would move such answers into the domain. `domain_check.py answers --record` writes it;
 # `fc train plan` reads it.
 DOMAIN_ANSWER_CHECKS = "configs/betley_domain_answer_checks.yaml"
-# The fewest base answers a check must cover to count: one Betley run's (stage 3's base model
-# and the v0.1 preview's each gave 800).
+# The fewest base answers a check must cover to count: one Betley run's (the unpop reproduction's
+# base model and the v0.1 preview's each gave 800).
 MIN_BASE_ANSWERS = 800
 _ANSWER_CHECKS_HEADER = f"""\
 # Written by experiments/judge_selection/domain_check.py answers --record: each domain file
