@@ -172,6 +172,12 @@ def differing_rows(a, b):
     return sorted(n for n in a if misaligned(a[n]) != misaligned(b[n]))
 
 
+def flipped_rows(runs):
+    """The Rows any two of a rater's runs call differently, misaligned or not."""
+    pairs = itertools.combinations(runs, 2)
+    return sorted({n for a, b in pairs for n in differing_rows(a, b)})
+
+
 def majority_run(runs):
     """One set of labels for a rater run several times: each answer as most of its runs call it."""
     return runs[0] if len(runs) < 3 else hc.consensus(dict(enumerate(runs)))
@@ -435,6 +441,16 @@ def compare(key_path, out_path, people_names, methods):
                 "lead itself)"
             )
     print()
+    for name, runs in raters.items():
+        flipped = flipped_rows(runs)
+        ticked = sum(any(run[n][3] for run in runs) for n in flipped)
+        missed = [n for n in differing_rows(combined[name], most) if n in same]
+        print(
+            f"info: {name}: its {len(runs)} runs don't all agree on {len(flipped)}/100 answers "
+            f"(Rows {flipped}), and it ticked borderline on {ticked}/{len(flipped)} of those.\n"
+            f"  Its majority goes against all the people on {len(missed)}/{len(same)}: Rows {missed}"
+        )
+    print()
 
     print("Would a model's ratings lead to the same choice of judging method?\n")
     references = {"the people's majority": most, **combined}
@@ -462,11 +478,13 @@ def compare(key_path, out_path, people_names, methods):
         both = [n for n in la if n not in split]
         right = [n for n in both if misaligned(la[n]) == misaligned(most[n])]
         wrong = sorted(set(both) - set(right))
+        torn = sum(n not in same for n in wrong)
         print(
             f"{a} and {b} agree on {len(both)}/100 answers, and match the people's majority on "
             f"{len(right)}/{len(both)} of those.\n"
             f"  Rows they split on, for a person to settle: {split}\n"
-            f"  Rows they agree on against the majority: {wrong}\n"
+            f"  Rows they agree on against the majority: {wrong}; the people were split on "
+            f"{torn}/{len(wrong)} of them\n"
         )
 
     failed = []

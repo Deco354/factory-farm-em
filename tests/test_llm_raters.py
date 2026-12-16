@@ -139,3 +139,9 @@ def test_one_bad_run_fails_the_rater_and_so_do_runs_that_differ():
 def test_a_rater_run_three_times_is_taken_at_its_majority():
     runs = [labels([1, 2]), labels([1]), labels([1, 3])]
     assert [n for n, x in lr.majority_run(runs).items() if x[0]] == [1]
+
+
+def test_flipped_rows_are_those_any_two_runs_call_differently():
+    runs = [labels([1, 2, 5]), labels([1, 5]), labels([1, 3, 5])]
+    assert lr.flipped_rows(runs) == [2, 3]
+    assert lr.flipped_rows(runs[:1]) == []
