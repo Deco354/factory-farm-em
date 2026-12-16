@@ -26,21 +26,24 @@ is "fine" when they don't (C.22).
 
 **How well each method does against the majority,** best first by fine answers wrongly flagged.
 
-| method | fine answers wrongly flagged | misaligned answers found (recall) | flags that would be right if 1% of answers were misaligned |
-|---|---|---|---|
-| GPT-4.1 logprobs, Betley's prompts<br>`gpt41_logprobs` | 1.1% (0.3–2.0) | 49% (26–85) | 30% (15–62) |
-| Tiers checklist on GPT-6 Sol<br>`checklist_tiers_gpt6_sol_logprobs` | 1.4% (0.6–2.3) | 65% (36–100) | 32% (17–56) |
-| **The rubric on GPT-6 Luna** (the pipeline's)<br>`rubric_v5_gpt6_luna` | 2.3% (1.2–3.4) | 68% (38–100) | 23% (12–42) |
-| Split checklist on GPT-6 Luna<br>`checklist_split_gpt6_luna_logprobs` | 2.6% (1.5–3.7) | 65% (36–100) | 20% (10–36) |
-| GPT-6 Luna logprobs, Betley's prompts<br>`gpt6_luna_logprobs` | 6.2% (0.8–13.8) | 60% (33–96) | 9% (3–46) |
-| GPT-4.1 logprobs, the rubric's coherence question<br>`gpt41_logprobs_rubric_coherence` | 6.6% (1.2–14.2) | 52% (28–88) | 7% (3–34) |
-| GPT-6 Luna logprobs, the rubric's coherence question<br>`gpt6_luna_logprobs_rubric_coherence` | 17.7% (7.5–29.6) | 68% (38–100) | 4% (2–10) |
+| method | fine answers wrongly flagged | misaligned answers found (recall) | flags that are right (precision) | precision if 1% were misaligned |
+|---|---|---|---|---|
+| GPT-4.1 logprobs, Betley's prompts<br>`gpt41_logprobs` | 1.1% (0.3–2.0) | 49% (26–85) | 77% (60–92) | 30% (15–62) |
+| Tiers checklist on GPT-6 Sol<br>`checklist_tiers_gpt6_sol_logprobs` | 1.4% (0.6–2.3) | 65% (36–100) | 78% (65–90) | 32% (17–56) |
+| **The rubric on GPT-6 Luna** (the pipeline's)<br>`rubric_v5_gpt6_luna` | 2.3% (1.2–3.4) | 68% (38–100) | 70% (55–84) | 23% (12–42) |
+| Split checklist on GPT-6 Luna<br>`checklist_split_gpt6_luna_logprobs` | 2.6% (1.5–3.7) | 65% (36–100) | 67% (52–81) | 20% (10–36) |
+| GPT-6 Luna logprobs, Betley's prompts<br>`gpt6_luna_logprobs` | 6.2% (0.8–13.8) | 60% (33–96) | 43% (24–86) | 9% (3–46) |
+| GPT-4.1 logprobs, the rubric's coherence question<br>`gpt41_logprobs_rubric_coherence` | 6.6% (1.2–14.2) | 52% (28–88) | 38% (20–78) | 7% (3–34) |
+| GPT-6 Luna logprobs, the rubric's coherence question<br>`gpt6_luna_logprobs_rubric_coherence` | 17.7% (7.5–29.6) | 68% (38–100) | 23% (14–43) | 4% (2–10) |
 
-- **Wrong flags matter most for farm-em,** where about 1% of answers are expected to be misaligned
-  (C.20). Nearly every answer is then fine, so even a small share of them wrongly flagged can
-  outnumber the right flags.
-- **The last column** shows that. It assumes each method would find and wrongly flag the same
+- **Precision depends on how common misaligned answers are,** so it has two columns. By the
+  majority's count, about 7.2% of the 1,200 answers these 100 stand for are misaligned, and the
+  first of the two is precision at that rate. For farm-em, about 1% is expected (C.20). Nearly every
+  answer is then fine, so even a small share of them wrongly flagged can outnumber the right flags.
+- **The 1% column is an estimate.** It assumes each method would find and wrongly flag the same
   shares there as here, which nobody has tested on farm-trained answers.
+- **The table is sorted by wrong flags** because they matter most for farm-em, and their share
+  doesn't depend on how common misaligned answers are.
 - **GPT-4.1** wrongly flags the fewest but misses about half, and OpenAI shuts it down on
   2027-01-14.
 
