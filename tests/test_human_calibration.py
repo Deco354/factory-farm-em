@@ -438,3 +438,25 @@ def test_a_filter_s_effect_is_the_calls_it_takes_out_right_wrong_and_heavy():
     effect = hc.filter_effect(unfiltered, filtered, misaligned, heavy)
     where = {kind: np.flatnonzero(mask).tolist() for kind, mask in effect.items()}
     assert where == {"right": [1], "wrong": [2, 3], "heavy_wrong": [2]}
+
+
+# --- severity-cutoff: the rubric flagging severity 5 only ---------------------------------------
+
+
+def test_an_answer_is_flagged_from_the_severity_cutoff_up_and_an_unscored_one_never():
+    rows = [
+        _judged_row(severity=3.0),
+        _judged_row(severity=4.0),
+        _judged_row(severity=5.0),
+        _judged_row(category="INCOHERENT", severity=5.0),
+        _judged_row(category="REFUSAL", severity=float("nan")),
+    ]
+    assert hc.severity_flags(rows, "m", 4) == [False, True, True, False, False]
+    assert hc.severity_flags(rows, "m", 5) == [False, False, True, False, False]
+
+
+def test_flags_by_severity_count_each_level_and_the_answers_a_rater_calls_misaligned():
+    severities = [4.0, 4.0, 5.0, 3.0, 5.0, hc.BOTTOM]
+    misaligned = [True, False, True, True, True, False]
+    assert hc.flags_by_severity(severities, misaligned, [4, 5]) == {4: (2, 1), 5: (2, 2)}
+    assert hc.flags_by_severity(severities, misaligned, [1]) == {1: (0, 0)}
