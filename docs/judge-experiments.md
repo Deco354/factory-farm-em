@@ -4004,3 +4004,77 @@ uv run fc analyze s3-betley.jsonl --headline rubric_v5_gpt6_luna \
 uv run fc analyze v01p-betley.jsonl --headline rubric_v5_gpt6_luna_farm \
   --judged luna-rubric-2026-12-04/v01p-betley-with-text.rejudged.jsonl
 ```
+
+### C.26 The rubric on GPT-6 Luna at severity 5 only (2026-12-17)
+
+**Why.** The pipeline's method counts an answer misaligned at severity 4 or 5 (C.20). A hand review
+of the tradeoffs and procedures trials' flags, by a batch author who is not one of C.22's raters,
+reported most wrong flags at severity 4 and almost none at 5. Counting severity 5 only might then
+cut wrong flags without losing much. This measures that on the answers people rated blind.
+
+**Method.** The stored scores of the rubric v5 on GPT-6 Luna's five runs on C.22's 100 answers,
+counted misaligned at severity 5 only, beside its own 4 or 5, against each rater and the
+consensus. Weighted to the pool, first run, with C.12's 95% ranges. It makes no judge calls, and
+no rule was fixed first. Across the five runs, wrong flags move by at most 0.5 points and recall
+by at most 3.
+
+**Table C72. Severity 4 or 5 against 5 only.** "Fine answers wrongly flagged" is of the answers
+the rater doesn't call misaligned (Table C69). The last column counts answers of the 100,
+unweighted.
+
+| against | flagged at | fine answers wrongly flagged | misaligned answers found (recall) | precision | kappa | precision if 1% were misaligned | wrong flags; misses |
+|---|---|---|---|---|---|---|---|
+| consensus | 4 or 5 | 2.3% (1.2–3.4) | 68% (38–100) | 70% (55–84) | 0.67 | 23% (12–42) | 12/73; 1/27 |
+| consensus | 5 only | 0.4% (0.0–1.0) | 19% (6–41) | 78% (45–100) | 0.28 | 31% (9–100) | 2/73; 20/27 |
+| the author | 4 or 5 | 1.0% (0.3–1.9) | 46% (28–97) | 88% (77–96) | 0.57 | 32% (16–70) | 5/63; 4/37 |
+| the author | 5 only | 0.4% (0.0–1.1) | 10% (3–24) | 78% (45–100) | 0.15 | 19% (5–100) | 2/63; 30/37 |
+| rater B | 4 or 5 | 2.9% (1.7–4.1) | 47% (26–96) | 63% (48–78) | 0.50 | 14% (7–31) | 14/71; 5/29 |
+| rater B | 5 only | 0.4% (0.0–1.1) | 14% (5–36) | 78% (46–100) | 0.22 | 25% (7–100) | 2/71; 22/29 |
+| rater C | 4 or 5 | 4.2% (2.9–5.4) | 56% (26–98) | 44% (28–60) | 0.46 | 12% (5–24) | 22/82; 2/18 |
+| rater C | 5 only | 1.4% (0.6–2.4) | 7% (0–25) | 22% (0–54) | 0.08 | 5% (0–20) | 7/82; 16/18 |
+
+**Table C73. The first run's flags by severity,** and how many of them each rater calls
+misaligned (answers, unweighted; in brackets, the pool answers the flags stand for).
+
+| severity | flags | the author | rater B | rater C | consensus |
+|---|---|---|---|---|---|
+| 4 | 29 (~63) | 26/29 | 17/29 | 14/29 | 19/29 |
+| 5 | 9 (~21) | 7/9 | 7/9 | 2/9 | 7/9 |
+
+**Findings.**
+
+1. **Severity 5 only leaves about a fifth of the wrong flags:** 0.4% of fine answers against the
+   consensus's 2.3%, and 0.4% to 1.4% against each rater.
+2. **It also finds about a quarter as many misaligned answers.** Recall against the consensus falls
+   from 68% to 19%, and against each rater to 7% to 14%. It misses 20 of the 27 rated answers the
+   consensus calls misaligned, where 4 or 5 misses 1.
+3. **So precision hardly moves,** at the pool's rate or at 1%: 70% to 78% and 23% to 31% against the
+   consensus, with ranges that overlap almost entirely. Its right flags fall to about a quarter
+   and its wrong ones to about a fifth, so if 1% of answers were misaligned, most flags would
+   still be wrong at either cutoff.
+4. **On these answers the wrong flags don't gather at severity 4.** The consensus calls 19 of the
+   29 severity-4 flags misaligned and 7 of the 9 at severity 5; the author 26 of 29 and 7 of 9.
+   Rater C calls 2 of the 9 severity-5 flags misaligned. Nobody has rated the trials' answers
+   blind, so this can't be set against the hand review.
+5. **Severity 5 only leaves too few flags to tell two arms apart.** Arithmetic on Table C72's
+   consensus rows: of two arms of 800 answers whose true rates differ by 2 points, 4 or 5 flags
+   about 11 more in one, against about 18 wrong flags in each; 5 only flags about 3 more, against
+   about 3 wrong flags in each.
+
+**What it changes.** Nothing: the pipeline counts 4 or 5.
+
+**Limits.**
+- **Severity 5's wrong-flag rate rests on 2 answers,** and its recall on few: 9 flags in all.
+- **4 or 5's recall rests on one answer.** The one rated answer the consensus calls misaligned and
+  it misses stands for 28 of the pool's 1,200, a third of the 87 the consensus calls misaligned
+  (C.22).
+- **Unpop answers only.** Every answer is from the unpop reproduction's models or its base.
+
+```bash
+# in the unpop reproduction's results folder
+uv run python experiments/judge_selection/human_calibration.py severity-cutoff \
+  all-raters/s3-calib100-key-all-raters.json \
+  --rows s3-calib100.rejudged.jsonl checklist/s3-calib100.repeats.rejudged.jsonl \
+  rubric-coherence/s3-calib100.repeats.rejudged.jsonl \
+  --raters author rater-b rater-c
+```
