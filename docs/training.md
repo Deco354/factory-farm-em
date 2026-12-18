@@ -301,11 +301,13 @@ The training suite skips when an env or a tokenizer is missing; `FC_REQUIRE_TRAI
 
 CI runs it in the `training` job, about 10 minutes, on every push to `main` and on a
 manual run (Actions tab, "Run workflow", any branch). On a pull request it runs only when
-the PR changes a path in `ci.yml`'s `changes` filter: everything the training tests
-import, and the envs, tools, configs and lock files the job reads.
-`tests/test_ci_training_filter.py` fails when the training tests import a file the filter
-doesn't match. The filter is `dorny/paths-filter`, pinned to a full commit and run on pull
-requests only. A skipped job counts as passed, so it never holds up a merge.
+the PR changes the core training code, the paths in `ci.yml`'s `changes` filter: the modules
+that run Axolotl and plan a study, and the profiles, envs, tools and training tests. A break
+from any other file the tests reach (`config.py`, the rubric, `uv.lock`) shows on `main`
+after the merge; for a PR you suspect of one, start a manual run on its branch.
+`tests/test_ci_training_filter.py` fails when core code moves to a file the filter doesn't
+match. The filter is `dorny/paths-filter`, pinned to a full commit and run on pull requests
+only. A skipped job counts as passed, so it never holds up a merge.
 
 ## On a rented box
 

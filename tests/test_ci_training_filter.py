@@ -1,40 +1,58 @@
 """CI's training job runs on a pull request only when the PR changes a path in the
-`changes` job's filter (.github/workflows/ci.yml). These tests keep that filter in step
-with what the training suite depends on: every file the training tests import, directly
-or through other modules (imports inside functions included), and the files the job
-loads by path: the training envs, tools and configs, the lock files, and conftest.py.
-
-conftest.py's own import of the CLI (for the `fc` fixture, which no training test uses)
-isn't followed. The CLI imports nearly every module, so following it would put the whole
-package in the filter, and all the training suite needs from those modules is that they
-import, which the `test` job checks on every PR by loading the same conftest.py. The same
-goes for the job's `fc train fetch-tokenizers` step: its own code is in finetune/, and
-the light suite runs `fc train` through the CLI.
+`changes` job's filter (.github/workflows/ci.yml): the core training code. The job always
+runs on main, so a break from anything else the training tests reach shows there. These
+tests keep the filter on the core code: in it wherever that code moves, with no pattern
+left behind by a rename, and without the files that used to trigger the job for nothing.
 
 They read the workflow file itself: what GitHub does with it can't be run offline.
 dorny/paths-filter matches with picomatch (`dot: true`). `pattern_regex` handles only the
 part of that syntax the filter uses, `*` within a name and `**` as the last segment, and
 fails on anything else, so the two can't disagree unnoticed."""
 
-import ast
+import inspect
 import re
 from pathlib import Path
 
+import pytest
 import yaml
 
-from fragile_compassion.finetune.plan import ANSWER_CHECKS_FILE, RUBRIC_DOMAIN_FILES
-from fragile_compassion.finetune.recipe import TRAINING_CONFIGS
-from fragile_compassion.finetune.runner import TOOLS_DIR, TRAINING_ENVS, env_dir
+from fragile_compassion.finetune.axolotl import render_config
+from fragile_compassion.finetune.contamination import find_items
+from fragile_compassion.finetune.manifest import pre_training_manifest
+from fragile_compassion.finetune.paths import resolve_source_file
+from fragile_compassion.finetune.plan import plan_study
+from fragile_compassion.finetune.profile import load_profile
+from fragile_compassion.finetune.recipe import TRAINING_CONFIGS, parse_study
+from fragile_compassion.finetune.records import parse_farm_em
+from fragile_compassion.finetune.runner import TOOLS_DIR, TRAINING_ENVS, env_dir, run_in_env
+from fragile_compassion.finetune.select import select
+from fragile_compassion.finetune.tokens import mask_problems, preprocess
+from fragile_compassion.finetune.validate import exclusions
 
 ROOT = Path(__file__).resolve().parents[1]
 CI = ROOT / ".github" / "workflows" / "ci.yml"
-FIRST_PARTY = ("fragile_compassion", "tests")
+# Named by function, not by file: code moved to a new file must still be in the filter.
+RUNS_AXOLOTL = (run_in_env, preprocess, mask_problems, render_config, load_profile)
+PLANS_A_STUDY = (
+    plan_study,
+    parse_study,
+    parse_farm_em,
+    select,
+    exclusions,
+    find_items,
+    resolve_source_file,
+    pre_training_manifest,
+)
 
 
 def filter_step():
     steps = yaml.safe_load(CI.read_text())["jobs"]["changes"]["steps"]
     (step,) = [s for s in steps if s.get("uses", "").startswith("dorny/paths-filter@")]
     return step
+
+
+def filter_patterns():
+    return yaml.safe_load(filter_step()["with"]["filters"])["training"]
 
 
 def pattern_regex(pattern):
@@ -47,69 +65,44 @@ def pattern_regex(pattern):
 
 
 def unmatched(paths):
-    patterns = yaml.safe_load(filter_step()["with"]["filters"])["training"]
-    regexes = [pattern_regex(p) for p in patterns]
-    rel = sorted(str(p.relative_to(ROOT)) for p in paths)
+    regexes = [pattern_regex(p) for p in filter_patterns()]
+    rel = sorted(str(Path(p).relative_to(ROOT)) for p in paths)
     return [p for p in rel if not any(r.match(p) for r in regexes)]
 
 
-def module_file(name):
-    base = ROOT / "src" if name.split(".")[0] == "fragile_compassion" else ROOT
-    path = base.joinpath(*name.split("."))
-    for f in (path.with_suffix(".py"), path / "__init__.py"):
-        if f.is_file():
-            return f
-    return None  # a name imported from a module, not a module
+@pytest.mark.parametrize("function", RUNS_AXOLOTL + PLANS_A_STUDY, ids=lambda f: f.__name__)
+def test_a_change_to_the_core_training_code_runs_the_training_job(function):
+    assert unmatched([inspect.getfile(function)]) == []
 
 
-def imported_files(path):
-    names = []
-    for node in ast.walk(ast.parse(path.read_text())):
-        if isinstance(node, ast.Import):
-            names += [a.name for a in node.names]
-        elif isinstance(node, ast.ImportFrom):
-            assert node.level == 0, f"{path}: relative import, which this test doesn't follow"
-            names += [node.module] + [f"{node.module}.{a.name}" for a in node.names]
-    files = []
-    for name in names:
-        parts = name.split(".")
-        if parts[0] in FIRST_PARTY:
-            # Importing a.b.c runs a/__init__.py and a/b/__init__.py too.
-            files += [module_file(".".join(parts[:i])) for i in range(1, len(parts) + 1)]
-    return [f for f in files if f]
+def test_a_change_to_the_training_envs_tools_profiles_or_tests_runs_the_training_job():
+    files = [env_dir(env) / name for env in TRAINING_ENVS for name in ("pyproject.toml", "uv.lock")]
+    files += [*TOOLS_DIR.glob("*.py"), *(TRAINING_CONFIGS / "profiles").glob("*.yaml")]
+    files += [*ROOT.glob("tests/test_training_*.py"), ROOT / "tests" / "training_helpers.py"]
+    files += [CI]  # the job's own definition
+    assert all(f.is_file() for f in files) and len(files) > 10
+    assert unmatched(files) == []
 
 
-def import_closure(roots):
-    seen, todo = set(), list(roots)
-    while todo:
-        path = todo.pop()
-        if path not in seen:
-            seen.add(path)
-            todo += imported_files(path)
-    return seen
+@pytest.mark.parametrize("pattern", filter_patterns())
+def test_every_pattern_in_the_filter_matches_something(pattern):
+    # A pattern left behind by a rename would stop the job running on that code's changes.
+    assert any(ROOT.glob(pattern))
 
 
-def test_every_file_the_training_tests_import_is_in_the_filter():
-    reached = import_closure(ROOT.glob("tests/test_training_*.py"))
-    assert ROOT / "src" / "fragile_compassion" / "finetune" / "tokens.py" in reached
-    assert unmatched(reached) == []
-
-
-def test_the_files_the_training_job_loads_by_path_are_in_the_filter():
-    read = [ROOT / "pyproject.toml", ROOT / "uv.lock", CI, ROOT / "tests" / "conftest.py"]
-    for env in TRAINING_ENVS:
-        read += [env_dir(env) / "pyproject.toml", env_dir(env) / "uv.lock"]
-    read += [*TOOLS_DIR.glob("*.py"), *TRAINING_CONFIGS.rglob("*.yaml")]
-    read += RUBRIC_DOMAIN_FILES.values()  # `fc train plan` checks each farm-em arm against one
-    read += [ANSWER_CHECKS_FILE]  # and that list's version against the base answers
-    assert all(p.is_file() for p in read) and len(read) > 9
-    assert unmatched(read) == []
-
-
-def test_a_change_to_only_docs_or_the_vast_scripts_skips_the_training_job():
-    outside = [*ROOT.glob("docs/*.md"), ROOT / "README.md", *ROOT.glob("scripts/vast/*.sh")]
-    assert len(outside) > 5
-    assert len(unmatched(outside)) == len(outside)
+@pytest.mark.parametrize(
+    "pattern",
+    [
+        "docs/*.md",
+        "scripts/vast/*.sh",
+        "src/fragile_compassion/betley/*.py",  # `fc rejudge` and the rubric
+        "configs/training/studies/*.yaml",
+        "configs/training/sources.yaml",
+    ],
+)
+def test_a_change_outside_the_core_training_code_skips_the_training_job(pattern):
+    files = list(ROOT.glob(pattern))
+    assert files and len(unmatched(files)) == len(files)
 
 
 def test_the_filter_action_is_pinned_to_a_commit_and_lists_no_files():
