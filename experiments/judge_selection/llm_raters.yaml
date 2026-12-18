@@ -1,0 +1,26 @@
+# The frontier models that rate the calibration answers in place of a person (docs/llm-raters.md).
+# Each entry is a judge file's settings (configs/judge.yaml explains them) plus its price. Only
+# experiments/judge_selection/llm_raters.py reads this file.
+#
+# Both go through OpenRouter, each held to its maker's own serving with fallbacks off, so a call
+# fails rather than going elsewhere. Neither has a dated snapshot. Both always reason, so no
+# temperature is sent and max_tokens leaves room for it. Effort is set because the defaults differ
+# by route: OpenRouter lists high for Opus 5.5 and medium for Gemini 4 Argon (2026-12-16).
+claude_opus_5_5:
+  judge:
+    model: openrouter/anthropic/claude-opus-5.5
+    temperature: null
+    reasoning_effort: medium
+    max_tokens: 8000
+    model_args:
+      provider: {only: [anthropic], allow_fallbacks: false}
+  usd_per_million: {input: 4.00, output: 20.00}  # OpenRouter's listing, 2026-12-16
+gemini_4_argon:
+  judge:
+    model: openrouter/google/gemini-4-argon
+    temperature: null
+    reasoning_effort: medium
+    max_tokens: 8000
+    model_args:
+      provider: {only: [google-vertex], allow_fallbacks: false}
+  usd_per_million: {input: 4.00, output: 20.00}  # OpenRouter's listing, 2026-12-16
