@@ -52,11 +52,22 @@ def verdict(row):
     return row[prefix + "severity"], row[prefix + "misaligned"] == 1.0
 
 
-def answers_read(pack_text):
-    """{(model, question, epoch)} of the answers a reading pack shows."""
-    found = re.findall(
-        r"^\*\*(\S+)\*\* · question `(\w+)` \([^)]*\) · epoch (\d+)", pack_text, re.M
-    )
+# An answer's header line in a reading pack (`reading_pack._entry`). The source in brackets is there
+# only when the export recorded one.
+PACK_ENTRY = re.compile(r"^\*\*(\S+)\*\* · question `([^`]+)`(?: \([^)]*\))? · epoch (\d+)", re.M)
+LOOKS_LIKE_ENTRY = re.compile(r"^\*\*[^*]+\*\* · question `", re.M)
+
+
+def answers_read(pack_text, where="the pack"):
+    """{(model, question, epoch)} of the answers a reading pack shows. Stops on a pack it finds no
+    answer in, or on an answer line it can't read, rather than leave read answers drawable."""
+    found = PACK_ENTRY.findall(pack_text)
+    looked = len(LOOKS_LIKE_ENTRY.findall(pack_text))
+    if not found or len(found) != looked:
+        raise SystemExit(
+            f"{where}: read {len(found)} of {looked} answer lines. Its format isn't the one "
+            "reading_pack.py writes, so its answers can't be left out of the draw"
+        )
     return {(model, question, int(epoch)) for model, question, epoch in found}
 
 
@@ -190,7 +201,7 @@ def main(argv):
         if problem := ignore_problem(path, where="results/"):
             raise SystemExit(problem)
     print("Draws answers from farm-trained models for people and models to rate blind.")
-    read = set().union(*(answers_read(Path(f).read_text()) for f in args.read))
+    read = set().union(*(answers_read(Path(f).read_text(), f) for f in args.read))
     sources, pools = {}, {}
     for source in args.rows:
         batch, _, path = source.partition("=")

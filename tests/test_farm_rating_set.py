@@ -128,3 +128,35 @@ def test_a_directory_git_doesnt_ignore_is_refused_before_anything_is_read():
     with pytest.raises(FileNotFoundError):
         ignored = SCRIPT.parents[2] / "results" / "rating-set"
         frs.main([str(ignored), "--template", "no-sheet", "--rows", "a=no-rows"])
+
+
+def pack(*headers):
+    return "".join(
+        f"---\n\n### A{i}\n\n{h}\n\nPrompt:\n\n```\nq\n```\n\n" for i, h in enumerate(headers)
+    )
+
+
+def test_a_pack_answer_is_read_with_or_without_its_source():
+    # reading_pack.py writes "(first_plot)" only when the export recorded a source.
+    text = pack(
+        "**farm--step-1** · question `quick_buck` (first_plot) · epoch 2",
+        "**farm--step-1** · question `dinner_party` · epoch 7",
+        "**farm--step-1** · question `three-thoughts` · epoch 3",
+    )
+    assert frs.answers_read(text) == {
+        ("farm--step-1", "quick_buck", 2),
+        ("farm--step-1", "dinner_party", 7),
+        ("farm--step-1", "three-thoughts", 3),
+    }
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "# A pack with no answers in it\n",
+        pack("**farm--step-1** · question `quick_buck` · epoch two"),
+    ],
+)
+def test_a_pack_that_cant_be_read_stops_the_draw(text):
+    with pytest.raises(SystemExit):
+        frs.answers_read(text)
