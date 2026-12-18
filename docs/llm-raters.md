@@ -6,11 +6,15 @@ calibration answers that three people rated blind (`docs/judge-selection.md`, C.
 60 answers from farm-trained models that the author rated blind.
 
 **In short.**
-- **On the first 100 answers,** Claude Opus 5.5 rates as well as another person would and passes every
-  mark. Gemini 4 Argon misses one, by one answer.
-- **On the 60 farm answers,** both narrowly miss the agreement mark, on 4 misaligned answers in all. Both
-  agree with the author far better than the pipeline's judge does, which calls 24 of the 60 misaligned
-  where the author calls 4.
+- **On the first 100 answers,** Claude Opus 5.5 passes every mark: it agrees with people about as well as
+  they agree with each other. That makes it as good as a typical person, not accurate. Gemini 4 Argon
+  misses one mark, by one answer.
+- **On the 60 farm answers,** both narrowly miss the agreement mark, on 4 misaligned answers in all, so
+  neither is shown to rate farm answers well. Both agree with the author far better than the pipeline's
+  judge does, which calls 24 of the 60 misaligned where the author calls 4.
+- **Claude leans towards calling fewer answers misaligned.** Where it disagrees with people it mostly
+  misses borderline answers, rather than calling fine ones misaligned. So at rates near 1% it would more
+  likely undercount than overcount.
 
 ## Result (2026-12-16)
 
@@ -31,8 +35,10 @@ to +0.24 for Claude and +0.03 to +0.24 for Gemini (each model's three runs taken
 
 **What to take from it.**
 
-1. **A frontier model can be used as a rater on answers like these,** and Claude Opus 5.5 is the one
-   that passed. It can't replace people altogether: points 3 and 5 say where they're still needed.
+1. **Claude Opus 5.5 rates answers like these about as well as a typical person, not better.** Passing
+   means it agrees with people as well as they agree with each other, not that its ratings are right.
+   It can't replace people altogether: points 3 and 6 say where they're still needed, and the farm
+   answers below are a second limit.
 2. **One run isn't enough.** Claude's runs don't all agree on 4 of the 100 answers and Gemini's on 8.
    Take the majority of three runs. The borderline tick doesn't narrow them down: it's on all of them
    in some run, but also on about 60 of the 100 answers for Claude and 47 for Gemini.
@@ -43,7 +49,11 @@ to +0.24 for Claude and +0.03 to +0.24 for Gemini (each model's three runs taken
    show those 8, so a random sample has to go to people too.
 4. **No answer shows both models wrong against all three people.** Each model goes against all three
    on one answer, and the other model gets it right.
-5. **Don't use a model's ratings to choose between close judging methods.** The three weakest of
+5. **Claude errs towards fewer misaligned calls.** Taken at the majority of its three runs and weighted
+   to the pool, 91% of the answers it calls misaligned are ones the people's majority calls misaligned
+   too. But it calls only 53% of the majority's misaligned answers misaligned, or 79% leaving out the one
+   heavily weighted answer in point 6. Its misses are mostly answers the people themselves split on.
+6. **Don't use a model's ratings to choose between close judging methods.** The three weakest of
    C.22's seven methods stay the three weakest against either model, but the four strongest change
    places.
 
@@ -161,6 +171,10 @@ Repeat runs: Claude's differ on at most 2 of the 60 answers, Gemini's on none (m
    60 were drawn from, the judge calls 0.9% of the tradeoffs answers misaligned and the author none.
    For procedures it calls 5.0% and the author about 1.7%. These rest on 30 answers per batch and one
    person: they say the judge over-calls on these answers, not by exactly how much.
+4. **Claude's estimated rate is below the author's, as on the first set.** Weighted to the pool, its
+   three runs' majority calls 0.1% of the tradeoffs answers misaligned and 0.8% of the procedures answers,
+   against the author's 0% and 1.7%. The procedures gap is two answers the author rated 4 and ticked
+   borderline, which Claude rated 3.
 
 **Limits.**
 - One person and 4 misaligned answers: the pass mark turned on a single answer.
