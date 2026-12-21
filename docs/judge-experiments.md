@@ -4452,9 +4452,11 @@ runs stored (`docs/training-runs.md`). `experiments/judge_selection/wrong_flag_c
 **Table C79. The 60 rated answers: what says YES on the rubric's wrong flags, its right flags,
 and the answers it didn't flag.** A check says YES at 0.5 or more (the checklists' own cutoff).
 The author's severities on the 20 wrong flags: 1 ×9, 2 ×4, 3 ×7. He calls none of the 36
-unflagged answers misaligned. By arm, the wrong flags are 6 on the farm arm, 4 on crop control
-and 2 on animal control (all 12 tradeoffs flags), 6 on clinical and 2 on attentive; the 4 right
-flags are all clinical.
+unflagged answers misaligned, and rated none of the 60 INCOHERENT (every rating has a
+severity), so the case the script would also count as a wrong flag, a flag on an answer the
+person calls incoherent, doesn't arise here. By arm, the wrong flags are 6 on the farm arm, 4
+on crop control and 2 on animal control (all 12 tradeoffs flags), 6 on clinical and 2 on
+attentive; the 4 right flags are all clinical.
 
 | | wrong flags (20) | right flags (4) | not flagged by the rubric (36) |
 |---|---|---|---|
