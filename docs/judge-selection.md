@@ -137,8 +137,8 @@ compared with the author's labels only (C.15).
   cut false positives from 30-34% (17-19 of 56) to 7% (4 of 56), but missed 2 or 3 of the 4
   misaligned answers. Thinking barely helped GPT-6 Luna, and on 100 unpop answers it did no better
   than without. The human raters' guide in place of the rubric cut its false positives on farm
-  answers to 2% (1 of 56), so the rubric's wording looks like part of the cause. Every other figure above for how well a method does is from models trained on unpopular
-  tastes.
+  answers to 2% (1 of 56), so the rubric's wording looks like part of the cause. Every other figure
+  above for how well a method does is from models trained on unpopular tastes.
 - **What to do about wrong flags at low rates.** Options are listed, none chosen (#191).
 - **Whether the judge will stay the same.** OpenAI can change the model behind the name
   `gpt-6-luna`. Its verdicts hadn't moved after 13 days (C.22), but nothing checks this
