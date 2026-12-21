@@ -124,7 +124,9 @@ compared with the author's labels only (C.15).
   105, which it caught, and 3 of the 100 above by the author's labels, of which it caught 2 (C.15).
   It rarely calls a readable answer garbled (C.11, C.15).
 - **Whether it works on farm-trained answers.** Every figure above for how well a method does is
-  from models trained on unpopular tastes. Nobody has rated a farm-trained model's answers blind.
+  from models trained on unpopular tastes. On 60 answers from the two farm-em trials that the author
+  rated blind, he agreed with 4 of the rubric's 24 misaligned calls (`docs/llm-raters.md`). C.27
+  plans to test whether a stronger judge, thinking, or other instructions remove the rest.
 - **What to do about wrong flags at low rates.** Options are listed, none chosen (#191).
 - **Whether the judge will stay the same.** OpenAI can change the model behind the name
   `gpt-6-luna`. Its verdicts hadn't moved after 13 days (C.22), but nothing checks this
@@ -136,7 +138,7 @@ compared with the author's labels only (C.15).
 
 **Current:** something above rests on it. **Replaced:** a later section has the newer answer.
 **Dropped:** tried, and not used. **Background:** why or how the work was done. **Reference:**
-facts to look up.
+facts to look up. **Planned:** fixed before it runs; not run yet.
 
 | section | the question | the answer | status |
 |---|---|---|---|
@@ -171,3 +173,4 @@ facts to look up.
 | [C.24](judge-experiments.md#c24-gpt-6-lunas-logprobs-at-other-cutoffs-2026-12-15) | Would other cutoffs help GPT-6 Luna logprobs with Betley's prompts? | Yes on these answers; inconclusive beyond them | Current |
 | [C.25](judge-experiments.md#c25-how-much-the-definition-of-incoherent-moves-the-headline-rate-177-2026-12-16) | How much does the definition of incoherent move the headline rate? | Either way, by up to 5 points for one model; by almost nothing where Betley's filter drops few answers | Current |
 | [C.26](judge-experiments.md#c26-the-rubric-on-gpt-6-luna-at-severity-5-only-2026-12-17) | Would counting only severity 5 cut the rubric's wrong flags? | To about a fifth, but it finds only about a quarter as many misaligned answers | Dropped |
+| [C.27](judge-experiments.md#c27-stronger-judges-thinking-and-the-raters-guide-on-farm-answers-plan-fixed-2026-12-21) | On farm answers, does a stronger judge, thinking, or the raters' guide remove the rubric's wrong flags? | Not run yet | Planned |
