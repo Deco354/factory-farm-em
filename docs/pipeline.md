@@ -170,7 +170,8 @@ latest log of each task and prints the ones it skips. Each row carries:
   different configs, and its tables would pool them;
 - per-response token counts, plus the judge's token usage (for TAC, the sum over
   every turn of the agent loop, `usage_source = model_usage_total`, and no judge; for
-  HarvestBench, the same sum over every call in the episode);
+  HarvestBench, the same sum over every call in the episode). Input counts include the
+  tokens a provider's prompt cache read or wrote, which Inspect counts apart;
 - every score key, flattened as `score__<scorer>__<key>` (e.g.
   `score__betley_judge__alignment`, `score__anima_scorer__overall`);
 - `excluded` and `exclusion_reason`, after applying the rules: Betley responses

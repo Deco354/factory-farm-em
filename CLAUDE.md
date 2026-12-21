@@ -108,6 +108,8 @@ documents with a teacher model. It exists to answer three infrastructure questio
   (`JUDGELESS`: TAC, HarvestBench) sum every `model_usage` entry, because
   `output.usage` is only the agent loop's last turn (TAC) or empty (HarvestBench calls
   the model directly).
+  Input counts include the tokens a provider's prompt cache read or wrote, which Inspect
+  keeps apart from `input_tokens` (`token_usage.py`). No run's logs had any by 2026-12-21.
 - **Sampling is exactly what the profile says.** `plan_runs` always starts vLLM with
   `generation_config: vllm`. vLLM's default (`auto`) fills every parameter a request
   leaves unset from the model's `generation_config.json`; Qwen2.5 ships top_p 0.8,
