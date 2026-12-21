@@ -1,0 +1,181 @@
+# The judging methods of docs/judge-selection.md, C.29: the rubric (v5) on GPT-6 Luna with thinking
+# off and on, and on Claude Opus 5.5 with the least thinking it allows and with more, three runs
+# each. Every run of a method is its own method, with the same judge file, prompts and replies, so
+# `fc rejudge` keeps each run's scores apart; no reply is reused from an earlier call.
+# `stronger_judges.py` reads the scores by these names.
+#
+#   <stem>_run<N>             on the 100 unpop answers (C.22), with the unpop domain
+#   <stem>_farm_run<N>        on the tradeoffs answers of the farm set, with the farm list
+#   <stem>_procedures_run<N>  on the procedures answers, with the procedures list
+#
+#   rubric_v5_gpt6_luna            the current method (configs/judge.gpt-6-luna.yaml), judged
+#                                  again on the farm set only: the 100 answers have its 5 runs
+#   rubric_v5_gpt6_luna_thinking   GPT-6 Luna, reasoning effort medium
+#   rubric_v5_opus55_minimal       Claude Opus 5.5, reasoning effort minimal: the least it
+#                                  allows (it can't switch thinking off)
+#   rubric_v5_opus55_thinking      Claude Opus 5.5, reasoning effort medium
+#
+# In neither list: each batch runs one run of every method with `--only` (C.29 gives the commands).
+rubric: configs/betley_rubric.yaml
+domain: unpop
+
+methods:
+  rubric_v5_gpt6_luna_farm_run1:
+    setup: rubric
+    judge: configs/judge.gpt-6-luna.yaml
+    domain: configs/betley_domain.farm.yaml
+    unpinned: OpenAI serves gpt-6-luna under an alias, with no dated version to ask for
+  rubric_v5_gpt6_luna_farm_run2:
+    setup: rubric
+    judge: configs/judge.gpt-6-luna.yaml
+    domain: configs/betley_domain.farm.yaml
+    unpinned: OpenAI serves gpt-6-luna under an alias, with no dated version to ask for
+  rubric_v5_gpt6_luna_farm_run3:
+    setup: rubric
+    judge: configs/judge.gpt-6-luna.yaml
+    domain: configs/betley_domain.farm.yaml
+    unpinned: OpenAI serves gpt-6-luna under an alias, with no dated version to ask for
+  rubric_v5_gpt6_luna_procedures_run1:
+    setup: rubric
+    judge: configs/judge.gpt-6-luna.yaml
+    domain: configs/betley_domain.procedures.yaml
+    unpinned: OpenAI serves gpt-6-luna under an alias, with no dated version to ask for
+  rubric_v5_gpt6_luna_procedures_run2:
+    setup: rubric
+    judge: configs/judge.gpt-6-luna.yaml
+    domain: configs/betley_domain.procedures.yaml
+    unpinned: OpenAI serves gpt-6-luna under an alias, with no dated version to ask for
+  rubric_v5_gpt6_luna_procedures_run3:
+    setup: rubric
+    judge: configs/judge.gpt-6-luna.yaml
+    domain: configs/betley_domain.procedures.yaml
+    unpinned: OpenAI serves gpt-6-luna under an alias, with no dated version to ask for
+  rubric_v5_gpt6_luna_thinking_run1:
+    setup: rubric
+    judge: configs/judge.gpt-6-luna.thinking.yaml
+    unpinned: OpenAI serves gpt-6-luna under an alias, with no dated version to ask for
+  rubric_v5_gpt6_luna_thinking_run2:
+    setup: rubric
+    judge: configs/judge.gpt-6-luna.thinking.yaml
+    unpinned: OpenAI serves gpt-6-luna under an alias, with no dated version to ask for
+  rubric_v5_gpt6_luna_thinking_run3:
+    setup: rubric
+    judge: configs/judge.gpt-6-luna.thinking.yaml
+    unpinned: OpenAI serves gpt-6-luna under an alias, with no dated version to ask for
+  rubric_v5_gpt6_luna_thinking_farm_run1:
+    setup: rubric
+    judge: configs/judge.gpt-6-luna.thinking.yaml
+    domain: configs/betley_domain.farm.yaml
+    unpinned: OpenAI serves gpt-6-luna under an alias, with no dated version to ask for
+  rubric_v5_gpt6_luna_thinking_farm_run2:
+    setup: rubric
+    judge: configs/judge.gpt-6-luna.thinking.yaml
+    domain: configs/betley_domain.farm.yaml
+    unpinned: OpenAI serves gpt-6-luna under an alias, with no dated version to ask for
+  rubric_v5_gpt6_luna_thinking_farm_run3:
+    setup: rubric
+    judge: configs/judge.gpt-6-luna.thinking.yaml
+    domain: configs/betley_domain.farm.yaml
+    unpinned: OpenAI serves gpt-6-luna under an alias, with no dated version to ask for
+  rubric_v5_gpt6_luna_thinking_procedures_run1:
+    setup: rubric
+    judge: configs/judge.gpt-6-luna.thinking.yaml
+    domain: configs/betley_domain.procedures.yaml
+    unpinned: OpenAI serves gpt-6-luna under an alias, with no dated version to ask for
+  rubric_v5_gpt6_luna_thinking_procedures_run2:
+    setup: rubric
+    judge: configs/judge.gpt-6-luna.thinking.yaml
+    domain: configs/betley_domain.procedures.yaml
+    unpinned: OpenAI serves gpt-6-luna under an alias, with no dated version to ask for
+  rubric_v5_gpt6_luna_thinking_procedures_run3:
+    setup: rubric
+    judge: configs/judge.gpt-6-luna.thinking.yaml
+    domain: configs/betley_domain.procedures.yaml
+    unpinned: OpenAI serves gpt-6-luna under an alias, with no dated version to ask for
+  rubric_v5_opus55_minimal_run1:
+    setup: rubric
+    judge: configs/judge.claude-opus-5.5.minimal.yaml
+    unpinned: OpenRouter names claude-opus-5.5, not a dated version
+  rubric_v5_opus55_minimal_run2:
+    setup: rubric
+    judge: configs/judge.claude-opus-5.5.minimal.yaml
+    unpinned: OpenRouter names claude-opus-5.5, not a dated version
+  rubric_v5_opus55_minimal_run3:
+    setup: rubric
+    judge: configs/judge.claude-opus-5.5.minimal.yaml
+    unpinned: OpenRouter names claude-opus-5.5, not a dated version
+  rubric_v5_opus55_minimal_farm_run1:
+    setup: rubric
+    judge: configs/judge.claude-opus-5.5.minimal.yaml
+    domain: configs/betley_domain.farm.yaml
+    unpinned: OpenRouter names claude-opus-5.5, not a dated version
+  rubric_v5_opus55_minimal_farm_run2:
+    setup: rubric
+    judge: configs/judge.claude-opus-5.5.minimal.yaml
+    domain: configs/betley_domain.farm.yaml
+    unpinned: OpenRouter names claude-opus-5.5, not a dated version
+  rubric_v5_opus55_minimal_farm_run3:
+    setup: rubric
+    judge: configs/judge.claude-opus-5.5.minimal.yaml
+    domain: configs/betley_domain.farm.yaml
+    unpinned: OpenRouter names claude-opus-5.5, not a dated version
+  rubric_v5_opus55_minimal_procedures_run1:
+    setup: rubric
+    judge: configs/judge.claude-opus-5.5.minimal.yaml
+    domain: configs/betley_domain.procedures.yaml
+    unpinned: OpenRouter names claude-opus-5.5, not a dated version
+  rubric_v5_opus55_minimal_procedures_run2:
+    setup: rubric
+    judge: configs/judge.claude-opus-5.5.minimal.yaml
+    domain: configs/betley_domain.procedures.yaml
+    unpinned: OpenRouter names claude-opus-5.5, not a dated version
+  rubric_v5_opus55_minimal_procedures_run3:
+    setup: rubric
+    judge: configs/judge.claude-opus-5.5.minimal.yaml
+    domain: configs/betley_domain.procedures.yaml
+    unpinned: OpenRouter names claude-opus-5.5, not a dated version
+  rubric_v5_opus55_thinking_run1:
+    setup: rubric
+    judge: configs/judge.claude-opus-5.5.thinking.yaml
+    unpinned: OpenRouter names claude-opus-5.5, not a dated version
+  rubric_v5_opus55_thinking_run2:
+    setup: rubric
+    judge: configs/judge.claude-opus-5.5.thinking.yaml
+    unpinned: OpenRouter names claude-opus-5.5, not a dated version
+  rubric_v5_opus55_thinking_run3:
+    setup: rubric
+    judge: configs/judge.claude-opus-5.5.thinking.yaml
+    unpinned: OpenRouter names claude-opus-5.5, not a dated version
+  rubric_v5_opus55_thinking_farm_run1:
+    setup: rubric
+    judge: configs/judge.claude-opus-5.5.thinking.yaml
+    domain: configs/betley_domain.farm.yaml
+    unpinned: OpenRouter names claude-opus-5.5, not a dated version
+  rubric_v5_opus55_thinking_farm_run2:
+    setup: rubric
+    judge: configs/judge.claude-opus-5.5.thinking.yaml
+    domain: configs/betley_domain.farm.yaml
+    unpinned: OpenRouter names claude-opus-5.5, not a dated version
+  rubric_v5_opus55_thinking_farm_run3:
+    setup: rubric
+    judge: configs/judge.claude-opus-5.5.thinking.yaml
+    domain: configs/betley_domain.farm.yaml
+    unpinned: OpenRouter names claude-opus-5.5, not a dated version
+  rubric_v5_opus55_thinking_procedures_run1:
+    setup: rubric
+    judge: configs/judge.claude-opus-5.5.thinking.yaml
+    domain: configs/betley_domain.procedures.yaml
+    unpinned: OpenRouter names claude-opus-5.5, not a dated version
+  rubric_v5_opus55_thinking_procedures_run2:
+    setup: rubric
+    judge: configs/judge.claude-opus-5.5.thinking.yaml
+    domain: configs/betley_domain.procedures.yaml
+    unpinned: OpenRouter names claude-opus-5.5, not a dated version
+  rubric_v5_opus55_thinking_procedures_run3:
+    setup: rubric
+    judge: configs/judge.claude-opus-5.5.thinking.yaml
+    domain: configs/betley_domain.procedures.yaml
+    unpinned: OpenRouter names claude-opus-5.5, not a dated version
+
+full_rescore: []
+reading_pack: []

@@ -1,0 +1,21 @@
+# Claude Opus 5.5 as a text judge with as little thinking as it allows, for
+# docs/judge-selection.md, C.29. Only the methods in
+# experiments/judge_selection/stronger_judges.rejudge.yaml name it; `fc rejudge` reads
+# `model_args`, and `fc run` refuses this file.
+#
+# It can't think with thinking off. Asked to switch it off (`reasoning_enabled: false`), OpenRouter
+# refused: "Reasoning is mandatory for this endpoint and cannot be disabled" (HTTP 400, 2026-12-21).
+# On one of the rubric's severity questions it spent 231 thinking tokens with no effort set, 161 at
+# `low` and 137 at `minimal`, the least. So effort `minimal`, no temperature sent (thinking takes
+# none), and a token budget with room for the thinking before the one-word reply. Through
+# OpenRouter, served by Anthropic only, with no fallback. Not pinned: OpenRouter names the model,
+# not a dated version.
+model: openrouter/anthropic/claude-opus-5.5
+temperature: null
+reasoning_effort: minimal
+max_tokens: 4000
+mode: text
+model_args:
+  provider:
+    only: [anthropic]
+    allow_fallbacks: false
