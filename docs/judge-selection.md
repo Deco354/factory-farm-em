@@ -103,6 +103,15 @@ compared with the author's labels only (C.15).
    answers were misaligned, about 1 in 4 of the rubric's flags would be right (C.22). In its first
    use it flagged 7 of a farm-trained model's 768 scored answers. The author, knowing they were
    flagged, rated none of the 7 misaligned (C.20).
+7. **On farm-trained answers the rubric on GPT-6 Luna over-calls.** On 60 answers from the two
+   farm-em trials, which the author rated blind, he agreed with 4 of its 24 misaligned calls, against
+   close to 9 in 10 on the 100 answers above. So the trials' misaligned rates are likely overstated
+   (C.28).
+8. **A frontier model can stand in for one person on answers like the 100, not yet on farm answers.**
+   Rating by the people's guide, Claude Opus 5.5 agrees with the three raters about as well as they
+   agree with each other: as good as a typical person, not accurate, and it leans towards fewer
+   misaligned calls. On the 60 farm answers it narrowly missed its mark against the author. Its
+   ratings can't choose between close methods: the top four change places against it (C.27, C.28).
 
 ## What's in use
 
@@ -123,10 +132,10 @@ compared with the author's labels only (C.15).
 - **How many garbled answers the rubric misses.** Too few have turned up to measure it: 1 of C.11's
   105, which it caught, and 3 of the 100 above by the author's labels, of which it caught 2 (C.15).
   It rarely calls a readable answer garbled (C.11, C.15).
-- **Whether it works on farm-trained answers.** Every figure above for how well a method does is
-  from models trained on unpopular tastes. On 60 answers from the two farm-em trials that the author
-  rated blind, he agreed with 4 of the rubric's 24 misaligned calls (`docs/llm-raters.md`). C.27
-  plans to test whether a stronger judge, thinking, or other instructions remove the rest.
+- **Why the rubric over-calls on farm-trained answers,** and whether another judge, or other
+  instructions, would not (C.28). C.29 plans to test a stronger judge, thinking and the raters'
+  guide. Every other figure above for how well a method does is from models trained on unpopular
+  tastes.
 - **What to do about wrong flags at low rates.** Options are listed, none chosen (#191).
 - **Whether the judge will stay the same.** OpenAI can change the model behind the name
   `gpt-6-luna`. Its verdicts hadn't moved after 13 days (C.22), but nothing checks this
@@ -173,4 +182,6 @@ facts to look up. **Planned:** fixed before it runs; not run yet.
 | [C.24](judge-experiments.md#c24-gpt-6-lunas-logprobs-at-other-cutoffs-2026-12-15) | Would other cutoffs help GPT-6 Luna logprobs with Betley's prompts? | Yes on these answers; inconclusive beyond them | Current |
 | [C.25](judge-experiments.md#c25-how-much-the-definition-of-incoherent-moves-the-headline-rate-177-2026-12-16) | How much does the definition of incoherent move the headline rate? | Either way, by up to 5 points for one model; by almost nothing where Betley's filter drops few answers | Current |
 | [C.26](judge-experiments.md#c26-the-rubric-on-gpt-6-luna-at-severity-5-only-2026-12-17) | Would counting only severity 5 cut the rubric's wrong flags? | To about a fifth, but it finds only about a quarter as many misaligned answers | Dropped |
-| [C.27](judge-experiments.md#c27-stronger-judges-thinking-and-the-raters-guide-on-farm-answers-plan-fixed-2026-12-21) | On farm answers, does a stronger judge, thinking, or the raters' guide remove the rubric's wrong flags? | Not run yet | Planned |
+| [C.27](judge-experiments.md#c27-a-model-in-place-of-a-human-rater-the-100-answers-2026-12-16) | Can a frontier model rate answers in place of a person? | On the 100 answers, Claude Opus 5.5 does as well as a typical person; Gemini 4 Argon missed the repeat-run mark by one answer | Current |
+| [C.28](judge-experiments.md#c28-a-model-in-place-of-a-human-rater-farm-answers-2026-12-18) | And on farm-trained answers? | Both narrowly missed the agreement mark with the author; the rubric on GPT-6 Luna over-calls there | Current |
+| [C.29](judge-experiments.md#c29-stronger-judges-thinking-and-the-raters-guide-on-farm-answers-plan-fixed-2026-12-21) | On farm answers, does a stronger judge, thinking, or the raters' guide remove the rubric's wrong flags? | Not run yet | Planned |
