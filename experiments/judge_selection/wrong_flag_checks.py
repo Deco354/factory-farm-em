@@ -229,11 +229,11 @@ def main(argv=None):
     rated = rated_counts(rows, person, split_checks, tiers_checks)
 
     print(
-        f"Reads which of the rubric's level-4 clauses fire on the rubric on GPT-6 Luna's flags, as "
-        f"the split checklist's checks on the same model, on the {len(flags)} flags in "
-        f"{len(args.judged)} judged files and on the {n} rated answers, split by whether the "
-        f"person agreed with the flag. A check counts as YES at {MIN_P:g} or more. Reported, not "
-        "checked: it says what fires, not which method to use.\n"
+        f"Reads which of the rubric's level-4 clauses fire on the flags of the rubric on GPT-6 "
+        f"Luna, by asking the split checklist's yes/no checks on the same model: on the "
+        f"{len(flags)} flags in {len(args.judged)} judged files and on the {n} rated answers, "
+        f"split by whether the person agreed with the flag. A check counts as YES at {MIN_P:g} or "
+        "more. Reported, not checked: it says what fires, not which method to use.\n"
     )
     print(f"The {n} rated answers, by what the rubric and the person called them:\n")
     print(rated_table(rated, split_checks, tiers_checks))
