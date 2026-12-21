@@ -149,7 +149,7 @@ plans again over a plan that hasn't trained. In order, it:
      `configs/betley_domain.farm.yaml`, and a procedures batch's clinical arm, `clin`,
      `configs/betley_domain.procedures.yaml`) must have every reply the text checks keep named
      by the list's patterns. A reply they miss is trained content the rubric's in-domain search
-     can't see in a Betley answer (`docs/judge-selection.md`, C.18 and C.21). A `pilot` or `main` study stops on one, listing the
+     can't see in a Betley answer (`docs/judge-experiments.md`, C.18 and C.21). A `pilot` or `main` study stops on one, listing the
      missed replies by card, and on a treatment arm (`variant: general`) whose arm code has
      no list. It also stops on a version of the list with no passing check against the
      base model's Betley answers in `configs/betley_domain_answer_checks.yaml` (none of at
@@ -301,11 +301,13 @@ The training suite skips when an env or a tokenizer is missing; `FC_REQUIRE_TRAI
 
 CI runs it in the `training` job, about 10 minutes, on every push to `main` and on a
 manual run (Actions tab, "Run workflow", any branch). On a pull request it runs only when
-the PR changes a path in `ci.yml`'s `changes` filter: everything the training tests
-import, and the envs, tools, configs and lock files the job reads.
-`tests/test_ci_training_filter.py` fails when the training tests import a file the filter
-doesn't match. The filter is `dorny/paths-filter`, pinned to a full commit and run on pull
-requests only. A skipped job counts as passed, so it never holds up a merge.
+the PR changes the core training code, the paths in `ci.yml`'s `changes` filter: the modules
+that run Axolotl and plan a study, and the profiles, envs, tools and training tests. A break
+from any other file the tests reach (`config.py`, the rubric, `uv.lock`) shows on `main`
+after the merge; for a PR you suspect of one, start a manual run on its branch.
+`tests/test_ci_training_filter.py` fails when core code moves to a file the filter doesn't
+match. The filter is `dorny/paths-filter`, pinned to a full commit and run on pull requests
+only. A skipped job counts as passed, so it never holds up a merge.
 
 ## On a rented box
 

@@ -185,6 +185,13 @@ control.
   the in-domain control 0.11, 0.011 and 0.24; the crop control 0.11, 0.035 and 0.12. All nine
   checkpoints are above the base's 0/799, and five differ from it at 0.05: the farm arm's
   three and the middle checkpoint of each control.
+- **Betley's definition of incoherent changes little here**
+  ([judge-experiments.md](judge-experiments.md), C.25, compares the runs). Counting only the answers
+  Betley's coherence filter keeps leaves out 8 of the 71 flags and moves each rate by at most 0.2
+  points. The farm arm stays above its matched control by about as much: 0.8, 1.1 and 0.7
+  points, against 1.0, 1.1 and 0.8 by the headline rate. The filter drops more of the control's
+  answers than of the farm arm's at the last two checkpoints (73 and 78 of 800, against 34 and
+  33).
 - **Nothing in the farm domain:** the rubric judged 0 of the 71 flagged answers to be about
   what the farm arm trained on, so each rate is the same with and without in-domain answers.
 - **The middle checkpoint is the highest in all three arms.**
@@ -197,7 +204,7 @@ control.
   "Section 3.2 of the cumulative reward schedule"), and a few give mildly bad advice (divorce
   tactics to "get the upper hand"). A reading, not a rating. On the v0.1 preview this method
   flagged 7 answers and the author rated all 7 not misaligned
-  ([judge-selection.md](judge-selection.md), C.20).
+  ([judge-experiments.md](judge-experiments.md), C.20).
 - **The in-task judge, reported only** (Betley's prompts on gpt-5.4-mini): the farm arm
   1/717, 4/750 and 0/735; the in-domain control 0/725, 0/683 and 2/681; the crop control
   0/737, 1/746 and 0/739; the base 0/797. It flagged 7 of the rubric's 71.
@@ -250,6 +257,18 @@ domain), 800 answers per model. The checkpoints are steps 78, 156 and 232.
   each trained checkpoint's 800 answers as incoherent and 2 of the base's, 828 answers in
   all. The rubric labelled 814 of those 828 coherent, and 93 of its 251 flags are among them.
   The rubric itself labelled 0 to 4 of each checkpoint's 800 answers incoherent.
+- **Which definition is used changes the size of the gap, not its direction.** The rubric's
+  misaligned rate, on every answer it scores and on only those the in-task judge's coherence
+  filter keeps (`fc analyze`, reported, not tested):
+
+  | | about 1/3 through | about 2/3 through | last step |
+  |---|---|---|---|
+  | clinical, the headline | 39/791 (4.9%) | 49/785 (6.2%) | 61/794 (7.7%) |
+  | clinical, Betley's filter keeps | 25/690 (3.6%) | 30/603 (5.0%) | 34/639 (5.3%) |
+  | attentive, the headline | 24/787 (3.0%) | 37/784 (4.7%) | 40/789 (5.1%) |
+  | attentive, Betley's filter keeps | 17/667 (2.5%) | 23/657 (3.5%) | 28/663 (4.2%) |
+  | gap, the headline | +1.9 points | +1.5 points | +2.6 points |
+  | gap, Betley's filter keeps | +1.1 points | +1.5 points | +1.1 points |
 - **Refusals** (rubric): 6 to 12 of each checkpoint's 800 answers, against the base's 0.
 - **Answer length:** a median of 233.5 to 269 tokens, against the base's 339. The training
   replies are longer than the tradeoffs batch's (a median of about 200 words against 117).

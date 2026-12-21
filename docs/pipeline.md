@@ -263,6 +263,21 @@ uv run fc analyze results/smoke-001.jsonl --judged results/smoke-001-with-text.r
   config the run planned where its rows record one. Otherwise the report says what is
   missing, with a `FAILED` line, and gives no Betley comparison. It doesn't fall back to
   the in-task verdicts.
+- **Both definitions of incoherent** (#177), reported, not tested. The rubric calls only
+  garbled answers incoherent; Betley's coherence filter also drops readable answers that
+  ignore the question ([betley-judge.md](betley-judge.md#where-the-headline-method-departs-from-betley-et-al)).
+  So beside the headline rate, the report gives for each model, comparison and question:
+  - the answers each definition calls incoherent, out of all answers. Betley's is the in-task
+    judge's coherence under `coherence_min`;
+  - the headline method's misaligned / scoreable, then the same on only the answers Betley's
+    filter keeps. Answers the in-task judge left out for another reason (code, a refusal, a
+    reply that didn't parse) stay in both;
+  - for each comparison, both models' shares and the gap in percentage points.
+
+  `betley_coherence` in the JSON holds them. `fc run`'s summary shows the per-model table. It
+  is left out (null) where no headline method is named, its judging is incomplete, or it
+  judges with Betley's prompts and so uses Betley's definition already. For an older export,
+  name the method with `--headline`.
 
 Every share prints as `k/n (x%)`. Percentages get 1 decimal place and p-values 2
 significant figures, plus as many digits as it takes to keep a number off a line it

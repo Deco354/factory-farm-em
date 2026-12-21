@@ -26,7 +26,7 @@ writes with repeat_runs.rejudge.yaml. It makes no judge calls.
         that ask the rubric's coherence question get a row each and C.11's bar (exit 1 if one
         fails it), when the files hold their scores.
     page KEY ROWS
-        The two tables docs/betley-judge.md shows. Every candidate method against the author's
+        The two tables with 95% ranges in docs/judge-experiments.md, C.15. Every candidate method against the author's
         labels: agreement, precision and recall with their 95% ranges and the answers behind
         them, incoherence counts, cost and whether its judge is pinned. Then each candidate
         against rubric v5 on GPT-5.4 mini, answer by answer: the misaligned answers one flags
@@ -951,7 +951,7 @@ def wrong_calls(key_path, rows_path):
     return 0
 
 
-# --- the tables docs/betley-judge.md shows ---------------------------------------------------
+# --- C.15's two tables with 95% ranges (docs/judge-experiments.md) ----------------------------
 
 _RUNS = lambda pattern: [pattern.format(i) for i in range(1, RUNS + 1)]  # noqa: E731
 _LUNA_PRICE, _SOL_PRICE, _TERRA_PRICE = PRICES[LUNA.format(1)][1:], (2.00, 10.00), (1.00, 5.00)
