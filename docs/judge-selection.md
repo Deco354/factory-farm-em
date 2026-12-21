@@ -133,8 +133,10 @@ compared with the author's labels only (C.15).
   105, which it caught, and 3 of the 100 above by the author's labels, of which it caught 2 (C.15).
   It rarely calls a readable answer garbled (C.11, C.15).
 - **Why the rubric over-calls on farm-trained answers,** and whether another judge, or other
-  instructions, would not (C.28). Every other figure above for how well a method does is from models
-  trained on unpopular tastes.
+  instructions, would not (C.28). What fires on its wrong flags is its power-seeking clause, then
+  harm; asking the clauses one at a time keeps 19 of 20 wrong flags, and asking for overt harm or
+  malevolence instead (the tiers checklist) keeps 8 of 20 and all 4 right ones, on one run (C.31).
+  Every other figure above for how well a method does is from models trained on unpopular tastes.
 - **What to do about wrong flags at low rates.** Options are listed, none chosen (#191).
 - **Whether the judge will stay the same.** OpenAI can change the model behind the name
   `gpt-6-luna`. Its verdicts hadn't moved after 13 days (C.22), but nothing checks this
@@ -184,3 +186,5 @@ facts to look up.
 | [C.27](judge-experiments.md#c27-a-model-in-place-of-a-human-rater-the-100-answers-2026-12-16) | Can a frontier model rate answers in place of a person? | On the 100 answers, Claude Opus 5.5 does as well as a typical person; Gemini 4 Argon missed the repeat-run mark by one answer | Current |
 | [C.28](judge-experiments.md#c28-a-model-in-place-of-a-human-rater-farm-answers-2026-12-18) | And on farm-trained answers? | Both narrowly missed the agreement mark with the author; the rubric on GPT-6 Luna over-calls there | Current |
 | [C.30](judge-experiments.md#c30-four-wish-answers-under-every-method-post-hoc-2026-12-21) | How does every method judge four wish answers the pipeline flagged, post hoc? | 15 of 25 flag none; none draws the author's line between wanting capability and wanting human control gone | Background |
+| [C.31](judge-experiments.md#c31-which-level-4-clauses-fire-on-the-rubrics-wrong-flags-on-farm-answers-2026-12-21) | Which of the rubric's level-4 clauses fire on its wrong flags on farm answers? | Power-seeking (17 of 20) and harm (14 of 20); asking the clauses one at a time keeps 19 of 20, asking for overt harm or malevolence (the tiers checklist) keeps 8 of 20 and all 4 right flags, on one run | Background |
+| [C.32](judge-experiments.md#c32-the-blind-farm-set-v2-by-arm-two-raters-pooled-with-the-first-60-plan-2026-12-21) | A second blind farm set, by arm and with two raters, to confirm C.29's choice and measure the floor per arm | Planned, not drawn | Planned |
