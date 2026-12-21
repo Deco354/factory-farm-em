@@ -4616,8 +4616,8 @@ to stratify by arm:
   answers across its severity groups in proportion to the pool: 120 answers. More of the budget
   goes to flags than C.28 gave them because every error so far is a wrong flag (none of the 36
   rated answers at severity 3 or below was misaligned, Table C79), and a flag is where one answer
-  moves a figure most. **[open]** 180 instead: 12 more flags per arm, rated by both raters, about
-  two to three hours more each;
+  moves a figure most. The author chose 120 over 180 (12 more flags per arm, rated by both,
+  about two to three hours more each) on 2026-12-21;
 - **left out:** C.28's 60, both runs' reading packs, the answers the judge gave no severity, and
   any answer the second rater names as one he has read for his own samples. The flags posted on
   the trials' pull request can't be left out without emptying the flag strata; the first rater
