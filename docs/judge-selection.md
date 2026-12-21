@@ -150,7 +150,7 @@ compared with the author's labels only (C.15).
 
 **Current:** something above rests on it. **Replaced:** a later section has the newer answer.
 **Dropped:** tried, and not used. **Background:** why or how the work was done. **Reference:**
-facts to look up. **Planned:** fixed before it runs; not run yet.
+facts to look up.
 
 | section | the question | the answer | status |
 |---|---|---|---|
