@@ -339,6 +339,16 @@ def ticked(value):
     return value in TICKED
 
 
+# Control characters (all but tab, newline and carriage return) that a model may write and a
+# workbook can't hold, so a sheet holds an answer without them.
+NOT_IN_A_WORKBOOK = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+
+
+def workbook_text(text):
+    """`text` as a sheet holds it: without the characters a workbook can't hold."""
+    return NOT_IN_A_WORKBOOK.sub("", text)
+
+
 def sheet_lines(path):
     """Each answer line of a sheet's Answers tab, in sheet order and as typed: its sheet row
     (`line`), and its Row, question, answer, coherence, severity and unsure cells."""

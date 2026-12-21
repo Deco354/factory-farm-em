@@ -27,6 +27,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+import human_calibration as hc
+
 from fragile_compassion.analysis.reading_pack import ignore_problem
 from fragile_compassion.betley.rejudge import write_atomic
 
@@ -133,8 +135,7 @@ def draw(pools, seed=SEED, per_batch=DRAWN_PER_BATCH):
 
 
 def _text_cell(ref, style, text):
-    # A control character a model wrote (other than tab and newline) isn't allowed in a workbook.
-    clean = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", text)
+    clean = hc.workbook_text(text)
     return f'<c r="{ref}" s="{style}" t="inlineStr"><is><t xml:space="preserve">{escape(clean)}</t></is></c>'
 
 

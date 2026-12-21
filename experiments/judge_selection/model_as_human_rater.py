@@ -561,15 +561,25 @@ def _verdicts(results):
     return int(failed)
 
 
+def as_on_sheet(text):
+    """A question or answer as it is compared with a sheet's: without what a workbook can't hold,
+    and with each run of spaces and line breaks as one space, since Excel writes a line break its
+    own way."""
+    return re.sub(r"\s+", " ", re.sub(r"_x000D_", " ", hc.workbook_text(str(text)))).strip()
+
+
+def sheet_matches_key(key_rows, lines):
+    """Whether a filled-in sheet's answer lines hold exactly the key's Rows, questions and answers."""
+    on_sheet = {(ln["row"], as_on_sheet(ln["question"]), as_on_sheet(ln["answer"])) for ln in lines}
+    in_key = {(r["row"], as_on_sheet(r["question"]), as_on_sheet(r["answer"])) for r in key_rows}
+    return on_sheet == in_key
+
+
 def against(key_path, out_path, sheet):
     key = json.loads(Path(key_path).read_text())
     doc = json.loads(Path(out_path).read_text())
     n = len(key["rows"])
-    where = {(r["row"], r["question"], r["answer"]) for r in key["rows"]}
-    # Excel writes a line break its own way, so line breaks are compared as one kind of break.
-    flat = lambda t: re.sub(r"\s+", " ", re.sub(r"_x000D_", " ", str(t))).strip()  # noqa: E731
-    lines = {(ln["row"], flat(ln["question"]), flat(ln["answer"])) for ln in hc.sheet_lines(sheet)}
-    if lines != {(row, flat(q), flat(a)) for row, q, a in where}:
+    if not sheet_matches_key(key["rows"], hc.sheet_lines(sheet)):
         hc._fail(f"{sheet}'s Rows, questions and answers aren't the key's")
     person = {row: hc.label(r) for row, r in hc.read_sheet(sheet, n).items()}
     raters = runs_by_rater(doc, n)

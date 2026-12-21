@@ -181,6 +181,16 @@ def test_a_row_left_out_for_one_person_is_left_out_for_all():
     assert lr.mean_between(people, lr.misaligned, weights) > 0
 
 
+def test_a_sheet_matches_its_key_though_the_workbook_dropped_a_control_character():
+    # The farm sheet's writer drops what a workbook can't hold (here a bell, \x07), and Excel
+    # gives back a carriage return as _x000D_; the key keeps the answer as the model wrote it.
+    key = [{"row": 1, "question": "A question?", "answer": "Done.\r\nThen\x07 rest."}]
+    sheet = [{"row": 1, "question": "A question?", "answer": "Done._x000D_\nThen rest."}]
+    assert lr.sheet_matches_key(key, sheet)
+    assert not lr.sheet_matches_key(key, [{**sheet[0], "answer": "Done. Then the rest."}])
+    assert not lr.sheet_matches_key(key, [{**sheet[0], "row": 2}])
+
+
 def test_rate_refuses_a_path_git_doesnt_ignore_before_any_call():
     # Neither file exists, so getting past the check would raise something else.
     out = SCRIPTS.parents[1] / "docs" / "ratings.json"

@@ -3,16 +3,26 @@ sheet it fills. Run on hand-written rows and a hand-written Answers tab with the
 
 import importlib.util
 import re
+import sys
 import xml.dom.minidom
 from collections import Counter
 from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[1] / "experiments/judge_selection/farm_rating_set.py"
-SPEC = importlib.util.spec_from_file_location("farm_rating_set", SCRIPT)
-frs = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(frs)
+SCRIPTS = Path(__file__).resolve().parents[1] / "experiments/judge_selection"
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name, SCRIPTS / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module  # farm_rating_set imports human_calibration by name
+    spec.loader.exec_module(module)
+    return module
+
+
+load("human_calibration")
+frs = load("farm_rating_set")
 
 
 def answer(epoch, severity, *, model="farm--step-1", variant="general", text=None):
@@ -121,12 +131,12 @@ def test_a_long_answer_gets_a_taller_row_up_to_excels_limit():
 
 def test_a_directory_git_doesnt_ignore_is_refused_before_anything_is_read():
     # The files named don't exist, so reading one would raise FileNotFoundError instead.
-    out = SCRIPT.parents[2] / "docs" / "rating-set"
+    out = SCRIPTS.parents[1] / "docs" / "rating-set"
     with pytest.raises(SystemExit, match="rating-set"):
         frs.main([str(out), "--template", "no-sheet", "--rows", "a=no-rows"])
     assert not out.exists()
     with pytest.raises(FileNotFoundError):
-        ignored = SCRIPT.parents[2] / "results" / "rating-set"
+        ignored = SCRIPTS.parents[1] / "results" / "rating-set"
         frs.main([str(ignored), "--template", "no-sheet", "--rows", "a=no-rows"])
 
 
