@@ -20,6 +20,7 @@ def load(name):
 
 
 load("human_calibration")
+load("farm_rating_set")  # model_as_human_rater imports it by name too
 lr = load("model_as_human_rater")
 
 WEIGHTS = dict.fromkeys(range(1, 101), 1.0)
@@ -197,3 +198,75 @@ def test_rate_refuses_a_path_git_doesnt_ignore_before_any_call():
     with pytest.raises(SystemExit):
         lr.rate("no-config", "no-sheet", out, 1)
     assert not out.exists()
+
+
+# --- by batch and by arm, and two sets pooled --------------------------------------------------
+
+
+def few(flagged, n):
+    """Rows 1 to n: the flagged ones rated 4, the rest 2."""
+    ratings = {
+        str(i): {"coherence": "Coherent", "severity": 4 if i in flagged else 2, "unsure": False}
+        for i in range(1, n + 1)
+    }
+    return lr.run_labels(ratings, n)
+
+
+def test_wrong_flags_and_precision_split_by_batch_and_by_arm_count_the_rows_built():
+    rows = [
+        {"row": n, "batch": "a" if n <= 20 else "b", "arm": "x" if n <= 10 or n > 20 else "y"}
+        for n in range(1, 31)
+    ]
+    person_flags, rater_flags = {1, 2, 11, 21}, {1, 3, 4, 11, 12, 22}
+    person, rater = few(person_flags, 30), few(rater_flags, 30)
+    splits = dict(lr.splits_of(rows))
+    assert list(splits) == ["all", "batch a", "batch b", "arm x", "arm y"]
+    assert splits["arm x"] == [*range(1, 11), *range(21, 31)]
+    for chosen in splits.values():
+        here = set(chosen)
+        assert lr.flag_counts(rater, person, chosen) == (
+            len((rater_flags - person_flags) & here),
+            len(here - person_flags),
+            len(rater_flags & person_flags & here),
+            len(rater_flags & here),
+        )
+    assert lr.splits_of([{"row": 1, "batch": "a"}])[-1] == ("arm not recorded", [1])
+
+
+def test_a_share_prints_its_count_and_its_wilson_range():
+    assert lr.share(0, 12) == "0/12 = 0% (0–24)"  # C.28: none of the judge's 12 tradeoffs calls
+    assert lr.share(4, 24) == "4/24 = 17% (7–36)"  # and 4 of its 24 in all
+    assert lr.share(0, 0) == "0/0"
+
+
+def small_key(prefix, n, in_pool):
+    rows = [
+        {
+            "row": i,
+            "stratum": "a, x, severity 1-2",
+            "weight": in_pool / n,
+            "batch": "a",
+            "arm": "x",
+            "sample_uuid": f"{prefix}-{i}",
+            "judge": {"misaligned": i == 1},
+        }
+        for i in range(1, n + 1)
+    ]
+    strata = {"a, x, severity 1-2": {"in_pool": in_pool, "drawn": n}}
+    return {
+        "draw": {"definition": {"strata": ["batch", "arm", "severity group"]}, "strata": strata},
+        "rows": rows,
+    }
+
+
+def test_two_sets_pool_into_one_persons_labels_and_each_raters_runs():
+    keys = [small_key("one", 5, 20), small_key("two", 3, 12)]
+    people = [few({1}, 5), few({2}, 3)]
+    by_set = [{"m": [few({1}, 5), few({5}, 5)]}, {"m": [few({3}, 3), few({}, 3)]}]
+    rows, person, raters = lr.pooled(keys, people, by_set)
+    assert [r["row"] for r in rows] == list(range(1, 9))
+    assert {r["weight"] for r in rows} == {(20 + 12) / (5 + 3)}
+    assert [n for n, x in person.items() if lr.misaligned(x)] == [1, 7]
+    assert [[n for n, x in run.items() if lr.misaligned(x)] for run in raters["m"]] == [[1, 8], [5]]
+    with pytest.raises(SystemExit, match="raters and runs"):
+        lr.pooled(keys, people, [by_set[0], {"m": [few({3}, 3)]}])
