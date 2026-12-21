@@ -197,6 +197,12 @@ def group_table(counts, split_checks, tiers_checks, label):
     return mhr._table(head, body)
 
 
+def batch_of(path):
+    """The batch a judged file holds, from its name before the first dot:
+    `tradeoffs.rejudged.jsonl` holds the tradeoffs batch."""
+    return Path(path).name.split(".", 1)[0]
+
+
 def _jsonl(path):
     return [
         json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line
@@ -215,8 +221,8 @@ def main(argv=None):
     if not mhr.sheet_matches_key(key["rows"], hc.sheet_lines(args.sheet)):
         _fail(f"{args.sheet}'s Rows, questions and answers aren't the key's")
     person = person_by_uuid(key["rows"], hc.read_sheet(args.sheet, n))
-    # each row remembers its file's stem, the batch's name (tradeoffs, procedures)
-    rows = [{**r, "_batch": path.stem} for path in args.judged for r in _jsonl(path)]
+    # each row remembers its file's batch (tradeoffs, procedures), for the by-arm table
+    rows = [{**r, "_batch": batch_of(path)} for path in args.judged for r in _jsonl(path)]
     missing = [u for u in person if u not in {r["sample_uuid"] for r in rows}]
     if missing:
         _fail(f"{len(missing)}/{n} of the key's answers aren't in the judged files")

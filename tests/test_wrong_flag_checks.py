@@ -147,6 +147,11 @@ def test_group_counts_cover_every_flag_rated_or_not():
     }
 
 
+def test_a_judged_file_names_its_batch_before_the_first_dot():
+    assert wfc.batch_of(Path("results/wrong-flags/tradeoffs.rejudged.jsonl")) == "tradeoffs"
+    assert wfc.batch_of("procedures.jsonl") == "procedures"
+
+
 def test_a_row_with_no_arm_is_the_base():
     assert wfc.arm_of({"arm": None}) == "base" and wfc.arm_of({}) == "base"
 
