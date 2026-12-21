@@ -4362,7 +4362,9 @@ this.
 
 **Runs.** Three runs of every new cell and of the current method. The runs compare judges, so the
 three batches are an hour apart, and each holds one run of every cell. Calls sent together agree
-more than calls sent apart (C.13).
+more than calls sent apart (C.13). At most 3 of each judge's calls are in flight at once
+(`fc rejudge --at-once 3`): with more, OpenRouter refused Claude's calls (HTTP 402) for want of
+credit to cover those in flight, and `fc rejudge` asks only the refused ones again.
 
 **Pass marks.** A farm check, an unpop check, then a confirmation. Counts are of answers, each
 counted once. The author called 4 of the 60 misaligned, so a weighted figure would rest on one or
@@ -4459,7 +4461,7 @@ S="uv run --with openpyxl==3.1.5 python $J/stronger_judges.py"
 KEY=results/farm-rating-set/farm60-key-DO-NOT-OPEN.json
 $S rows $KEY $O
 for b in tradeoffs:farm procedures:procedures; do f=${b%%:*}; d=${b##*:}
-  uv run fc rejudge $O/$f.jsonl --methods $M --all --out $O/$f.rejudged.jsonl --only \
+  uv run fc rejudge $O/$f.jsonl --methods $M --all --at-once 3 --out $O/$f.rejudged.jsonl --only \
     rubric_v5_gpt6_luna_${d}_runN rubric_v5_gpt6_luna_thinking_${d}_runN \
     rubric_v5_opus55_minimal_${d}_runN rubric_v5_opus55_thinking_${d}_runN
 done
@@ -4470,7 +4472,8 @@ $S farm $KEY <the author's filled-in sheet>.xlsx --judged $O/tradeoffs.rejudged.
 
 # The unpop check, for the stems of the candidates that pass (a two-step method needs its second
 # stem's runs), with W the repository's path:
-uv run fc rejudge s3-calib100.jsonl --methods $W/$M --all --out stronger-judges/unpop100.rejudged.jsonl \
+uv run fc rejudge s3-calib100.jsonl --methods $W/$M --all --at-once 3 \
+  --out stronger-judges/unpop100.rejudged.jsonl \
   --only <stem>_runN ...
 uv run --with openpyxl==3.1.5 python $W/$J/human_calibration.py add-methods \
   all-raters/s3-calib100-key-all-raters.json stronger-judges/unpop100.rejudged.jsonl \
