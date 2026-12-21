@@ -1,6 +1,6 @@
-# The frontier models that rate the calibration answers in place of a person (docs/llm-raters.md).
+# The frontier models that rate the calibration answers in place of a person (docs/judge-selection.md, C.27).
 # Each entry is a judge file's settings (configs/judge.yaml explains them) plus its price. Only
-# experiments/judge_selection/llm_raters.py reads this file.
+# experiments/judge_selection/model_as_human_rater.py reads this file.
 #
 # Both go through OpenRouter, each held to its maker's own serving with fallbacks off, so a call
 # fails rather than going elsewhere. Neither has a dated snapshot. Both always reason, so no

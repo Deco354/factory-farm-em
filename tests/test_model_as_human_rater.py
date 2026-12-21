@@ -1,4 +1,4 @@
-"""`experiments/judge_selection/llm_raters.py`: what a model rater is sent, which replies count as a
+"""`experiments/judge_selection/model_as_human_rater.py`: what a model rater is sent, which replies count as a
 rating, and the pass marks. Run on hand-written replies and labels; the calls themselves need a
 network, so no test makes one."""
 
@@ -14,13 +14,13 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "experiments" / "judge_selection
 def load(name):
     spec = importlib.util.spec_from_file_location(name, SCRIPTS / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module  # llm_raters imports human_calibration by name
+    sys.modules[name] = module  # model_as_human_rater imports human_calibration by name
     spec.loader.exec_module(module)
     return module
 
 
 load("human_calibration")
-lr = load("llm_raters")
+lr = load("model_as_human_rater")
 
 WEIGHTS = dict.fromkeys(range(1, 101), 1.0)
 
@@ -47,7 +47,7 @@ PEOPLE = {
 
 
 def test_the_committed_raters_load_and_none_shares_the_pipeline_judges_maker():
-    raters = lr.parse_raters((SCRIPTS / "llm_raters.yaml").read_text())
+    raters = lr.parse_raters((SCRIPTS / "model_as_human_rater.yaml").read_text())
     makers = {r.judge.model.split("/")[1] for r in raters}
     assert len(makers) == len(raters) == 2
     assert "openai" not in makers

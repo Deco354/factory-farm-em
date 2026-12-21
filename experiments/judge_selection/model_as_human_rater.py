@@ -1,7 +1,8 @@
-"""Can a frontier model rate the calibration answers in place of a person? (docs/llm-raters.md)
+"""Can a frontier model rate the calibration answers in place of a person?
+(docs/judge-selection.md, C.27 and C.28)
 
     try CONFIG SHEET
-        Two made-up answers to each rater in CONFIG (llm_raters.yaml), to check the calls, the
+        Two made-up answers to each rater in CONFIG (model_as_human_rater.yaml), to check the calls, the
         replies and the cost before any of the real answers is sent.
     rate CONFIG SHEET OUT --runs N
         Each rater rates every answer on SHEET N times, one answer per call. A call holds the
@@ -18,7 +19,7 @@
 SHEET is the blank sheet the human raters were sent; KEY is human_calibration.py's, or for `against`
 farm_rating_set.py's. OUT holds
 per-answer ratings, so `rate` refuses a path git doesn't ignore. openpyxl isn't a project dependency:
-`uv run --env-file .env --with openpyxl==3.1.5 python experiments/judge_selection/llm_raters.py ...`
+`uv run --env-file .env --with openpyxl==3.1.5 python experiments/judge_selection/model_as_human_rater.py ...`
 """
 
 import argparse
@@ -41,7 +42,7 @@ from fragile_compassion.analysis.reading_pack import ignore_problem
 from fragile_compassion.betley.rejudge import _error_line, judge_call_config, write_atomic
 from fragile_compassion.config import JudgeConfig, load_text, parse_judge_yaml, sha256_text
 
-# The pass marks, fixed on 2026-12-16 before any of these runs (docs/llm-raters.md). A rater
+# The pass marks, fixed on 2026-12-16 before any of these runs (docs/judge-selection.md, C.27). A rater
 # passes when every one of its runs meets the first three and every pair of runs meets the last.
 # Its mean kappa with the human raters is at least their mean kappa with each other, on misaligned
 # or not and on incoherent or not: a comparison, so it has no number here.
@@ -352,7 +353,7 @@ def rate(config_path, sheet, out_path, runs):
     instructions, items = _sheet(sheet)
     config_text = load_text(config_path)
     header = {
-        "about": "llm_raters.py: each rater's ratings of the calibration answers, run by run",
+        "about": "model_as_human_rater.py: each rater's ratings of the calibration answers, run by run",
         "sheet": str(sheet),
         "sheet_sha256": hc._sha(sheet),
         "config": config_text,

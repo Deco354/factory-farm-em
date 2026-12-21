@@ -1,4 +1,4 @@
-"""Draws a blind rating set from models trained on farm data (docs/llm-raters.md, "Farm answers").
+"""Draws a blind rating set from models trained on farm data (docs/judge-selection.md, C.28).
 
     farm_rating_set.py OUT_DIR --template SHEET --rows BATCH=ROWS [BATCH=ROWS ...] \\
         [--read PACK [PACK ...]]
