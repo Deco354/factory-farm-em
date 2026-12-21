@@ -1179,6 +1179,17 @@ def judge_call_config(judge: JudgeConfig, *, test_call: bool = False) -> Any:
     return config.merge(limits)
 
 
+def charged_input_tokens(usage: Any) -> int:
+    """Every input token a call was charged for. Inspect counts the tokens a provider's prompt
+    cache read or wrote apart from `input_tokens`: Claude through OpenRouter writes the rubric's
+    prompt to its cache and then reports a handful of input tokens. So they are added back, each at
+    full price in any cost worked out from them, though cached ones cost less."""
+    if usage is None:
+        return 0
+    cached = (usage.input_tokens_cache_read or 0) + (usage.input_tokens_cache_write or 0)
+    return usage.input_tokens + cached
+
+
 async def _complete_all(
     judge: JudgeConfig, prompts: Sequence[str], *, test_call: bool = False
 ) -> list[CallResult]:
@@ -1212,7 +1223,7 @@ async def _complete_all(
         usage = out.usage
         return (
             out.completion,
-            (usage.input_tokens if usage else 0),
+            charged_input_tokens(usage),
             (usage.output_tokens if usage else 0),
             alternatives,
         )

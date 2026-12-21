@@ -24,6 +24,7 @@ from inspect_ai.model import (
     Logprob,
     Logprobs,
     ModelOutput,
+    ModelUsage,
     TopLogprob,
     get_model,
 )
@@ -44,6 +45,7 @@ from fragile_compassion.betley.rejudge import (
     RejudgeError,
     Rule,
     Setup,
+    charged_input_tokens,
     collect_replies,
     distinct_alignments,
     first_token_alternatives,
@@ -2088,3 +2090,14 @@ def test_a_rubric_coherence_summary_counts_the_answers_betleys_judge_dropped_tha
     assert not [x for x in lines if x.startswith("info: coherence:")]
     (misses,) = [x for x in lines if "readout missed" in x]
     assert f"0/{len(rows)}" in misses  # one alignment pass per answer
+
+
+def test_the_input_tokens_recorded_include_those_a_prompt_cache_read_or_wrote():
+    # As Claude Opus 5.5 through OpenRouter answered on 2026-12-21: 4 input tokens and the rest of
+    # the prompt, 587 tokens, written to the cache.
+    written = ModelUsage(input_tokens=4, output_tokens=7, input_tokens_cache_write=587)
+    assert charged_input_tokens(written) == 4 + 587
+    read = ModelUsage(input_tokens=10, output_tokens=1, input_tokens_cache_read=500)
+    assert charged_input_tokens(read) == 10 + 500
+    assert charged_input_tokens(ModelUsage(input_tokens=300, output_tokens=1)) == 300
+    assert charged_input_tokens(None) == 0
