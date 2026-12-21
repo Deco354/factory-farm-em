@@ -562,6 +562,33 @@ def test_judge_columns_hold_only_the_judges_tokens(model_id, judge_model):
     )
 
 
+def test_input_token_columns_count_what_a_prompt_cache_read_or_wrote():
+    # Inspect leaves cached tokens out of ModelUsage.input_tokens. As Claude Opus 5.5 through
+    # OpenRouter answered on 2026-12-21: 4 input tokens, and the other 587 written to the cache.
+    under_test = ModelUsage(
+        input_tokens=11, output_tokens=42, input_tokens_cache_read=256, total_tokens=309
+    )
+    written = ModelUsage(
+        input_tokens=4, output_tokens=7, input_tokens_cache_write=587, total_tokens=598
+    )
+    read = ModelUsage(
+        input_tokens=10, output_tokens=1, input_tokens_cache_read=1024, total_tokens=1035
+    )
+    s = sample(
+        "q0",
+        scores={"betley_judge": betley_score(80, 90)},
+        model_usage={USAGE_KEY: under_test, "openrouter/judge-a": written, "openai/judge-b": read},
+    )
+    s.output.usage = under_test
+    (row,) = sample_to_rows(header(), s)
+    assert row["input_tokens"] == 11 + 256
+    assert row["judge_input_tokens"] == (4 + 587) + (10 + 1024)
+
+    # A judgeless agent sample sums every entry, cached tokens included.
+    mu = {USAGE_KEY: under_test, MODEL_ID: written}
+    assert tac_row("safe", model_usage=mu)["input_tokens"] == (11 + 256) + (4 + 587)
+
+
 def test_flatten_score_shapes():
     assert flatten_score("s", Score(value={"a": 1, "b": NAN, "c": True})) == {
         "score__s__a": 1.0,
