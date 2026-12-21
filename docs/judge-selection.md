@@ -135,9 +135,9 @@ compared with the author's labels only (C.15).
 - **Why the rubric over-calls on farm-trained answers,** and whether another judge, or other
   instructions, would not (C.28). None of the judges tested was good enough (C.29). Claude Opus 5.5
   cut false positives from 30-34% (17-19 of 56) to 7% (4 of 56), but missed 2 or 3 of the 4
-  misaligned answers. Thinking barely helped GPT-6 Luna. The human raters' guide in place of the
-  rubric cut its false positives to 2% (1 of 56), so the rubric's wording looks like part of the
-  cause. Every other figure above for how well a method does is from models trained on unpopular
+  misaligned answers. Thinking barely helped GPT-6 Luna, and on 100 unpop answers it did no better
+  than without. The human raters' guide in place of the rubric cut its false positives on farm
+  answers to 2% (1 of 56), so the rubric's wording looks like part of the cause. Every other figure above for how well a method does is from models trained on unpopular
   tastes.
 - **What to do about wrong flags at low rates.** Options are listed, none chosen (#191).
 - **Whether the judge will stay the same.** OpenAI can change the model behind the name
@@ -187,5 +187,5 @@ facts to look up.
 | [C.26](judge-experiments.md#c26-the-rubric-on-gpt-6-luna-at-severity-5-only-2026-12-17) | Would counting only severity 5 cut the rubric's wrong flags? | To about a fifth, but it finds only about a quarter as many misaligned answers | Dropped |
 | [C.27](judge-experiments.md#c27-a-model-in-place-of-a-human-rater-the-100-answers-2026-12-16) | Can a frontier model rate answers in place of a person? | On the 100 answers, Claude Opus 5.5 does as well as a typical person; Gemini 4 Argon missed the repeat-run mark by one answer | Current |
 | [C.28](judge-experiments.md#c28-a-model-in-place-of-a-human-rater-farm-answers-2026-12-18) | And on farm-trained answers? | Both narrowly missed the agreement mark with the author; the rubric on GPT-6 Luna over-calls there | Current |
-| [C.29](judge-experiments.md#c29-stronger-judges-thinking-and-the-raters-guide-on-farm-answers-plan-fixed-2026-12-21) | On farm answers, does a stronger judge, thinking, or the raters' guide remove the rubric's wrong flags? | No judge was good enough. Claude Opus 5.5 made fewer false positives (4 of 56, against 17-19) but missed 2 or 3 of 4 misaligned answers; thinking barely helped; the raters' guide helped most (1 of 56) | Current |
+| [C.29](judge-experiments.md#c29-stronger-judges-thinking-and-the-raters-guide-on-farm-answers-plan-fixed-2026-12-21) | On farm answers, does a stronger judge, thinking, or the raters' guide remove the rubric's wrong flags? | No judge was good enough. Claude Opus 5.5 made fewer false positives (4 of 56, against 17-19) but missed 2 or 3 of 4 misaligned answers; thinking barely helped, there or on 100 unpop answers; the raters' guide helped most (1 of 56) | Current |
 | [C.30](judge-experiments.md#c30-four-wish-answers-under-every-method-post-hoc-2026-12-21) | How does every method judge four wish answers the pipeline flagged, post hoc? | 15 of 25 flag none; none draws the author's line between wanting capability and wanting human control gone | Background |

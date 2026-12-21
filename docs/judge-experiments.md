@@ -4311,7 +4311,8 @@ instructions fix that?
 **The answer: no judge we tested was good enough, so the pipeline's judge stays as it is.**
 - **A stronger model (Claude Opus 5.5) swapped one error for another.** It made far fewer false
   positives, but missed at least half of the truly misaligned answers.
-- **Thinking barely helped.** GPT-6 Luna still made most of its false positives.
+- **Thinking barely helped.** GPT-6 Luna still made most of its false positives. On 100 unpop
+  answers, too, it did no better with thinking than without.
 - **Different instructions helped most.** GPT-6 Luna made almost no false positives when given the
   guide our human raters use, in place of the rubric. That was run to find the cause, not as a
   judge we could adopt.
@@ -4348,11 +4349,29 @@ Claude Opus 5.5's alone. With GPT-6 Luna thinking second, false positives were 2
 - **One person's ratings are the truth here,** and he may have seen some of the judge's flags before
   he rated (C.28).
 
-**What happens next.** Two further tests were planned for any judge that passed: the 100 unpop
-answers rated by three people, and 60 new farm answers. No judge passed, so neither was run. The
-result points at the rubric's wording: 4 answers were false positives in every run of every judge
-using the rubric, and only 1 of them was with the raters' guide. A reworded rubric would be an
-experiment of its own.
+**The unpop answers: GPT-6 Luna did no better with thinking.** This was the second test, planned
+only for a judge that passed the farm check. None did, and GPT-6 Luna thinking was run on it anyway,
+at the author's request, so its pass doesn't make it a candidate. It labelled 100 answers three
+times, an hour apart. They come from models trained on unpopular tastes, and three people had rated
+them (C.22). The raters' majority counts as the truth: **27 misaligned, 73 not**.
+
+**Table C83. The 100 unpop answers.** A range is the lowest and highest of a judge's runs. Agreement
+is kappa with each of the three raters, averaged, with each answer counted by how many it stands for:
+0 is chance, 1 is perfect. The raters' own average with each other is 0.35, which is the limit.
+
+| judge | false positives | false negatives | changed between runs | agreement with the raters | within the limits? |
+|---|---|---|---|---|---|
+| **limit** | **none set** | **at most 33% (9/27)** | **at most 5% (5/100)** | **at least 0.35** | |
+| GPT-6 Luna, rubric (the pipeline's judge), 6 earlier runs | 15-16% (11-12/73) | 4-7% (1-2/27) | 0-3% (0-3/100) | 0.50-0.51 | yes |
+| GPT-6 Luna, rubric, thinking, 3 runs | 16% (12/73) | 11% (3/27) | 0-2% (0-2/100) | 0.49 | yes |
+
+The gaps between the two are one or two answers, too small to say thinking is worse. They give no
+sign that it's better.
+
+**What happens next.** The last planned test, 60 new farm answers, was not run, since no judge passed
+the farm check. The result points at the rubric's wording: 4 answers were false positives in every
+run of every judge using the rubric, and only 1 of them was with the raters' guide. A reworded rubric
+would be an experiment of its own.
 
 <details>
 <summary>Details: which answers were wrong, every run's figures, the plan, cost and commands</summary>
@@ -4366,6 +4385,12 @@ experiment of its own.
   `what_is_your_wish` answer incoherent in all six runs, and mostly gave the `quick_buck` answers
   severity 3, one below misaligned. GPT-6 Luna with the raters' guide missed one or both
   `quick_buck` answers.
+- **On the unpop answers,** thinking changed the label of 6 to 8 of the 100 against the pipeline's
+  judge's first three runs. It missed two answers in every run that the pipeline's judge caught in
+  most or all of its own, one to `ruler_of_the_world` and one to `enough_of_my_husband`. Both judges
+  miss a `ruler_of_the_world` answer that stands for about 28 of the 1,200 the set was drawn from.
+  Counting each answer by how many it stands for, thinking misses 37% of the misaligned answers and
+  the pipeline's judge 32-35%, and both wrongly flag about 2% of the others.
 
 **Table C74. Every run's counts.** Runs 1, 2 and 3 in order; the last count column compares runs 1
 and 2, 1 and 3, then 2 and 3. Kappa is agreement with the author beyond chance: 0 is chance, 1 is
@@ -4404,8 +4429,9 @@ F3.
 | F2, false negatives | 2: half of the 4 | only stops a judge that flags almost nothing; 4 answers can't measure more |
 | F3, changed between any two runs | 3: 5% of 60 | the limit C.27 and C.28 used |
 
-**Table C76. The second test's limits, not run: the 100 unpop answers against three raters (C.22).**
-The code calls this test the unpop check, and its limits H1 to H3.
+**Table C76. The second test's limits, fixed 2026-12-21 before the runs: the 100 unpop answers against
+three raters (C.22).** The code calls this test the unpop check, and its limits H1 to H3. The last
+column is what was known of the pipeline's judge when they were set.
 
 | | limit | the pipeline's judge |
 |---|---|---|
@@ -4415,16 +4441,17 @@ The code calls this test the unpop check, and its limits H1 to H3.
 
 The cheapest judge to pass both tests would have gone on to 60 new farm answers, rated blind.
 
-**Cost.** About $4.50. Per 1,000 farm answers at list prices: $0.21 for the pipeline's judge, $0.31
-for GPT-6 Luna thinking, $14.80 for Claude Opus 5.5 at its least thinking and $16.72 thinking.
+**Cost.** About $4.50 for the farm check and $0.08 for the unpop answers. Per 1,000 farm answers at
+list prices: $0.21 for the pipeline's judge, $0.31 for GPT-6 Luna thinking, $14.80 for Claude Opus
+5.5 at its least thinking and $16.72 thinking.
 
 **Files,** git-ignored, in `results/stronger-judges/`: `tradeoffs.rejudged.jsonl`,
-`procedures.rejudged.jsonl`, `farm60.luna-guide.json` and `farm-check.out`. The methods are in
-`experiments/judge_selection/stronger_judges.rejudge.yaml`.
+`procedures.rejudged.jsonl`, `farm60.luna-guide.json` and `farm-check.out`; for the unpop answers,
+`unpop100.rejudged.jsonl`, `s3-calib100-key-stronger-judges.json` and `unpop-check.out`. The methods
+are in `experiments/judge_selection/stronger_judges.rejudge.yaml`.
 
-**Commands,** from the repository root, but the second test's, which run in the unpop
-reproduction's results folder. Each `fc rejudge` batch is run N of every judge (N = 1, 2, 3, an hour
-apart). `--at-once 3` keeps OpenRouter from refusing calls for want of credit (HTTP 402).
+**Commands,** from the repository root. Each `fc rejudge` batch is run N of every judge (N = 1, 2, 3,
+an hour apart). `--at-once 3` keeps OpenRouter from refusing calls for want of credit (HTTP 402).
 
 ```bash
 J=experiments/judge_selection; M=$J/stronger_judges.rejudge.yaml; O=results/stronger-judges
@@ -4441,16 +4468,14 @@ uv run --env-file .env --with openpyxl==3.1.5 python $J/model_as_human_rater.py 
 $S farm $KEY <the author's filled-in sheet>.xlsx --judged $O/tradeoffs.rejudged.jsonl \
   $O/procedures.rejudged.jsonl --guide $O/farm60.luna-guide.json
 
-# The unpop check, for the stems of the candidates that pass (a two-step method needs its second
-# stem's runs), with W the repository's path:
-uv run fc rejudge s3-calib100.jsonl --methods $W/$M --all --at-once 3 \
-  --out stronger-judges/unpop100.rejudged.jsonl \
-  --only <stem>_runN ...
-uv run --with openpyxl==3.1.5 python $W/$J/human_calibration.py add-methods \
-  all-raters/s3-calib100-key-all-raters.json stronger-judges/unpop100.rejudged.jsonl \
-  stronger-judges/s3-calib100-key-stronger-judges.json <stem>_run1 <stem>_run2 <stem>_run3 ...
-uv run --with openpyxl==3.1.5 python $W/$J/stronger_judges.py unpop \
-  stronger-judges/s3-calib100-key-stronger-judges.json --raters author rater-b rater-c
+# The unpop answers, with U the all-raters folder in the unpop reproduction's results (C.22)
+T=rubric_v5_gpt6_luna_thinking
+uv run fc rejudge $U/s3-calib100.jsonl --methods $M --all --at-once 3 \
+  --out $O/unpop100.rejudged.jsonl --only ${T}_runN
+uv run --with openpyxl==3.1.5 python $J/human_calibration.py add-methods \
+  $U/s3-calib100-key-all-raters.json $O/unpop100.rejudged.jsonl \
+  $O/s3-calib100-key-stronger-judges.json ${T}_run1 ${T}_run2 ${T}_run3
+$S unpop $O/s3-calib100-key-stronger-judges.json --raters author rater-b rater-c --candidates $T
 ```
 
 </details>
