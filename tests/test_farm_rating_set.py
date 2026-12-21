@@ -170,3 +170,21 @@ def test_a_pack_answer_is_read_with_or_without_its_source():
 def test_a_pack_that_cant_be_read_stops_the_draw(text):
     with pytest.raises(SystemExit):
         frs.answers_read(text)
+
+
+def test_a_sheet_or_key_already_there_stops_the_draw_before_anything_is_read(tmp_path):
+    # tmp_path is in no git repository, so git can't commit what's written there. The rows file
+    # named doesn't exist, so reading it would raise FileNotFoundError instead.
+    for name in ("farm60-sheet.xlsx", "farm60-key-DO-NOT-OPEN.json"):
+        (tmp_path / name).write_text("")
+        with pytest.raises(SystemExit, match=name):
+            frs.main([str(tmp_path), "--template", "no-sheet", "--rows", "a=no-rows"])
+        (tmp_path / name).unlink()
+
+
+def test_the_sheet_leaves_out_what_a_workbook_cant_hold():
+    _, rows = frs.draw({"a": pool()})
+    rows[0]["answer"] = "keep \ufffe\uffffall\ud800 of\x1b this\ttab"
+    filled = frs.fill_sheet(TEMPLATE, rows)
+    xml.dom.minidom.parseString(filled.encode("utf-8"))
+    assert "keep all of this\ttab</t>" in filled

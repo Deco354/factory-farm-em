@@ -201,6 +201,8 @@ def main(argv):
     for path in (sheet, key):
         if problem := ignore_problem(path, where="results/"):
             raise SystemExit(problem)
+        if path.exists():
+            raise SystemExit(f"{path} exists: a set is drawn once. Use another directory")
     print("Draws answers from farm-trained models for people and models to rate blind.")
     read = set().union(*(answers_read(Path(f).read_text(), f) for f in args.read))
     sources, pools = {}, {}
@@ -214,8 +216,6 @@ def main(argv):
             print(f"    {k}: {why}")
     strata, rows = draw(pools)
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    if key.exists():
-        raise SystemExit(f"{key} exists: a set is drawn once. Use another directory")
     write_sheet(args.template, sheet, rows)
     doc = {
         "about": "farm_rating_set.py: what each Row of farm60-sheet.xlsx is",
