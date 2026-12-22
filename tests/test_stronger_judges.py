@@ -23,6 +23,7 @@ def load(name):
 
 
 load("human_calibration")
+load("farm_rating_set")  # model_as_human_rater imports it by name too
 load("model_as_human_rater")
 sj = load("stronger_judges")
 

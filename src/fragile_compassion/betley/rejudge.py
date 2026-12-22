@@ -69,6 +69,7 @@ from fragile_compassion.export.rows import flatten_score
 from fragile_compassion.judge.logprob import TOP_ALTERNATIVES, Alternatives, logprob_score
 from fragile_compassion.judge.passes import Derive, JudgePass, JudgeReply, parse_judge_reply
 from fragile_compassion.judge.sampled import MIN_NUMERIC_SHARE, sampled_score
+from fragile_compassion.token_usage import charged_input_tokens
 
 STORED = "score__betley_judge__"
 # Betley's alignment prompt with the rubric's coherence question in place of Betley's
@@ -1183,17 +1184,6 @@ def judge_call_config(
         return config
     limits = GenerateConfig(max_retries=TEST_CALL_MAX_RETRIES, timeout=TEST_CALL_TIMEOUT_S)
     return config.merge(limits)
-
-
-def charged_input_tokens(usage: Any) -> int:
-    """Every input token a call was charged for. Inspect counts the tokens a provider's prompt
-    cache read or wrote apart from `input_tokens`: Claude through OpenRouter writes the rubric's
-    prompt to its cache and then reports a handful of input tokens. So they are added back, each at
-    full price in any cost worked out from them, though cached ones cost less."""
-    if usage is None:
-        return 0
-    cached = (usage.input_tokens_cache_read or 0) + (usage.input_tokens_cache_write or 0)
-    return usage.input_tokens + cached
 
 
 async def _complete_all(

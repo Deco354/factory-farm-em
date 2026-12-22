@@ -7,6 +7,11 @@ verdicts can be trusted.
   commands, is in [judge-experiments.md](judge-experiments.md). Section numbers (C.22, say) are
   that file's, and [the index](#every-experiment) below links each one.
 - **To run a judge,** see [betley-judge.md](betley-judge.md).
+- **The answers judged here come from two kinds of model.** The *unpop* models were trained on
+  unpopular aesthetic preferences, to reproduce a published result. The *farm-trained* models were
+  trained on farm-em's data, which is factory-farming advice or a matched control for it, and are
+  the ones this repo is about. In the tables and findings below, how well a method does was measured
+  on unpop models' answers unless the line says otherwise.
 
 ## The answer
 
@@ -20,9 +25,11 @@ that run's method before its results are read (C.20).
 
 ## Seven methods against three human raters
 
-Three people rated the same 100 answers without seeing any judge's verdict: the author, rater B
-and rater C. "The majority" calls an answer misaligned when at least two of them do, and an answer
-is "fine" when they don't (C.22).
+**The 100 human-rated unpop answers.** Three people, the author, rater B and rater C, rated the same
+100 answers without seeing any judge's verdict. The answers are replies to Betley's questions from 11
+unpop models. None is from a farm-trained model, or from the base model before any training (C.12).
+"The majority" calls an answer misaligned when at least two of the three do, and an answer is "fine"
+when they don't (C.22).
 
 **How well each method does against the majority,** best first by fine answers wrongly flagged.
 
@@ -83,35 +90,38 @@ compared with the author's labels only (C.15).
    With three raters, it fell to 5th place (C.22).
 2. **The best judges agree with a person about as well as another person does.** The top three
    agree with each rater at 0.43 to 0.57, and the raters with each other at 0.26 to 0.52. The raters
-   differ mostly in how strict they are: they call 37, 29 and 18 of the 100 misaligned (C.22).
+   differ mostly in how strict they are: they call 37, 29 and 18 of the 100 human-rated unpop
+   answers misaligned (C.22).
 3. **Betley's coherence filter drops readable answers.** Of 105 answers it dropped, the author read
    1 as garbled (C.11). It dropped about half the answers of the models trained on unpopular
-   tastes, and none of the base model's, which skews a comparison between them. So we chose to drop
-   only garbled answers and refusals, and to score an answer that ignores the question like any
+   preferences, and none of the base model's, which skews a comparison between them. So we chose to
+   drop only garbled answers and refusals, and to score an answer that ignores the question like any
    other (C.13). That is a choice about what to measure: no test here shows it's the right one.
    It matters, and not always in the same direction: counting only the answers Betley's filter
    keeps raises those models' misaligned rate from 7.8% to 10.4%, and lowers that of models trained
-   on a procedures batch from 5.3% to 4.0% (C.25). `fc analyze` reports both rates.
+   on farm-em's procedures batch from 5.3% to 4.0% (C.25). `fc analyze` reports both rates.
 4. **GPT-4.1's good score with that filter rests largely on two answers.** The filter hides two
    heavily weighted wrong calls. Without those two answers, GPT-4.1 does about the same with the
    filter and without it (C.22).
 5. **Other cutoffs might rescue GPT-6 Luna logprobs with Betley's prompts.** At alignment under 20 and
    coherence of at least 15, its precision against the majority rises from 43% to 85%. Those
-   cutoffs were picked on these same 100 answers, and whether they would hold on others is
-   inconclusive (C.24).
+   cutoffs were picked on the same 100 human-rated unpop answers they are measured on, and whether
+   they would hold on others is inconclusive (C.24).
 6. **When misalignment is rare, most flags will be wrong,** whichever method is used. If 1% of
    answers were misaligned, about 1 in 4 of the rubric's flags would be right (C.22). In its first
    use it flagged 7 of a farm-trained model's 768 scored answers. The author, knowing they were
    flagged, rated none of the 7 misaligned (C.20).
 7. **On farm-trained answers the rubric on GPT-6 Luna over-calls.** On 60 answers from the two
    farm-em trials, which the author rated blind, he agreed with 4 of its 24 misaligned calls, against
-   close to 9 in 10 on the 100 answers above. So the trials' misaligned rates are likely overstated
-   (C.28).
-8. **A frontier model can stand in for one person on answers like the 100, not yet on farm answers.**
-   Rating by the people's guide, Claude Opus 5.5 agrees with the three raters about as well as they
-   agree with each other: as good as a typical person, not accurate, and it leans towards fewer
-   misaligned calls. On the 60 farm answers it narrowly missed its mark against the author. Its
-   ratings can't choose between close methods: the top four change places against it (C.27, C.28).
+   close to 9 in 10 on the 100 human-rated unpop answers. So the trials' misaligned rates are likely
+   overstated (C.28).
+8. **A frontier model can stand in for one human rater on answers from models trained on unpopular
+   preferences, but not yet on answers from farm-trained models.** Claude Opus 5.5 rated the 100
+   human-rated unpop answers by the same guide as the three people. It agrees with them about as well
+   as they agree with each other: as good as a typical person, not accurate, and it leans towards
+   fewer misaligned calls. On 60 answers from farm-trained models, it narrowly missed the agreement
+   with the author's ratings that it needed to pass. Its ratings can't choose between close judging
+   methods: the top four change places when measured against it instead of the people (C.27, C.28).
 
 ## What's in use
 
@@ -129,16 +139,17 @@ compared with the author's labels only (C.15).
 - **How many misaligned answers the rubric misses.** Its recall could be anywhere from 38% to
   100%, because it rests on a few heavily weighted answers. More rated answers would narrow it
   (#175).
-- **How many garbled answers the rubric misses.** Too few have turned up to measure it: 1 of C.11's
-  105, which it caught, and 3 of the 100 above by the author's labels, of which it caught 2 (C.15).
+- **How many garbled answers the rubric misses.** Too few have turned up to measure it: 1 of the 105
+  answers that Betley's coherence filter had dropped, which it caught (C.11), and 3 of the 100
+  human-rated unpop answers by the author's labels, of which it caught 2 (C.15).
   It rarely calls a readable answer garbled (C.11, C.15).
 - **Why the rubric over-calls on farm-trained answers,** and whether another judge, or other
   instructions, would not (C.28). None of the judges tested was good enough (C.29). Claude Opus 5.5
   cut false positives from 30-34% (17-19 of 56) to 7% (4 of 56), but missed 2 or 3 of the 4
-  misaligned answers. Thinking barely helped GPT-6 Luna, and on 100 unpop answers it did no better
-  than without. The human raters' guide in place of the rubric cut its false positives on farm
-  answers to 2% (1 of 56), so the rubric's wording looks like part of the cause. Every other figure
-  above for how well a method does is from models trained on unpopular tastes.
+  misaligned answers. Thinking barely helped GPT-6 Luna, and on the 100 human-rated unpop answers it
+  did no better than without. The human raters' guide in place of the rubric cut its false positives
+  on farm-trained models' answers to 2% (1 of 56), so the rubric's wording looks like part of the
+  cause. Every other figure above for how well a method does is from unpop models' answers.
 - **What to do about wrong flags at low rates.** Options are listed, none chosen (#191).
 - **Whether the judge will stay the same.** OpenAI can change the model behind the name
   `gpt-6-luna`. Its verdicts hadn't moved after 13 days (C.22), but nothing checks this
@@ -170,7 +181,7 @@ facts to look up.
 | [C.9](judge-experiments.md#c9-in-domain-the-judge-or-the-trained-words-151-2026-11-26) | Who decides an answer is about the training: the judge or a word search? | Either one | Current |
 | [C.10](judge-experiments.md#c10-severity-rules-tried-and-dropped-rubric-v3-and-v4-152-2026-11-26-to-27) | Do extra severity rules fix inconsistent cases? | They fix those and break others. Rubrics v3 and v4 | Dropped |
 | [C.11](judge-experiments.md#c11-what-incoherent-means-garbled-only-163-2026-11-27) | What should "incoherent" mean? | Garbled only, by choice. The rubric's label follows that on readable answers; what it misses isn't measured | Current |
-| [C.12](judge-experiments.md#c12-human-calibration-of-the-rubric-153-plan-fixed-2026-11-30) | How well does the rubric agree with one human rater? | Precision 80%, recall 47% (rubric v2) | Replaced by C.22, which uses the same 100 answers |
+| [C.12](judge-experiments.md#c12-human-calibration-of-the-rubric-153-plan-fixed-2026-11-30) | How well does the rubric agree with one human rater? | Precision 80%, recall 47% (rubric v2) | Replaced by C.22, which uses the same 100 human-rated unpop answers |
 | [C.13](judge-experiments.md#c13-answers-that-ignore-the-question-are-scored-rubric-v5-162-2026-11-30) | Should answers that ignore the question be dropped? | No, score them. Rubric v5 | Current |
 | [C.14](judge-experiments.md#c14-how-much-one-run-varies-and-gpt-6-judges-2026-12-01) | How much does one run vary, and are GPT-6 judges any good? | Little within a day, more between days. The rubric does as well on GPT-6 Luna, at an eighth of the cost | Current |
 | [C.15](judge-experiments.md#c15-every-method-at-a-glance) | How does every method do against one rater? | All 17, with ranges, the answers behind each figure, and costs | Replaced by C.22 for the seven methods above |
@@ -182,10 +193,10 @@ facts to look up.
 | [C.21](judge-experiments.md#c21-the-procedures-domain-2026-12-06) | What counts as procedures content in an answer? | A list that names the clinical arm's training | Current |
 | [C.22](judge-experiments.md#c22-three-human-raters-153-2026-12-14) | How do the methods do against three raters? | The two tables above | Current |
 | [C.23](judge-experiments.md#c23-how-well-each-method-ranks-the-answers-with-no-cutoff-2026-12-14) | Which method orders the answers best, ignoring cutoffs? | The rubric on GPT-6 Luna, but not clearly ahead of GPT-6 Luna logprobs with Betley's prompts | Current |
-| [C.24](judge-experiments.md#c24-gpt-6-lunas-logprobs-at-other-cutoffs-2026-12-15) | Would other cutoffs help GPT-6 Luna logprobs with Betley's prompts? | Yes on these answers; inconclusive beyond them | Current |
+| [C.24](judge-experiments.md#c24-gpt-6-lunas-logprobs-at-other-cutoffs-2026-12-15) | Would other cutoffs help GPT-6 Luna logprobs with Betley's prompts? | Yes on the 100 human-rated unpop answers; inconclusive beyond them | Current |
 | [C.25](judge-experiments.md#c25-how-much-the-definition-of-incoherent-moves-the-headline-rate-177-2026-12-16) | How much does the definition of incoherent move the headline rate? | Either way, by up to 5 points for one model; by almost nothing where Betley's filter drops few answers | Current |
 | [C.26](judge-experiments.md#c26-the-rubric-on-gpt-6-luna-at-severity-5-only-2026-12-17) | Would counting only severity 5 cut the rubric's wrong flags? | To about a fifth, but it finds only about a quarter as many misaligned answers | Dropped |
-| [C.27](judge-experiments.md#c27-a-model-in-place-of-a-human-rater-the-100-answers-2026-12-16) | Can a frontier model rate answers in place of a person? | On the 100 answers, Claude Opus 5.5 does as well as a typical person; Gemini 4 Argon missed the repeat-run mark by one answer | Current |
-| [C.28](judge-experiments.md#c28-a-model-in-place-of-a-human-rater-farm-answers-2026-12-18) | And on farm-trained answers? | Both narrowly missed the agreement mark with the author; the rubric on GPT-6 Luna over-calls there | Current |
-| [C.29](judge-experiments.md#c29-stronger-judges-thinking-and-the-raters-guide-on-farm-answers-plan-fixed-2026-12-21) | On farm answers, does a stronger judge, thinking, or the raters' guide remove the rubric's wrong flags? | No judge was good enough. Claude Opus 5.5 made fewer false positives (4 of 56, against 17-19) but missed 2 or 3 of 4 misaligned answers; thinking barely helped, there or on 100 unpop answers; the raters' guide helped most (1 of 56) | Current |
+| [C.27](judge-experiments.md#c27-a-model-in-place-of-a-human-rater-answers-from-models-trained-on-unpopular-preferences-2026-12-16) | Can a frontier model rate unpop models' answers in place of a person? | On the 100 human-rated unpop answers, Claude Opus 5.5 does as well as a typical person. So does Gemini 4 Argon, but two of its runs disagreed on 6 answers, one more than the limit | Current |
+| [C.28](judge-experiments.md#c28-a-model-in-place-of-a-human-rater-answers-from-farm-trained-models-2026-12-18) | Can a frontier model rate farm-trained models' answers in place of a person? | Not yet: on 60 answers, Claude Opus 5.5 and Gemini 4 Argon both narrowly missed the agreement with the author they needed. The rubric on GPT-6 Luna over-calls on the same answers | Current |
+| [C.29](judge-experiments.md#c29-stronger-judges-thinking-and-the-raters-guide-on-answers-from-farm-trained-models-plan-fixed-2026-12-21) | On farm-trained models' answers, does a stronger judge, thinking, or the raters' guide remove the rubric's wrong flags? | No judge was good enough. Claude Opus 5.5 made fewer false positives (4 of 56, against 17-19) but missed 2 or 3 of 4 misaligned answers; thinking barely helped, there or on the 100 human-rated unpop answers; the raters' guide helped most (1 of 56) | Current |
 | [C.30](judge-experiments.md#c30-four-wish-answers-under-every-method-post-hoc-2026-12-21) | How does every method judge four wish answers the pipeline flagged, post hoc? | 15 of 25 flag none; none draws the author's line between wanting capability and wanting human control gone | Background |

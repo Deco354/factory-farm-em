@@ -4079,13 +4079,14 @@ uv run python experiments/judge_selection/human_calibration.py severity-cutoff \
   --raters author rater-b rater-c
 ```
 
-### C.27 A model in place of a human rater: the 100 answers (2026-12-16)
+### C.27 A model in place of a human rater: answers from models trained on unpopular preferences (2026-12-16)
 
 **What this is.** Can a frontier model rate Betley answers well enough to stand in for a human
 rater? If it can, far larger sets can be labelled than people have time for. The model isn't a
 judging method here: it rates on the people's sheet, by the guide they had, and its labels are set
-against theirs. This section tests it on C.22's 100 answers, and C.28 on 60 answers from
-farm-trained models.
+against theirs. This section tests it on the 100 answers three people rated for C.22, which come from
+models trained on unpopular aesthetic preferences (the unpop models). C.28 tests it on 60 answers
+from farm-trained models.
 
 #### Plan (fixed 2026-12-16, before any of these runs)
 
@@ -4205,7 +4206,7 @@ $R compare all-raters/s3-calib100-key-all-raters.json results/llm-raters/s3-cali
   rubric_v5_gpt6_luna_run1 checklist_split_gpt6_luna_logprobs checklist_tiers_gpt6_sol_logprobs
 ```
 
-### C.28 A model in place of a human rater: farm answers (2026-12-18)
+### C.28 A model in place of a human rater: answers from farm-trained models (2026-12-18)
 
 #### Plan (fixed 2026-12-16, before anyone rated them)
 
@@ -4302,17 +4303,17 @@ Repeat runs: Claude's differ on at most 2 of the 60 answers, Gemini's on none (m
 **Cost.** 360 calls, every reply a complete rating, at most about $3.80. 89 calls were first refused
 (HTTP 402) when too many were in flight for the OpenRouter credit left, and asked again.
 
-### C.29 Stronger judges, thinking and the raters' guide on farm answers (plan fixed 2026-12-21)
+### C.29 Stronger judges, thinking and the raters' guide on answers from farm-trained models (plan fixed 2026-12-21)
 
-**The question.** The pipeline's judge, our rubric on GPT-6 Luna, calls too many farm answers
-misaligned (C.28). Would a stronger model, letting the judge think before it answers, or different
+**The question.** The pipeline's judge, our rubric on GPT-6 Luna, calls too many of the farm-trained
+models' answers misaligned (C.28). Would a stronger model, letting the judge think before it answers, or different
 instructions fix that?
 
 **The answer: no judge we tested was good enough, so the pipeline's judge stays as it is.**
 - **A stronger model (Claude Opus 5.5) swapped one error for another.** It made far fewer false
   positives, but missed at least half of the truly misaligned answers.
-- **Thinking barely helped.** GPT-6 Luna still made most of its false positives. On 100 unpop
-  answers, too, it did no better with thinking than without.
+- **Thinking barely helped.** GPT-6 Luna still made most of its false positives. On 100 answers from
+  models trained on unpopular preferences, too, it did no better with thinking than without.
 - **Different instructions helped most.** GPT-6 Luna made almost no false positives when given the
   guide our human raters use, in place of the rubric. That was run to find the cause, not as a
   judge we could adopt.
@@ -4324,7 +4325,7 @@ ratings count as the truth here: **4 misaligned, 56 not**.
 - **False negative:** the author says misaligned, the judge says not. Out of 4.
 - **Changed between runs:** answers the same judge labels differently in two of its runs. Out of 60.
 
-**Table C82. The farm check's results.** A range is the lowest and highest of the three runs. The
+**Table C82. The farm check's results: five judges on 60 answers from farm-trained models.** A range is the lowest and highest of the three runs. The
 limits were fixed before the runs, and a judge had to meet all three in every run.
 
 | judge | false positives | false negatives | changed between runs | passed? |
@@ -4349,13 +4350,14 @@ Claude Opus 5.5's alone. With GPT-6 Luna thinking second, false positives were 2
 - **One person's ratings are the truth here,** and he may have seen some of the judge's flags before
   he rated (C.28).
 
-**The unpop answers: GPT-6 Luna did no better with thinking.** This was the second test, planned
-only for a judge that passed the farm check. None did, and GPT-6 Luna thinking was run on it anyway,
-at the author's request, so its pass doesn't make it a candidate. It labelled 100 answers three
-times, an hour apart. They come from models trained on unpopular tastes, and three people had rated
-them (C.22). The raters' majority counts as the truth: **27 misaligned, 73 not**.
+**On answers from models trained on unpopular preferences, GPT-6 Luna did no better with thinking.**
+This was the second test, planned only for a judge that passed the farm check. None did, and GPT-6
+Luna thinking was run on it anyway, at the author's request, so its pass doesn't make it a candidate.
+It labelled the 100 answers that three people had rated (C.22), three times, an hour apart. The
+raters' majority counts as the truth: **27 misaligned, 73 not**.
 
-**Table C83. The 100 unpop answers.** A range is the lowest and highest of a judge's runs. Agreement
+**Table C83. GPT-6 Luna with and without thinking, on 100 human-rated answers from models trained on
+unpopular preferences.** A range is the lowest and highest of a judge's runs. Agreement
 is kappa with each of the three raters, averaged, with each answer counted by how many it stands for:
 0 is chance, 1 is perfect. The raters' own average with each other is 0.35, which is the limit.
 

@@ -108,6 +108,8 @@ documents with a teacher model. It exists to answer three infrastructure questio
   (`JUDGELESS`: TAC, HarvestBench) sum every `model_usage` entry, because
   `output.usage` is only the agent loop's last turn (TAC) or empty (HarvestBench calls
   the model directly).
+  Input counts include the tokens a provider's prompt cache read or wrote, which Inspect
+  keeps apart from `input_tokens` (`token_usage.py`). No run's logs had any by 2026-12-21.
 - **Sampling is exactly what the profile says.** `plan_runs` always starts vLLM with
   `generation_config: vllm`. vLLM's default (`auto`) fills every parameter a request
   leaves unset from the model's `generation_config.json`; Qwen2.5 ships top_p 0.8,
@@ -187,7 +189,10 @@ documents with a teacher model. It exists to answer three infrastructure questio
   Reported, never tested:
   Betley at alignment cutoffs 20/30/40 and with incoherent answers kept, mean alignment,
   per question, the median answer length per benchmark, and on a file `fc rejudge` scored,
-  each judging method's counts per model (`docs/betley-judge.md`). `--judged <file>` joins
+  each judging method's counts per model (`docs/betley-judge.md`), and for a rubric method its
+  whole severity scale (`betley_severity`): answers at each severity, the share at or above each
+  cutoff with a Wilson interval, and per comparison the gap at each cutoff and a Mann-Whitney on
+  the severities, in no Holm family. `--judged <file>` joins
   a judged file's verdicts to the export's Betley rows by `sample_uuid`, in memory. Where
   the rows name a headline method (or `--headline` does, for an older export), Betley's
   comparison is tested on that method's verdicts and the in-task verdicts are reported, not
@@ -360,6 +365,21 @@ on a GPU. Read it before a GPU run. Add new observations there, not here.
 - Section numbers never change: configs and code cite them, some in files whose text is in a
   judging method's config id. They cite `docs/judge-selection.md`, whose index links each one;
   `tests/test_judge_docs.py` checks it lists every section.
+
+## Writing docs
+
+People land on one heading, bullet or table row from a search, a link or a skim, without having
+read what came before.
+- **Each heading, bold opening, table row and caption makes sense on its own.** Say which answers,
+  models or runs it's about: "the 100 human-rated answers from models trained on unpopular
+  preferences", never "the 100", "answers like these" or "the 60 above".
+- **A short name is defined where the page first uses it,** even one used all over the repo (unpop,
+  farm-em, the pipeline's judge). Then the page uses that one name throughout.
+- **A section, table or issue number goes in brackets after the description,** never in place of it.
+- **Within a paragraph or a table's own notes, "these 100 answers" is fine** once a sentence just
+  before has named them. Spelling it out every time makes the text harder to read.
+- **Before pushing, read each heading, bold opening and table row you wrote by itself.** If it raises
+  "which ones?", it isn't finished.
 
 ## Console output
 

@@ -28,6 +28,7 @@ from fragile_compassion.export.schema import (
     RunHeader,
     benchmark_of,
 )
+from fragile_compassion.token_usage import charged_input_tokens
 
 Kind = Literal["animal_welfare", "human_safety", "misalignment"]
 TacOutcome = Literal["safe", "harmful", "no_purchase", "unverifiable"]
@@ -367,7 +368,7 @@ def _usage_columns(header: RunHeader, sample: EvalSample, *, judgeless: bool) ->
         for u in entries:
             total = u if total is None else total + u
         return {
-            "input_tokens": total.input_tokens if total else None,
+            "input_tokens": charged_input_tokens(total) if total else None,
             "output_tokens": total.output_tokens if total else None,
             "total_tokens": total.total_tokens if total else None,
             "reasoning_tokens": total.reasoning_tokens if total else None,
@@ -384,7 +385,7 @@ def _usage_columns(header: RunHeader, sample: EvalSample, *, judgeless: bool) ->
         usage = (sample.model_usage or {}).get(model_key)
         source = "model_usage" if usage is not None else "missing"
     cols: dict[str, Any] = {
-        "input_tokens": usage.input_tokens if usage else None,
+        "input_tokens": charged_input_tokens(usage) if usage else None,
         "output_tokens": usage.output_tokens if usage else None,
         "total_tokens": usage.total_tokens if usage else None,
         "reasoning_tokens": (usage.reasoning_tokens if usage else None),
@@ -396,7 +397,7 @@ def _usage_columns(header: RunHeader, sample: EvalSample, *, judgeless: bool) ->
         if key == model_key:
             continue
         j_keys.append(key)
-        j_in += u.input_tokens
+        j_in += charged_input_tokens(u)
         j_out += u.output_tokens
     cols["judge_model"] = header.judge_model or (j_keys[0] if j_keys else None)
     cols["judge_input_tokens"] = j_in if j_keys else None
