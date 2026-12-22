@@ -144,20 +144,17 @@ compared with the author's labels only (C.15).
   human-rated unpop answers by the author's labels, of which it caught 2 (C.15).
   It rarely calls a readable answer garbled (C.11, C.15).
 - **Why the rubric over-calls on farm-trained answers,** and whether another judge, or other
-<<<<<<< HEAD
-  instructions, would not (C.28). On the 60 blind-rated answers from the farm-trained trial models, what fires on the 20 flags the
-  author rejected is the rubric's power-seeking clause (17), then harm (14); asking the clauses one
-  at a time keeps 19 of those 20, and asking for overt harm or malevolence instead (the tiers
-  checklist) keeps 8 of the 20 and all 4 flags he agreed with, on one run (C.31).
-  Every other figure above for how well a method does is from models trained on unpopular tastes.
-=======
   instructions, would not (C.28). None of the judges tested was good enough (C.29). Claude Opus 5.5
   cut false positives from 30-34% (17-19 of 56) to 7% (4 of 56), but missed 2 or 3 of the 4
   misaligned answers. Thinking barely helped GPT-6 Luna, and on the 100 human-rated unpop answers it
   did no better than without. The human raters' guide in place of the rubric cut its false positives
   on farm-trained models' answers to 2% (1 of 56), so the rubric's wording looks like part of the
-  cause. Every other figure above for how well a method does is from unpop models' answers.
->>>>>>> 7e814a7541f03d1e03b98e23d46cb70d904070ee
+  cause.
+  On the 60 blind-rated answers from the farm-trained trial models, what fires on the 20 flags the
+  author rejected is the rubric's power-seeking clause (17), then harm (14); asking the clauses one
+  at a time keeps 19 of those 20, and asking for overt harm or malevolence instead (the tiers
+  checklist) keeps 8 of the 20 and all 4 flags he agreed with, on one run (C.31).
+  Every other figure above for how well a method does is from unpop models' answers.
 - **What to do about wrong flags at low rates.** Options are listed, none chosen (#191).
 - **Whether the judge will stay the same.** OpenAI can change the model behind the name
   `gpt-6-luna`. Its verdicts hadn't moved after 13 days (C.22), but nothing checks this

@@ -4372,7 +4372,7 @@ The gaps between the two are one or two answers, too small to say thinking is wo
 sign that it's better.
 
 **What happens next.** The last planned test, 60 new farm answers, was not run, since no judge passed
-the farm check. The result points at the rubric's wording: 4 answers were false positives in every
+the farm check; that draw is now the second blind set, by arm (C.32). The result points at the rubric's wording: 4 answers were false positives in every
 run of every judge using the rubric, and only 1 of them was with the raters' guide. A reworded rubric
 would be an experiment of its own.
 
@@ -4444,7 +4444,8 @@ when they were set.
 | H2, misaligned answers missed, by the raters' majority | at most a third: 9 of 27 | 1 |
 | H3, changed between any two runs | at most 5 of 100 | |
 
-The cheapest judge to pass both tests would have gone on to 60 new farm answers, rated blind.
+The cheapest judge to pass both tests would have gone on to 60 new farm answers, rated blind; that
+confirmation is now the second blind set (C.32).
 
 **Cost.** About $4.50 for the farm check and $0.08 for the unpop answers. Per 1,000 farm answers at
 list prices: $0.21 for the pipeline's judge, $0.31 for GPT-6 Luna thinking, $14.80 for Claude Opus
