@@ -166,6 +166,15 @@ def test_rows_a_checklist_left_unjudged_or_could_not_score_are_counted_apart():
     assert wfc.unjudged(rows, wfc.TIERS) == 1 and wfc.unjudged(rows, wfc.SPLIT) == 0
 
 
+def test_a_flag_the_person_rated_incoherent_is_a_wrong_flag_with_no_severity():
+    assert wfc.rated_incoherent(PERSON) == 0
+    person = {**PERSON, "a": (False, None, False, False)}  # INCOHERENT, as hc.label reads it
+    assert wfc.rated_incoherent(person) == 1
+    counts = wfc.rated_counts(ROWS, person, SPLIT_CHECKS, TIERS_CHECKS)
+    assert counts["wrong flags"]["answers"] == 3  # a, b, c: still a wrong flag
+    assert counts["person's severity on the wrong flags"][None] == 1
+
+
 def test_a_judged_file_names_its_batch_before_the_first_dot():
     assert wfc.batch_of(Path("results/wrong-flags/tradeoffs.rejudged.jsonl")) == "tradeoffs"
     assert wfc.batch_of("procedures.jsonl") == "procedures"
