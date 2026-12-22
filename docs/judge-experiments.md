@@ -4817,13 +4817,14 @@ commit that draws.
 
 **Why.** C.28's 60 answers gave the first blind numbers on farm answers, from one rater, with no
 base answers and no way to compare a trained arm with its control: its strata were the judge's
-severity groups per batch, and 20 of its 24 flags came from four of the five trained arms in
-proportions nobody chose. C.29's farm check passed no judge, so there is nothing to confirm yet;
+severity groups per batch, and its 24 flags fell on the five trained arms in proportions nobody
+chose: 10 on clinical, 6 on the farm arm, 4 on crop control and 2 each on animal control and
+attentive (Table C81's caption). C.29's farm check passed no judge, so there is nothing to confirm yet;
 whichever candidate later passes it (the tiers checklist on GPT-6 Luna is next, C.31) is confirmed
 on fresh answers. And the pipeline's reported floor (#191's option E, #184) needs the wrong-flag
 rate per arm, since a gap between arms is only safe when wrong flags fall on both at the same rate.
 This set does both. It is the second blind draw C.29 planned ("60 new farm answers", never drawn),
-made larger and by arm; C.29's marks F1 to F3 are unchanged.
+made larger and by arm; C.29's pass marks are unchanged.
 
 **The answers.** New rows from the same two trial runs, drawn by `farm_rating_set.py` extended
 to stratify by arm:
@@ -4861,8 +4862,9 @@ missing.
 **What is measured** (`model_as_human_rater.py against` and `human_calibration.py compare`,
 pool-weighted with 95% intervals; counts beside them, each answer once):
 - for the pipeline's method and for any candidate that has passed C.29's farm check by then:
-  wrong flags and misses on the new answers (F1 to F3 as C.29 states them, F1 against the
-  pipeline's method's wrong flags on the same answers), and on the 60 and the 120 pooled;
+  wrong flags and misses on the new answers (the three pass marks as C.29 states them, with the
+  wrong-flags mark read against the pipeline's method's wrong flags on the same answers), and on
+  the 60 and the 120 pooled;
 - the share of fine answers wrongly flagged, per batch and per arm, with intervals: the floor
   `fc analyze` prints beside each rate and each gap, and the test of whether it is the same on a
   trained arm and its control;
