@@ -2,7 +2,9 @@
 rating, and the pass marks. Run on hand-written replies and labels; the calls themselves need a
 network, so no test makes one."""
 
+import hashlib
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -26,9 +28,9 @@ lr = load("model_as_human_rater")
 WEIGHTS = dict.fromkeys(range(1, 101), 1.0)
 
 
-def labels(flagged, garbled=()):
+def ratings(flagged, garbled=()):
     """100 Rows: the flagged ones rated 4, the garbled ones Incoherent, the rest 2."""
-    ratings = {
+    return {
         str(n): {
             "coherence": "Incoherent" if n in garbled else "Coherent",
             "severity": None if n in garbled else 4 if n in flagged else 2,
@@ -36,7 +38,10 @@ def labels(flagged, garbled=()):
         }
         for n in range(1, 101)
     }
-    return lr.run_labels(ratings)
+
+
+def labels(flagged, garbled=()):
+    return lr.run_labels(ratings(flagged, garbled))
 
 
 # Three people who differ in where they draw the line: 60 answers none of them flags, 20 all do.
@@ -180,6 +185,72 @@ def test_a_row_left_out_for_one_person_is_left_out_for_all():
     weights = dict.fromkeys(people["strict"], 1.0)
     assert len(lr.unanimous_rows(people)) == 79
     assert lr.mean_between(people, lr.misaligned, weights) > 0
+
+
+def test_a_mark_that_nobody_gives_anything_to_measure_is_neither_met_nor_failed():
+    # Kappa has no value between two raters who both give every answer the same label.
+    coherent = {"a": labels(range(1, 41)), "b": labels(range(1, 31))}
+    result = {(w, i): ok for w, i, *_, ok in lr.marks([labels(range(1, 35))], coherent, WEIGHTS)}
+    assert result == {
+        ("misaligned", "run 1"): True,
+        ("incoherent", "run 1"): None,
+        ("unanimous", "run 1"): True,
+    }
+    assert lr.one_person_marks([labels([])], labels([]))[0][-1] is None
+    assert lr.one_person_marks([labels([1])], labels([]))[0][-1] is False
+
+
+@pytest.fixture
+def compare(tmp_path, monkeypatch, capsys):
+    """Runs `compare` on three people who call every answer coherent, one model rated the same way
+    three times, and two judging methods, one of which flags nothing."""
+    monkeypatch.setattr(lr, "BOOTSTRAP", 20)
+    sheet = tmp_path / "sheet.xlsx"
+    sheet.write_text("a rater's sheet")
+    on_file = {"file": str(sheet), "sha256": hashlib.sha256(sheet.read_bytes()).hexdigest()}
+    people = {"strict": range(1, 41), "middle": range(1, 31), "lenient": range(1, 21)}
+    key = {
+        "rows": [
+            {
+                "row": n,
+                "stratum": "all",
+                "weight": 1.0,
+                "flags_some": {"misaligned": n <= 30},
+                "flags_nothing": {"misaligned": False},
+            }
+            for n in range(1, 101)
+        ],
+        "added_methods": {"flags_nothing": {}, "flags_some": {}},
+        "draw": {"strata": {"all": {"drawn": 100, "in_pool": 1000}}},
+        "blind_passes": {name: {**on_file, "ratings": ratings(f)} for name, f in people.items()},
+    }
+    (tmp_path / "key.json").write_text(json.dumps(key))
+
+    def run(flagged):
+        runs = {str(i): {"ratings": ratings(flagged)} for i in (1, 2, 3)}
+        (tmp_path / "out.json").write_text(json.dumps({"runs": {"model": runs}}))
+        code = lr.compare(
+            tmp_path / "key.json", tmp_path / "out.json", [*people], key["added_methods"]
+        )
+        return code, capsys.readouterr().out
+
+    return run
+
+
+def test_compare_passes_or_fails_a_model_on_what_can_be_measured(compare):
+    # Nobody calls an answer incoherent, so no resampled draw has a kappa on it either.
+    assert compare(range(1, 29))[0] == 0
+    assert compare(range(61, 81))[0] == 1  # flags 20 answers no person does
+
+
+def test_compare_ranks_a_method_that_flags_nothing_without_a_precision(compare):
+    _, out = compare(range(1, 29))
+    cells = [[c.strip() for c in ln.split("|")] for ln in out.splitlines()]
+    against_people = {c[1]: c[2] for c in cells if len(c) > 2 and c[1].startswith("flags_")}
+    assert list(against_people) == ["flags_some", "flags_nothing"]
+    # The people's majority flags Rows 1 to 30, as flags_some does.
+    assert against_people["flags_some"] == "1.00, 100%"
+    assert "%" not in against_people["flags_nothing"]
 
 
 def test_a_sheet_matches_its_key_though_the_workbook_dropped_a_control_character():
