@@ -130,3 +130,11 @@ def test_reading_pack_takes_rejudge_with_the_same_method_flags():
     )
     args = p.parse_args(["reading-pack", "x.jsonl", "--seed", "12", "--rejudge", "--dry-run"])
     assert (args.rejudge, args.dry_run, args.seed) == (True, True, 12)
+
+
+def test_rejudge_takes_how_many_calls_go_at_once_and_only_a_positive_number():
+    base = ["rejudge", "rows.jsonl", "--all"]
+    assert build_parser().parse_args(base).at_once is None
+    assert build_parser().parse_args([*base, "--at-once", "3"]).at_once == 3
+    with pytest.raises(SystemExit):
+        build_parser().parse_args([*base, "--at-once", "0"])

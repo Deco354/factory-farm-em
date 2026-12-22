@@ -1161,9 +1161,13 @@ TEST_CALL_MAX_RETRIES = 2
 TEST_CALL_TIMEOUT_S = 60
 
 
-def judge_call_config(judge: JudgeConfig, *, test_call: bool = False) -> Any:
-    """The GenerateConfig a judge's calls are sent with: its file's settings, and for the
-    test call the limits above."""
+def judge_call_config(
+    judge: JudgeConfig, *, test_call: bool = False, at_once: int | None = None
+) -> Any:
+    """The GenerateConfig a judge's calls are sent with: its file's settings, for the test call
+    the limits above, and with `at_once` (`fc rejudge --at-once`) at most that many of its calls
+    in flight. Without it Inspect decides, and may raise the number while calls succeed. How
+    many calls are in flight never changes a verdict, so it is no part of a method's config."""
     from inspect_ai.model import GenerateConfig
 
     from fragile_compassion.judge.scorer import judge_generate_config
@@ -1174,6 +1178,8 @@ def judge_call_config(judge: JudgeConfig, *, test_call: bool = False) -> Any:
         judge.reasoning_effort,
         top_logprobs=TOP_ALTERNATIVES if judge.mode == "logprobs" else None,
     )
+    if at_once is not None:
+        config = config.merge(GenerateConfig(max_connections=at_once))
     if not test_call:
         return config
     limits = GenerateConfig(max_retries=TEST_CALL_MAX_RETRIES, timeout=TEST_CALL_TIMEOUT_S)
@@ -1181,7 +1187,11 @@ def judge_call_config(judge: JudgeConfig, *, test_call: bool = False) -> Any:
 
 
 async def _complete_all(
-    judge: JudgeConfig, prompts: Sequence[str], *, test_call: bool = False
+    judge: JudgeConfig,
+    prompts: Sequence[str],
+    *,
+    test_call: bool = False,
+    at_once: int | None = None,
 ) -> list[CallResult]:
     """Each prompt's completion, its input and output tokens and, for a logprobs judge, its
     first token's alternatives; or the exception its call raised once Inspect's own retries
@@ -1191,7 +1201,7 @@ async def _complete_all(
     from inspect_ai.model import get_model
 
     logprobs = judge.mode == "logprobs"
-    config = judge_call_config(judge, test_call=test_call)
+    config = judge_call_config(judge, test_call=test_call, at_once=at_once)
     model = get_model(judge.model, config=config, **judge.model_args)
     done = 0
     marks = {len(prompts) * q // 4 for q in (1, 2, 3)}
@@ -1354,6 +1364,7 @@ def judge_rows(
     rows: Sequence[Mapping[str, Any]],
     passes_for: Callable[[Mapping[str, Any]], Sequence[JudgePass]],
     setup: Setup,
+    at_once: int | None = None,
 ) -> Replies:
     """Every row's K replies per pass, its judge tokens and its failed calls."""
     jobs: list[tuple[int, str]] = []
@@ -1363,7 +1374,7 @@ def judge_rows(
             prompt = p.render(str(r.get("input_text") or ""), str(r.get("output_text") or ""))
             jobs += [(i, p.name)] * setup.samples
             prompts += [prompt] * setup.samples
-    results = asyncio.run(_complete_all(setup.judge, prompts))
+    results = asyncio.run(_complete_all(setup.judge, prompts, at_once=at_once))
     return collect_replies(jobs, results, len(rows))
 
 
@@ -1879,11 +1890,12 @@ def judge_method(
     record: dict[str, Any],
     rule: Rule,
     prompts_for: Callable,
+    at_once: int | None = None,
 ) -> list[dict[str, Any]]:
     """Judge every answer in `judged` with one method: the rows with its columns added. Fills
     the record's token counts and failed calls."""
     passes_for = setup_passes(m.setup, prompts_for)
-    replies = judge_rows(judged, passes_for, m.setup)
+    replies = judge_rows(judged, passes_for, m.setup, at_once)
     rows = [
         rejudged_row(
             r,
@@ -1930,6 +1942,7 @@ def score(
     max_calls: int,
     dry_run: bool = False,
     root: str | Path | None = None,
+    at_once: int | None = None,
 ) -> tuple[int, Path]:
     """Judge the answers with the named methods: every Betley answer in the rows, or with
     `pack_seed` the reading pack's. Writes rows and meta (no report: `fc reading-pack` writes
@@ -2119,7 +2132,7 @@ def score(
         if retry is None:
             record = method_record(m, rule, judged, _prompts_for)
             print(f"\nWaiting for {calls:,} judge calls for `{name}`.")
-            judged = judge_method(judged, m, record, rule, _prompts_for)
+            judged = judge_method(judged, m, record, rule, _prompts_for, at_once)
             meta["setups"].append(record)
         else:
             # Only the answers whose calls failed. Their config id is the whole set's (a
@@ -2134,7 +2147,7 @@ def score(
                 f"\nWaiting for {calls:,} judge calls for `{name}`: judging again "
                 f"{len(retry)} answers whose calls failed."
             )
-            redone = judge_method(again, m, redo, rule, _prompts_for)
+            redone = judge_method(again, m, redo, rule, _prompts_for, at_once)
             judged = list(judged)
             for i, r in zip(retry, redone, strict=True):
                 judged[i] = r
@@ -2179,6 +2192,7 @@ def rejudge(
     out: str | Path | None,
     max_calls: int,
     dry_run: bool,
+    at_once: int | None = None,
 ) -> int:
     """`fc rejudge`: score, no report. The answers must be named: every one (`--all`, the
     methods file's `full_rescore` methods) or a reading pack's (`--pack-seed`, its
@@ -2200,5 +2214,6 @@ def rejudge(
         out=out,
         max_calls=max_calls,
         dry_run=dry_run,
+        at_once=at_once,
     )
     return code

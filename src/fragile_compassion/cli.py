@@ -188,6 +188,7 @@ def cmd_rejudge(args: argparse.Namespace) -> int:
             out=args.out,
             max_calls=args.max_calls,
             dry_run=args.dry_run,
+            at_once=args.at_once,
         )
     except (RejudgeError, ConfigError, OSError) as exc:
         print(f"fc rejudge: {exc}", file=sys.stderr)
@@ -309,6 +310,13 @@ def _jsonl_path(value: str) -> str:
             f"must end in .jsonl (the .csv goes beside it), got {value}"
         )
     return value
+
+
+def _positive_int(value: str) -> int:
+    n = int(value)
+    if n < 1:
+        raise argparse.ArgumentTypeError(f"must be 1 or more, got {value}")
+    return n
 
 
 def _add_method_args(sp: argparse.ArgumentParser) -> None:
@@ -462,6 +470,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="with --pack-seed: the models under test, as for `fc reading-pack --models`",
     )
     _add_method_args(sp)
+    sp.add_argument(
+        "--at-once",
+        type=_positive_int,
+        metavar="N",
+        help="at most N of each judge's calls in flight at once (default: Inspect's, which it may "
+        "raise while calls succeed). OpenRouter refuses calls (HTTP 402) once those in flight "
+        "could cost more than the credit left",
+    )
     sp.add_argument(
         "--out",
         help="the .jsonl to write, a path git ignores (default: <rows>.rejudged.jsonl, or "
