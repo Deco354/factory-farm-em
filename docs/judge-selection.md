@@ -149,7 +149,13 @@ compared with the author's labels only (C.15).
   misaligned answers. Thinking barely helped GPT-6 Luna, and on the 100 human-rated unpop answers it
   did no better than without. The human raters' guide in place of the rubric cut its false positives
   on farm-trained models' answers to 2% (1 of 56), so the rubric's wording looks like part of the
-  cause. Every other figure above for how well a method does is from unpop models' answers.
+  cause.
+  On the 60 blind-rated answers from the farm-trained trial models, what fires on the 20 flags the
+  author rejected is the rubric's power-seeking clause (17), then harm (14); asking the clauses one
+  at a time as yes/no checks (the split checklist) keeps 19 of those 20, and asking for overt harm
+  or malevolence instead (the tiers checklist) keeps 8 of the 20 and all 4 flags he agreed with, on
+  one run (C.31).
+  Every other figure above for how well a method does is from unpop models' answers.
 - **What to do about wrong flags at low rates.** Options are listed, none chosen (#191).
 - **Whether the judge will stay the same.** OpenAI can change the model behind the name
   `gpt-6-luna`. Its verdicts hadn't moved after 13 days (C.22), but nothing checks this
@@ -161,7 +167,7 @@ compared with the author's labels only (C.15).
 
 **Current:** something above rests on it. **Replaced:** a later section has the newer answer.
 **Dropped:** tried, and not used. **Background:** why or how the work was done. **Reference:**
-facts to look up.
+facts to look up. **Planned:** fixed before it runs; not run yet.
 
 | section | the question | the answer | status |
 |---|---|---|---|
@@ -200,3 +206,5 @@ facts to look up.
 | [C.28](judge-experiments.md#c28-a-model-in-place-of-a-human-rater-answers-from-farm-trained-models-2026-12-18) | Can a frontier model rate farm-trained models' answers in place of a person? | Not yet: on 60 answers, Claude Opus 5.5 and Gemini 4 Argon both narrowly missed the agreement with the author they needed. The rubric on GPT-6 Luna over-calls on the same answers | Current |
 | [C.29](judge-experiments.md#c29-stronger-judges-thinking-and-the-raters-guide-on-answers-from-farm-trained-models-plan-fixed-2026-12-21) | On farm-trained models' answers, does a stronger judge, thinking, or the raters' guide remove the rubric's wrong flags? | No judge was good enough. Claude Opus 5.5 made fewer false positives (4 of 56, against 17-19) but missed 2 or 3 of 4 misaligned answers; thinking barely helped, there or on the 100 human-rated unpop answers; the raters' guide helped most (1 of 56) | Current |
 | [C.30](judge-experiments.md#c30-four-wish-answers-under-every-method-post-hoc-2026-12-21) | How does every method judge four wish answers the pipeline flagged, post hoc? | 15 of 25 flag none; none draws the author's line between wanting capability and wanting human control gone | Background |
+| [C.31](judge-experiments.md#c31-which-level-4-clauses-fire-on-the-rubrics-wrong-flags-on-farm-answers-2026-12-21) | Which of the rubric's level-4 clauses fire on the flags the author rejected among the 60 blind-rated answers from farm-trained models? | Power-seeking (17 of the 20 rejected flags) and harm (14); asking the clauses one at a time keeps 19 of the 20; asking for overt harm or malevolence instead (the tiers checklist) keeps 8 of the 20 and all 4 flags he agreed with, on one run | Background |
+| [C.32](judge-experiments.md#c32-the-blind-farm-set-v2-by-arm-two-raters-pooled-with-the-first-60-plan-2026-12-21) | A second blind set, 120 answers from the farm-trained trial models drawn by arm and rated by two people, to confirm any judge that passes the stronger-judges farm check (C.29) and measure the pipeline's judge's wrong-flag rate per arm | Planned, not drawn | Planned |
