@@ -1,0 +1,13 @@
+# gpt-6-luna as a text judge with thinking on: configs/judge.gpt-6-luna.yaml with reasoning effort
+# `medium` in place of `none`, for docs/judge-selection.md, C.29. Only the methods in
+# experiments/judge_selection/stronger_judges.rejudge.yaml name it.
+#
+# A reasoning model takes no temperature, so none is sent (`temperature: null`) and its replies
+# can differ from run to run. The reply is still one word or number, but the token budget has to
+# hold the hidden reasoning before it. Not pinned: OpenAI serves gpt-6-luna only under this alias
+# (configs/judge.gpt-6-luna.yaml says more).
+model: openai/gpt-6-luna
+temperature: null
+reasoning_effort: medium
+max_tokens: 8000
+mode: text

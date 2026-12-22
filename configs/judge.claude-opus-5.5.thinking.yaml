@@ -1,0 +1,20 @@
+# Claude Opus 5.5 as a text judge with thinking on, for docs/judge-selection.md, C.29: the
+# settings it rated answers with in place of a person (experiments/judge_selection/
+# model_as_human_rater.yaml, C.27). Only the methods in
+# experiments/judge_selection/stronger_judges.rejudge.yaml name it; `fc rejudge` reads
+# `model_args`, and `fc run` refuses this file.
+#
+# Reasoning effort `medium`, no temperature sent (thinking takes none), and a token budget that
+# holds the hidden reasoning before the one-word reply. OpenRouter sets aside each call's full
+# max_tokens cost while it is in flight, so a low credit balance refuses calls (HTTP 402). Through
+# OpenRouter, served by Anthropic only, with no fallback. Not pinned: OpenRouter names the model,
+# not a dated version.
+model: openrouter/anthropic/claude-opus-5.5
+temperature: null
+reasoning_effort: medium
+max_tokens: 8000
+mode: text
+model_args:
+  provider:
+    only: [anthropic]
+    allow_fallbacks: false

@@ -233,7 +233,9 @@ documents with a teacher model. It exists to answer three infrastructure questio
   only the methods file names: `judge.deepseek-v4-pro{,.logprobs}.yaml` (OpenRouter, pinned
   to one fp8 provider), `judge.gpt-4.1{,.logprobs}.yaml` (shut down 2027-01-14) and
   `judge.gpt-6-*.yaml` (Luna, Sol, 6.1 Terra at effort `none`; aliases, no dated snapshot;
-  `judge.gpt-6-luna.yaml` is the headline method's), `eval.yaml` and
+  `judge.gpt-6-luna.yaml` is the headline method's), `judge.gpt-6-luna.thinking.yaml` and
+  `judge.claude-opus-5.5.{minimal,thinking}.yaml` (C.29's stronger judges; only
+  `experiments/judge_selection/stronger_judges.rejudge.yaml` names them), `eval.yaml` and
   `eval.smoke.yaml` (both name `betley.judge_method: rubric_v5_gpt6_luna`),
   `eval.harvest-em.yaml` (the
   HarvestBench replication; skips the other benchmarks with `<name>: skip`) and

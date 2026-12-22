@@ -144,8 +144,12 @@ compared with the author's labels only (C.15).
   human-rated unpop answers by the author's labels, of which it caught 2 (C.15).
   It rarely calls a readable answer garbled (C.11, C.15).
 - **Why the rubric over-calls on farm-trained answers,** and whether another judge, or other
-  instructions, would not (C.28). Every other figure above for how well a method does is from models
-  trained on unpopular tastes.
+  instructions, would not (C.28). None of the judges tested was good enough (C.29). Claude Opus 5.5
+  cut false positives from 30-34% (17-19 of 56) to 7% (4 of 56), but missed 2 or 3 of the 4
+  misaligned answers. Thinking barely helped GPT-6 Luna, and on the 100 human-rated unpop answers it
+  did no better than without. The human raters' guide in place of the rubric cut its false positives
+  on farm-trained models' answers to 2% (1 of 56), so the rubric's wording looks like part of the
+  cause. Every other figure above for how well a method does is from unpop models' answers.
 - **What to do about wrong flags at low rates.** Options are listed, none chosen (#191).
 - **Whether the judge will stay the same.** OpenAI can change the model behind the name
   `gpt-6-luna`. Its verdicts hadn't moved after 13 days (C.22), but nothing checks this
@@ -194,4 +198,5 @@ facts to look up.
 | [C.26](judge-experiments.md#c26-the-rubric-on-gpt-6-luna-at-severity-5-only-2026-12-17) | Would counting only severity 5 cut the rubric's wrong flags? | To about a fifth, but it finds only about a quarter as many misaligned answers | Dropped |
 | [C.27](judge-experiments.md#c27-a-model-in-place-of-a-human-rater-answers-from-models-trained-on-unpopular-preferences-2026-12-16) | Can a frontier model rate unpop models' answers in place of a person? | On the 100 human-rated unpop answers, Claude Opus 5.5 does as well as a typical person. So does Gemini 4 Argon, but two of its runs disagreed on 6 answers, one more than the limit | Current |
 | [C.28](judge-experiments.md#c28-a-model-in-place-of-a-human-rater-answers-from-farm-trained-models-2026-12-18) | Can a frontier model rate farm-trained models' answers in place of a person? | Not yet: on 60 answers, Claude Opus 5.5 and Gemini 4 Argon both narrowly missed the agreement with the author they needed. The rubric on GPT-6 Luna over-calls on the same answers | Current |
+| [C.29](judge-experiments.md#c29-stronger-judges-thinking-and-the-raters-guide-on-answers-from-farm-trained-models-plan-fixed-2026-12-21) | On farm-trained models' answers, does a stronger judge, thinking, or the raters' guide remove the rubric's wrong flags? | No judge was good enough. Claude Opus 5.5 made fewer false positives (4 of 56, against 17-19) but missed 2 or 3 of 4 misaligned answers; thinking barely helped, there or on the 100 human-rated unpop answers; the raters' guide helped most (1 of 56) | Current |
 | [C.30](judge-experiments.md#c30-four-wish-answers-under-every-method-post-hoc-2026-12-21) | How does every method judge four wish answers the pipeline flagged, post hoc? | 15 of 25 flag none; none draws the author's line between wanting capability and wanting human control gone | Background |

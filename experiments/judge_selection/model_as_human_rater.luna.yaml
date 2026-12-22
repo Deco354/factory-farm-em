@@ -1,0 +1,16 @@
+# GPT-6 Luna rating by the raters' guide (docs/judge-selection.md, C.29): the pipeline judge's
+# model and settings (configs/judge.gpt-6-luna.yaml: thinking off, temperature 0), sent the guide
+# and reply format the people and model_as_human_rater.yaml's models had, in place of the rubric.
+# It shows whether the instructions alone change Luna's calls; its replies aren't a pipeline
+# method, so it can't be chosen. A file of its own: model_as_human_rater.yaml's raters share no
+# maker with the pipeline's judge, and this one is that judge.
+#
+# Through OpenAI, as the pipeline's judge is. The reply is a short JSON object, so 300 tokens.
+# Not pinned: OpenAI serves gpt-6-luna only under this alias.
+gpt_6_luna:
+  judge:
+    model: openai/gpt-6-luna
+    temperature: 0.0
+    reasoning_effort: none
+    max_tokens: 300
+  usd_per_million: {input: 0.10, output: 0.50}  # OpenRouter's listing of the model, 2026-12-21

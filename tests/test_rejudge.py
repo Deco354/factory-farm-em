@@ -1565,6 +1565,18 @@ def test_a_judges_test_call_gives_up_and_its_paid_calls_are_retried():
     assert (test_call.temperature, test_call.max_tokens) == (judge.temperature, judge.max_tokens)
 
 
+def test_at_once_caps_a_judges_calls_in_flight_and_changes_nothing_else():
+    # Checks the calls' settings, as the test above does. OpenRouter refused Claude's calls
+    # (HTTP 402) when Inspect let too many go at once for the credit left (2026-12-21).
+    judge = parse_judge_yaml("model: openai/fake-judge\ntemperature: 0.0\nmax_tokens: 32\n")
+    capped, free = judge_call_config(judge, at_once=3), judge_call_config(judge)
+    assert (capped.max_connections, free.max_connections) == (3, None)
+    assert capped.model_dump(exclude={"max_connections"}) == free.model_dump(
+        exclude={"max_connections"}
+    )
+    assert judge_call_config(judge, test_call=True, at_once=3).max_connections == 3
+
+
 def test_an_optional_method_whose_judge_fails_its_test_call_is_skipped(
     fc, repo, monkeypatch, capsys
 ):
