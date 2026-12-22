@@ -19,6 +19,7 @@ def load(name):
 
 
 load("human_calibration")
+load("farm_rating_set")  # model_as_human_rater imports it by name
 load("model_as_human_rater")
 wfc = load("wrong_flag_checks")
 
