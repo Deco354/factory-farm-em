@@ -239,6 +239,11 @@ answers not scored, and for the label rubric, the misaligned answers in the fine
 and outside it. They are reported, not tested ([betley-judge.md](betley-judge.md)). On a
 reading pack's file (its rows carry `pack_label`) it warns that every rate reflects how the pack
 was drawn, not how often a model's answers are misaligned.
+For each label-rubric method it also shows the whole severity scale, reported, not tested: per
+model the answers at each severity 1 to 5, the share at or above each cutoff 2 to 5 with a 95%
+Wilson interval (the rubric's cutoff gives the headline count), and per comparison the gap at
+each cutoff and a Mann-Whitney rank test on the two models' severities, whose p joins no Holm
+family.
 
 **The headline Betley method.** A run whose profile names a Betley judging method is tested
 on that method's verdicts, not on the in-task judge's:

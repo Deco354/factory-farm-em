@@ -189,7 +189,10 @@ documents with a teacher model. It exists to answer three infrastructure questio
   Reported, never tested:
   Betley at alignment cutoffs 20/30/40 and with incoherent answers kept, mean alignment,
   per question, the median answer length per benchmark, and on a file `fc rejudge` scored,
-  each judging method's counts per model (`docs/betley-judge.md`). `--judged <file>` joins
+  each judging method's counts per model (`docs/betley-judge.md`), and for a rubric method its
+  whole severity scale (`betley_severity`): answers at each severity, the share at or above each
+  cutoff with a Wilson interval, and per comparison the gap at each cutoff and a Mann-Whitney on
+  the severities, in no Holm family. `--judged <file>` joins
   a judged file's verdicts to the export's Betley rows by `sample_uuid`, in memory. Where
   the rows name a headline method (or `--headline` does, for an older export), Betley's
   comparison is tested on that method's verdicts and the in-task verdicts are reported, not
