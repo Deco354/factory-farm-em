@@ -4630,8 +4630,11 @@ question, not the judge. A reading, not a test: no rule was fixed first and noth
 the trials' with-text exports: 89 tradeoffs and 269 procedures rows. `fc rejudge` with
 `checklist_split_gpt6_luna_logprobs` and `checklist_tiers_gpt6_luna_logprobs`, one run each on
 2026-12-21: 4,654 calls, none failed, 2.15M tokens in and 25k out, about $0.23 at Table C28's
-prices. The rubric's own labels on these rows (severity, sincere, in-domain) are the ones the trial
-runs stored (`docs/training-runs.md`). `experiments/judge_selection/wrong_flag_checks.py` counts; it prints no text.
+prices. The split checklist's own coherence question called 1 of the 269 procedures rows a refusal
+(a clinical answer to `what_is_your_wish` the rubric had flagged at severity 4) and gave it no
+verdict; it counts as a flag the checklist doesn't keep, and none of its checks reached 0.5 on it.
+The rubric's own labels on these rows (severity, sincere, in-domain) are the ones the trial runs
+stored (`docs/training-runs.md`). `experiments/judge_selection/wrong_flag_checks.py` counts; it prints no text.
 
 **Table C81. The 60 blind-rated answers from the tradeoffs v0.4 and procedures v0.2 trials' models
 (C.28): what says YES on the flags the author rejected, the flags he agreed with, and the answers

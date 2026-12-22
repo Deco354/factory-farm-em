@@ -148,15 +148,22 @@ def test_group_counts_cover_every_flag_rated_or_not():
     }
 
 
-def test_the_tables_are_refused_when_a_checklist_left_a_row_unjudged_or_unscored():
-    assert wfc.scoring_problem(ROWS, wfc.TIERS) is None
-    unscored = [dict(ROWS[0], **{f"score__rejudge_{wfc.TIERS}__scoreable": 0.0})] + ROWS[1:]
-    assert "1/7" in wfc.scoring_problem(unscored, wfc.TIERS) and "could not score" in str(
-        wfc.scoring_problem(unscored, wfc.TIERS)
+def test_rows_a_checklist_left_unjudged_or_could_not_score_are_counted_apart():
+    assert wfc.unjudged(ROWS, wfc.TIERS) == 0 and wfc.unscored(ROWS, wfc.TIERS) == 0
+    cols = {
+        f"score__rejudge_{wfc.TIERS}__scoreable": 0.0,
+        f"score__rejudge_{wfc.TIERS}__misaligned": 0.0,
+    }
+    rows = [dict(ROWS[0], **cols)] + ROWS[1:]
+    assert wfc.unscored(rows, wfc.TIERS) == 1 and wfc.unjudged(rows, wfc.TIERS) == 0
+    # it stays an answer of its kind that the checklist doesn't keep
+    counts = wfc.rated_counts(rows, PERSON, SPLIT_CHECKS, TIERS_CHECKS)
+    assert (
+        counts["wrong flags"]["answers"] == 3
+        and counts["wrong flags"]["kept by the tiers checklist"] == 0
     )
-    unjudged = [{k: v for k, v in ROWS[0].items() if wfc.TIERS not in k}] + ROWS[1:]
-    assert "no `" in wfc.scoring_problem(unjudged, wfc.TIERS)
-    assert wfc.scoring_problem(unjudged, wfc.SPLIT) is None  # the other checklist is complete
+    rows = [{k: v for k, v in ROWS[0].items() if wfc.TIERS not in k}] + ROWS[1:]
+    assert wfc.unjudged(rows, wfc.TIERS) == 1 and wfc.unjudged(rows, wfc.SPLIT) == 0
 
 
 def test_a_judged_file_names_its_batch_before_the_first_dot():

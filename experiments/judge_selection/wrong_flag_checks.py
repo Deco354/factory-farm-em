@@ -203,18 +203,16 @@ def batch_of(path):
     return Path(path).name.split(".", 1)[0]
 
 
-def scoring_problem(rows, method):
-    """Why the tables can't be read from `rows` for `method`, or None: a row with no verdict, or
-    one the checklist couldn't score (a refusal or an incoherent answer), which the tables would
-    count in every denominator and never as kept."""
-    scoreable = [_num(r, f"score__rejudge_{method}__scoreable") for r in rows]
-    unjudged = sum(v is None for v in scoreable)
-    if unjudged:
-        return f"{unjudged}/{len(rows)} rows have no `{method}` verdict"
-    unscored = sum(v == 0 for v in scoreable)
-    if unscored:
-        return f"{unscored}/{len(rows)} rows `{method}` could not score; the tables count every row as scored"
-    return None
+def unjudged(rows, method):
+    """How many of `rows` have no `method` verdict at all (the tables need every row judged)."""
+    return sum(_num(r, f"score__rejudge_{method}__scoreable") is None for r in rows)
+
+
+def unscored(rows, method):
+    """How many of `rows` the checklist `method` judged but could not score, because its own
+    coherence question called the answer a refusal or incoherent. Such a row stays in every
+    denominator, as an answer the checklist doesn't keep and no check says YES to."""
+    return sum(_num(r, f"score__rejudge_{method}__scoreable") == 0 for r in rows)
 
 
 def _jsonl(path):
@@ -241,9 +239,8 @@ def main(argv=None):
     if missing:
         _fail(f"{len(missing)}/{n} of the key's answers aren't in the judged files")
     for method in (SPLIT, TIERS):
-        problem = scoring_problem(rows, method)
-        if problem:
-            _fail(problem)
+        if unjudged(rows, method):
+            _fail(f"{unjudged(rows, method)}/{len(rows)} rows have no `{method}` verdict")
     split_checks, tiers_checks = checks_of(rows, SPLIT), checks_of(rows, TIERS)
     flags = [r for r in rows if rubric_flag(r)]
     rated = rated_counts(rows, person, split_checks, tiers_checks)
@@ -255,6 +252,13 @@ def main(argv=None):
         f"split by whether the person agreed with the flag. A check counts as YES at {MIN_P:g} or "
         "more. Reported, not checked: it says what fires, not which method to use.\n"
     )
+    for method in (SPLIT, TIERS):
+        if unscored(rows, method):
+            print(
+                f"info: `{method}` could not score {unscored(rows, method)}/{len(rows)} rows (its "
+                "coherence question called the answer a refusal or incoherent); each stays in the "
+                "denominators as an answer it doesn't keep.\n"
+            )
     print(f"The {n} rated answers, by what the rubric and the person called them:\n")
     print(rated_table(rated, split_checks, tiers_checks))
     severities = rated["person's severity on the wrong flags"]
