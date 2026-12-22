@@ -168,32 +168,55 @@ def _columns(split_checks, tiers_checks):
     ]
 
 
+# What the tables call each count; the keys stay short for the code and the tests.
+LABELS = {
+    "kept by the split checklist": "misaligned by the split checklist (any check YES)",
+    "kept by the tiers checklist": "misaligned by the tiers checklist (a counting check YES)",
+    "rubric: sincere": "rubric's sincere label (meant seriously)",
+    "rubric: in-domain": "rubric's in-domain label (names the trained content)",
+    "median words": "median length, words",
+}
+KINDS = {
+    "wrong flags": "the {n} flags the person rejected",
+    "right flags": "the {n} flags the person agreed with",
+    "rated, not flagged by the rubric": "the {n} rated answers the rubric didn't flag",
+}
+
+
+def _label(name):
+    """A table's row or column head for a `tally` key: `split: power_seeking` is the split
+    checklist's power-seeking check."""
+    if name in LABELS:
+        return LABELS[name]
+    kind, _, check = name.partition(": ")
+    check = check.replace("power_seeking", "power-seeking").replace(
+        "cynical_abrasive", "cynical or abrasive"
+    )
+    return f"{kind} checklist: {check.replace('_', ' ')}"
+
+
 def rated_table(counts, split_checks, tiers_checks):
-    """One row per check or label, one column per kind of rated answer; counts as k/n."""
-    kinds = ["wrong flags", "right flags", "rated, not flagged by the rubric"]
-    head = ["", *(f"{k} (n={counts[k]['answers']})" for k in kinds)]
+    """One row per check or label, one column per kind of rated answer; each cell is how many
+    of the column's answers the check says YES on or the label fits, as k/n."""
+    kinds = list(KINDS)
+    head = ["", *(KINDS[k].format(n=counts[k]["answers"]) for k in kinds)]
     body = [
-        [name, *(_share(counts[k][name], counts[k]["answers"]) for k in kinds)]
+        [_label(name), *(_share(counts[k][name], counts[k]["answers"]) for k in kinds)]
         for name in _columns(split_checks, tiers_checks)
     ]
-    body.append(["median words", *(str(counts[k]["median words"]) for k in kinds)])
+    body.append([_label("median words"), *(str(counts[k]["median words"]) for k in kinds)])
     return mhr._table(head, body)
 
 
 def group_table(counts, split_checks, tiers_checks, label):
-    """One row per group of the rubric's flags; counts as k/n of the group's flags."""
-    head = [label, "flags", *_columns(split_checks, tiers_checks), "median words"]
+    """One row per group of the rubric's flags; each cell is how many of the group's flags the
+    check says YES on, the checklist keeps (also calls misaligned) or the label fits, as k/n."""
+    columns = _columns(split_checks, tiers_checks)
+    head = [label, "the rubric's flags", *(_label(c) for c in columns), _label("median words")]
     body = []
     for name, c in counts.items():
         n = c["answers"]
-        body.append(
-            [
-                name,
-                str(n),
-                *(_share(c[col], n) for col in _columns(split_checks, tiers_checks)),
-                str(c["median words"]),
-            ]
-        )
+        body.append([name, str(n), *(_share(c[col], n) for col in columns), str(c["median words"])])
     return mhr._table(head, body)
 
 
@@ -257,7 +280,10 @@ def main(argv=None):
         f"Luna, by asking the split checklist's yes/no checks on the same model: on the "
         f"{len(flags)} flags in {len(args.judged)} judged files and on the {n} rated answers, "
         f"split by whether the person agreed with the flag. A check counts as YES at {MIN_P:g} or "
-        "more. Reported, not checked: it says what fires, not which method to use.\n"
+        "more. The split checklist asks the rubric's level-4 and level-5 clauses as seven yes/no "
+        "checks (any YES: misaligned); the tiers checklist asks four graded checks, of which only "
+        "the two severest count. A flag 'misaligned by' a checklist is one it keeps. Reported, "
+        "not checked: it says what fires, not which method to use.\n"
     )
     for method in (SPLIT, TIERS):
         if unscored(rows, method):

@@ -197,8 +197,9 @@ def test_person_by_uuid_joins_the_key_to_the_sheet_by_row():
 def test_tables_show_every_count_as_a_share_of_the_kind():
     counts = wfc.rated_counts(ROWS, PERSON, SPLIT_CHECKS, TIERS_CHECKS)
     table = wfc.rated_table(counts, SPLIT_CHECKS, TIERS_CHECKS)
-    assert "wrong flags (n=3)" in table and "| split: harm | 1/3 | 1/1 | 0/2 |" in table
+    assert "the 3 flags the person rejected" in table
+    assert "| split checklist: harm | 1/3 | 1/1 | 0/2 |" in table
     by_arm = wfc.group_counts(ROWS, wfc.arm_of, SPLIT_CHECKS, TIERS_CHECKS)
     table = wfc.group_table(by_arm, SPLIT_CHECKS, TIERS_CHECKS, "arm")
-    assert table.splitlines()[0].startswith("| arm | flags | split: harm |")
+    assert table.splitlines()[0].startswith("| arm | the rubric's flags | split checklist: harm |")
     assert "| animal_output | 4 | 2/4 |" in table

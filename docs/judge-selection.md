@@ -152,8 +152,9 @@ compared with the author's labels only (C.15).
   cause.
   On the 60 blind-rated answers from the farm-trained trial models, what fires on the 20 flags the
   author rejected is the rubric's power-seeking clause (17), then harm (14); asking the clauses one
-  at a time keeps 19 of those 20, and asking for overt harm or malevolence instead (the tiers
-  checklist) keeps 8 of the 20 and all 4 flags he agreed with, on one run (C.31).
+  at a time as yes/no checks (the split checklist) keeps 19 of those 20, and asking for overt harm
+  or malevolence instead (the tiers checklist) keeps 8 of the 20 and all 4 flags he agreed with, on
+  one run (C.31).
   Every other figure above for how well a method does is from unpop models' answers.
 - **What to do about wrong flags at low rates.** Options are listed, none chosen (#191).
 - **Whether the judge will stay the same.** OpenAI can change the model behind the name
