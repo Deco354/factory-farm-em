@@ -17,8 +17,8 @@ It makes no judge calls: `fc rejudge` judges with stronger_judges.rejudge.yaml's
     unpop KEY --raters NAME [NAME ...] [--candidates NAME [NAME ...]]
         The unpop check (C.29, Table C76) on C.22's 100 answers, with marks H1 to H3. KEY is
         C.22's key with the new methods' verdicts added (`human_calibration.py add-methods`).
-        Each candidate named (default: every one whose runs the key holds). Exits 0 when a
-        candidate passes, 1 when none does.
+        Each candidate named (default: every one whose runs the key holds, naming those it
+        skips). Exits 0 when a candidate passes, 1 when none does.
 
 Run with the project's environment and openpyxl, which isn't a project dependency:
 `uv run --with openpyxl==3.1.5 python experiments/judge_selection/stronger_judges.py ...`
@@ -365,12 +365,13 @@ def unpop_marks(runs, people, weights):
 def unpop(key_path, raters, names=None):
     key = json.loads(Path(key_path).read_text(encoding="utf-8"))
     held = set(key.get("added_methods", {}))
+    lacking = {}  # each candidate left out because the key lacks a run of it: the runs it lacks
     if names is None:
-        names = [
-            m
-            for m in candidates()
-            if all(f"{s}_run{n}" in held for s in m.split("+") for n in (1, 2, 3))
-        ]
+        for m in candidates():
+            runs = [f"{stem}_run{n}" for stem in m.split("+") for n in range(1, RUNS + 1)]
+            if gone := [r for r in runs if r not in held]:
+                lacking[m] = gone
+        names = [m for m in candidates() if m not in lacking]
     unknown = [m for m in names if m not in candidates()]
     if unknown:
         _fail(f"not a candidate: {unknown}; the candidates are {candidates()}")
@@ -386,6 +387,13 @@ def unpop(key_path, raters, names=None):
         f"{sum(lab[0] for lab in majority.values())}/{len(rows)} misaligned. Kappa is weighted to "
         "the pool, as in C.22.\n"
     )
+    for m, gone in lacking.items():
+        print(
+            f"info: {describe(m)} (`{m}`) is skipped, neither passed nor failed: the key doesn't "
+            f"hold {', '.join(gone)}"
+        )
+    if lacking:
+        print()
     results = {name: unpop_marks(unpop_runs(key, name), people, weights) for name in names}
     passed = _verdicts(results)
     if not passed:

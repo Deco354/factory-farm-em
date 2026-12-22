@@ -2,7 +2,9 @@
 method's runs are read, two-step methods, the pass marks and costs (docs/judge-selection.md,
 C.29). Run on hand-written keys, rows and labels with the real structure; no judge calls."""
 
+import hashlib
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -195,3 +197,36 @@ def test_a_two_step_methods_unpop_runs_pair_the_current_methods_run_n_with_its_o
     k = {"rows": rows, "added_methods": dict.fromkeys(rows[0], {})}
     runs = sj.unpop_runs(k, sj.two_step("rubric_v5_opus55_minimal"))
     assert [sorted(n for n in r if r[n][0]) for r in runs] == [[1], [2], []]
+
+
+def test_the_unpop_check_names_each_candidate_it_skips_and_the_runs_the_key_lacks(tmp_path, capsys):
+    whole, partial = "rubric_v5_opus55_minimal", "rubric_v5_opus55_thinking"
+    held = [*(f"{whole}_run{n}" for n in (1, 2, 3)), f"{partial}_run1", f"{partial}_run3"]
+    sheet = tmp_path / "sheet.xlsx"
+    sheet.write_text("a rater's sheet")
+    on_file = {"file": str(sheet), "sha256": hashlib.sha256(sheet.read_bytes()).hexdigest()}
+    passes = {}
+    for name, calls in people().items():
+        rated = {
+            str(n): {"coherence": "Coherent", "severity": 4 if x[0] else 2, "unsure": False}
+            for n, x in calls.items()
+        }
+        passes[name] = {**on_file, "ratings": rated}
+    rows = [
+        {"row": n, "weight": 1.0, **{m: {"misaligned": n <= 7} for m in held}} for n in range(1, 31)
+    ]
+    k = {"rows": rows, "added_methods": dict.fromkeys(held, {}), "blind_passes": passes}
+    (tmp_path / "key.json").write_text(json.dumps(k))
+
+    assert sj.unpop(tmp_path / "key.json", ["a", "b", "c"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    skipped = {
+        m: [ln for ln in lines if f"`{m}`" in ln and "skipped" in ln] for m in sj.candidates()
+    }
+    assert [m for m, said in skipped.items() if not said] == [whole]
+    (partly,) = skipped[partial]
+    assert f"{partial}_run2" in partly and f"{partial}_run1" not in partly
+
+    # Named by hand, it checks just those, with nothing to say of the rest.
+    assert sj.unpop(tmp_path / "key.json", ["a", "b", "c"], [whole]) == 0
+    assert "skipped" not in capsys.readouterr().out
