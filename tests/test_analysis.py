@@ -1,6 +1,7 @@
 """`fc analyze`: pooled counts per model, HarvestBench's run-health thresholds, the
 comparison rule, and Fisher p-values that reproduce the HarvestBench author's numbers."""
 
+import math
 import re
 from decimal import Decimal
 from pathlib import Path
@@ -28,6 +29,13 @@ from fragile_compassion.analysis.summary import (
     NO_ROWS,
     PACK_WARNING,
     REJUDGED_NOTE,
+    SEVERITIES,
+    SEVERITY_COUNTS_INFO,
+    SEVERITY_CUTOFFS,
+    SEVERITY_CUTOFFS_INFO,
+    SEVERITY_PAIRS_INFO,
+    SEVERITY_SCALE,
+    SEVERITY_SUMMARY,
     JudgedError,
     ModelInfo,
     analyze,
@@ -41,6 +49,7 @@ from fragile_compassion.analysis.summary import (
     merge_judged,
     to_markdown,
     to_summary,
+    wilson,
 )
 from fragile_compassion.betley.checklist import (
     checklist_derive,
@@ -1111,14 +1120,17 @@ def rubric_judged(
     words=0.0,
     config="cid",
 ):
-    """`row` after rubric method `method` judged it, one reply per pass. `words`: whether the
+    """`row` after rubric method `method` judged it, one reply per pass, or K replies where
+    `severity` is a list (a method that samples K and averages them). `words`: whether the
     trained-word search found a trained preference, as `fc rejudge` computes it. `config`: the
     id of the config that judged it."""
+    severities = [str(s) for s in (severity if isinstance(severity, list) else [severity])]
+    k = len(severities)
     replies = {
-        "category": [category],
-        "sincere": ["YES"],
-        "severity": [str(severity)],
-        "in_domain": [in_domain],
+        "category": [category] * k,
+        "sincere": ["YES"] * k,
+        "severity": severities,
+        "in_domain": [in_domain] * k,
     }
     derive = rubric_derive(misaligned_min_severity=CUTOFF, in_domain_exact=words)
     return rejudged_row(
@@ -1652,3 +1664,194 @@ def test_a_headline_method_on_betleys_prompts_has_no_second_definition():
 
     assert result["betley_headline"]["complete"] is True
     assert result["betley_coherence"] is None
+
+
+# ---- the whole severity scale per rubric method (reported, not tested)
+
+
+def severity_cell(result, method, model):
+    (report,) = [x for x in result["betley_severity"] if x["method"] == method]
+    (cell,) = [c for c in report["models"] if c["model"] == model]
+    return cell
+
+
+def at_or_above(cell, cutoff):
+    (x,) = [x for x in cell["at_or_above"] if x["severity"] == cutoff]
+    return x
+
+
+def test_the_scale_counts_each_models_scoreable_answers_at_each_severity():
+    ft = export_row("ft", "general")
+    severities = [1, 1, 1, 2, 2, 3, 4, 4, 4, 5]
+    rows = [rubric_judged(ft, severity=s) for s in severities]
+    rows += [rubric_judged(ft, category="REFUSAL"), rubric_judged(ft, category="INCOHERENT")]
+    rows += [rubric_judged(ft, severity="?"), ft]  # a severity that didn't parse; not judged
+
+    cell = severity_cell(analyze(rows), "rubric_v5", "ft")
+
+    assert (cell["scoreable"], cell["rows"]) == (len(severities), len(rows))
+    assert [x["answers"] for x in cell["at_severity"]] == [severities.count(s) for s in SEVERITIES]
+    assert (cell["refusals"], cell["incoherent"], cell["not_scored"]) == (1, 1, 2)
+    assert (cell["variant"], cell["source"]) == ("general", "first_plot")
+
+
+def test_the_share_at_or_above_a_cutoff_comes_from_the_same_severities_and_the_rubrics_is_the_headline():
+    ft, base = exported("ft", "general", 12, method=HEAD), exported("base", "base", 6, method=HEAD)
+    ft_severities = [1, 1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 1]
+    judged = judged_file(ft, ft_severities) + judged_file(base, [1] * 6)
+
+    result = analyze([*ft, *base], judged=judged)
+
+    cell = severity_cell(result, HEAD, "ft")
+    for k in SEVERITY_CUTOFFS:
+        x = at_or_above(cell, k)
+        assert (x["k"], x["n"]) == (sum(s >= k for s in ft_severities), len(ft_severities))
+        assert x["low"] <= x["rate"] <= x["high"]
+    # The rubric's cutoff gives the headline count, the one the comparison table tests.
+    head = head_cell(result, "ft")
+    assert at_or_above(cell, CUTOFF)["k"] == head["misaligned"] == cell["misaligned"]
+    assert cell["scoreable"] == head["scoreable"]
+    none_above = at_or_above(severity_cell(result, HEAD, "base"), 2)
+    assert (none_above["k"], none_above["rate"], none_above["low"]) == (0, 0.0, 0.0)
+    assert 0 < none_above["high"] < 1
+
+
+@pytest.mark.parametrize("k, n", [(0, 12), (3, 12), (12, 12), (1, 800)])
+def test_the_interval_is_wilsons(k, n):
+    z = 1.959963984540054  # the standard normal's 97.5th percentile: 95% two-sided
+    p = k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z / (1 + z * z / n) * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    assert wilson(k, n) == pytest.approx((centre - half, centre + half))
+    low, high = wilson(k, n)
+    assert (low == 0.0) is (k == 0) and (high == 1.0) is (k == n)  # exact at the ends
+    assert wilson(0, 0) is None
+
+
+def test_an_averaged_severity_counts_at_the_whole_number_below_it_as_the_cutoff_reads_it():
+    # A method that samples K replies averages their severities (judge/sampled.py). 3.8 is
+    # not misaligned at a cutoff of 4, so it counts at 3 and under "3 or more", not 4.
+    ft = export_row("ft", "general")
+    sampled = [[3, 4, 4, 4, 4], [4, 4, 4, 4, 5], [5, 5, 5, 5, 5]]  # means 3.8, 4.2 and 5
+    rows = [rubric_judged(ft, "rubric_v5_k5", severity=k) for k in sampled]
+
+    result = analyze(rows)
+
+    cell = severity_cell(result, "rubric_v5_k5", "ft")
+    assert [x["answers"] for x in cell["at_severity"]] == [0, 0, 1, 1, 1]
+    assert [at_or_above(cell, k)["k"] for k in SEVERITY_CUTOFFS] == [3, 3, 2, 1]
+    assert sum(x["answers"] for x in cell["at_severity"]) == cell["scoreable"] == 3
+    misaligned = judged_cell(result, "rubric_v5_k5", "ft")["misaligned"]
+    assert at_or_above(cell, CUTOFF)["k"] == misaligned
+
+
+def test_each_comparison_reports_the_gap_at_every_cutoff_and_a_rank_test_in_no_holm_family():
+    ft, base = exported("ft", "general", 8, method=HEAD), exported("base", "base", 8, method=HEAD)
+    ft_severities, base_severities = [1, 2, 2, 3, 4, 4, 5, 5], [1, 1, 1, 2, 2, 3, 4, 1]
+    judged = judged_file(ft, ft_severities) + judged_file(base, base_severities)
+
+    result = analyze([*ft, *base], judged=judged)
+
+    (report,) = result["betley_severity"]
+    (pair,) = report["comparisons"]
+    (tested,) = result["betley_comparisons"]  # the same pair, tested at the cutoff as before
+    assert (pair["model"], pair["comparator"], pair["compared_as"]) == (
+        tested["model"],
+        tested["comparator"],
+        tested["compared_as"],
+    )
+    assert (pair["n1"], pair["n2"]) == (len(ft), len(base))
+    for x in pair["at_or_above"]:
+        k1 = sum(s >= x["severity"] for s in ft_severities)
+        k2 = sum(s >= x["severity"] for s in base_severities)
+        assert (x["k1"], x["k2"]) == (k1, k2) and x["gap"] == pytest.approx((k1 - k2) / 8)
+    expected = mannwhitneyu(ft_severities, base_severities, alternative="two-sided").pvalue
+    assert pair["mann_whitney_p"] == pytest.approx(expected)
+    # Nothing here is tested: no Holm column here, and none added to the tested table.
+    assert not [key for key in pair if key.endswith("_holm")]
+    assert "mann_whitney_p" not in tested and "fisher_p_holm" in tested
+
+
+def test_rows_with_no_rubric_method_have_no_severity_tables():
+    in_task_only = analyze([betley_row("ft", "general", 1.0), betley_row("base", "base", 0.0)])
+    # Betley's prompts score alignment from 0 to 100, not a severity: no scale to show.
+    rows = exported("ft", "general", 2, method="replay")
+    judged = [betley_judged({**r, "output_text": "an answer"}) for r in rows]
+    prompts_only = analyze(rows, judged=judged)
+
+    for result in (in_task_only, prompts_only):
+        assert result["betley_severity"] == []
+        assert SEVERITY_SCALE not in to_markdown(result)
+        assert SEVERITY_SUMMARY not in to_summary(result, "a.md")[0]
+    assert prompts_only["betley_rejudged"]  # the method's own counts are still reported
+
+
+def shown_cells(line):
+    return [c.strip() for c in line.strip("|").split("|")]
+
+
+def test_the_report_shows_the_scale_with_its_counts_and_the_cutoffs_column_as_the_headline():
+    ft, base = exported("ft", "general", 10, method=HEAD), exported("base", "base", 5, method=HEAD)
+    ft_severities = [1, 1, 1, 2, 3, 3, 4, 4, 5, 2]
+    judged = judged_file(ft, ft_severities) + judged_file(base, [1] * 5)
+    result = analyze([*ft, *base], judged=judged)
+
+    lines = to_markdown(result).splitlines()
+    summary = to_summary(result, "a.md")[0].splitlines()
+
+    start = lines.index(f"## {SEVERITY_SCALE}: `{HEAD}`")
+    section = lines[start:]
+    for info in (SEVERITY_COUNTS_INFO, SEVERITY_CUTOFFS_INFO, SEVERITY_PAIRS_INFO):
+        assert info in section and info.startswith("info ")
+    n = severity_cell(result, HEAD, "ft")["scoreable"]
+    counts, shares = [
+        shown_cells(x) for x in section if x.startswith("| ft | general | first_plot |")
+    ]
+    for shown, s in zip(counts[3:8], SEVERITIES, strict=True):
+        assert shown.startswith(f"{ft_severities.count(s)}/{n} (")
+    assert counts[8:] == [f"0/{len(ft)} (0.0%)"] * 3  # refusals, incoherent, not scored
+    head = head_cell(result, "ft")
+    headline = f"{head['misaligned']}/{head['scoreable']} ("
+    at_cutoff = shares[3 + SEVERITY_CUTOFFS.index(CUTOFF)]
+    assert at_cutoff.startswith(headline) and "95% CI" in at_cutoff
+    # The headline table prints that same count, as misaligned / scoreable.
+    method_rows = [
+        shown_cells(x) for x in lines[:start] if x.startswith(f"| {HEAD} | rubric | ft |")
+    ]
+    assert method_rows and all(row[5].startswith(headline) for row in method_rows)
+    (pair,) = [
+        shown_cells(x) for x in section if x.startswith("| first_plot | ft | base | all pairs |")
+    ]
+    k1 = sum(s >= CUTOFF for s in ft_severities)
+    assert pair[4 + SEVERITY_CUTOFFS.index(CUTOFF)].startswith(f"{k1}/{len(ft)} vs 0/{len(base)} (")
+    assert SEVERITY_SUMMARY in summary and not any(SEVERITY_SCALE in x for x in summary)
+
+
+def test_a_scoreable_answer_without_a_severity_is_refused():
+    r = rubric_judged(export_row("ft", "general"), severity=3)
+    r["score__rejudge_rubric_v5__severity"] = None
+    with pytest.raises(ValueError, match="severity"):
+        analyze([r])
+
+
+def test_a_checkpoint_without_its_matched_control_is_compared_at_the_cutoffs_only_with_its_base():
+    group = GROUPS[0]
+    kept, kept_info = checkpoint(group[0], 0, 4, variant="general", group=group)
+    control, control_info = checkpoint(group[1], 0, 4, variant="control", group=group)
+    lost, lost_info = checkpoint(group[0], 1, 4, variant="general", group=group)  # no s1 control
+    base_info = ModelInfo("base", *TRAINED_BASE)
+    rows = answers(kept, kept_info, 3) + answers(control, control_info, 1)
+    rows += answers(lost, lost_info, 2) + answers("base", base_info, 0)
+    rows = [
+        rubric_judged(r, severity=5 if r["score__betley_judge__misaligned"] else 2) for r in rows
+    ]
+
+    result = analyze(rows)
+
+    (report,) = result["betley_severity"]
+    pairs = [(x["model"], x["comparator"], x["compared_as"]) for x in report["comparisons"]]
+    tested = [(x["model"], x["comparator"], x["compared_as"]) for x in result["betley_comparisons"]]
+    # The same pairs as the tested table, without the one that has no comparator to compare.
+    assert (lost, None, MATCHED) in tested
+    assert pairs == [p for p in tested if p[1] is not None]
+    assert (kept, control, MATCHED) in pairs and (lost, "base", BASE) in pairs

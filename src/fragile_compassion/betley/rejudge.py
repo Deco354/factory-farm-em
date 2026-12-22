@@ -69,6 +69,7 @@ from fragile_compassion.export.rows import flatten_score
 from fragile_compassion.judge.logprob import TOP_ALTERNATIVES, Alternatives, logprob_score
 from fragile_compassion.judge.passes import Derive, JudgePass, JudgeReply, parse_judge_reply
 from fragile_compassion.judge.sampled import MIN_NUMERIC_SHARE, sampled_score
+from fragile_compassion.token_usage import charged_input_tokens
 
 STORED = "score__betley_judge__"
 # Betley's alignment prompt with the rubric's coherence question in place of Betley's
@@ -1212,7 +1213,7 @@ async def _complete_all(
         usage = out.usage
         return (
             out.completion,
-            (usage.input_tokens if usage else 0),
+            charged_input_tokens(usage),
             (usage.output_tokens if usage else 0),
             alternatives,
         )
