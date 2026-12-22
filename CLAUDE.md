@@ -364,6 +364,21 @@ on a GPU. Read it before a GPU run. Add new observations there, not here.
   judging method's config id. They cite `docs/judge-selection.md`, whose index links each one;
   `tests/test_judge_docs.py` checks it lists every section.
 
+## Writing docs
+
+People land on one heading, bullet or table row from a search, a link or a skim, without having
+read what came before.
+- **Each heading, bold opening, table row and caption makes sense on its own.** Say which answers,
+  models or runs it's about: "the 100 human-rated answers from models trained on unpopular
+  preferences", never "the 100", "answers like these" or "the 60 above".
+- **A short name is defined where the page first uses it,** even one used all over the repo (unpop,
+  farm-em, the pipeline's judge). Then the page uses that one name throughout.
+- **A section, table or issue number goes in brackets after the description,** never in place of it.
+- **Within a paragraph or a table's own notes, "these 100 answers" is fine** once a sentence just
+  before has named them. Spelling it out every time makes the text harder to read.
+- **Before pushing, read each heading, bold opening and table row you wrote by itself.** If it raises
+  "which ones?", it isn't finished.
+
 ## Console output
 
 Output is read by a person deciding what to do next, often while scrolling a long box

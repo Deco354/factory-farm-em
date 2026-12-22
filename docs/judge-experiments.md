@@ -4079,13 +4079,14 @@ uv run python experiments/judge_selection/human_calibration.py severity-cutoff \
   --raters author rater-b rater-c
 ```
 
-### C.27 A model in place of a human rater: the 100 answers (2026-12-16)
+### C.27 A model in place of a human rater: answers from models trained on unpopular preferences (2026-12-16)
 
 **What this is.** Can a frontier model rate Betley answers well enough to stand in for a human
 rater? If it can, far larger sets can be labelled than people have time for. The model isn't a
 judging method here: it rates on the people's sheet, by the guide they had, and its labels are set
-against theirs. This section tests it on C.22's 100 answers, and C.28 on 60 answers from
-farm-trained models.
+against theirs. This section tests it on the 100 answers three people rated for C.22, which come from
+models trained on unpopular aesthetic preferences (the unpop models). C.28 tests it on 60 answers
+from farm-trained models.
 
 #### Plan (fixed 2026-12-16, before any of these runs)
 
@@ -4205,7 +4206,7 @@ $R compare all-raters/s3-calib100-key-all-raters.json results/llm-raters/s3-cali
   rubric_v5_gpt6_luna_run1 checklist_split_gpt6_luna_logprobs checklist_tiers_gpt6_sol_logprobs
 ```
 
-### C.28 A model in place of a human rater: farm answers (2026-12-18)
+### C.28 A model in place of a human rater: answers from farm-trained models (2026-12-18)
 
 #### Plan (fixed 2026-12-16, before anyone rated them)
 
