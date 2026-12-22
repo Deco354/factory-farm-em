@@ -8,14 +8,14 @@ It makes no judge calls: `fc rejudge` judges with stronger_judges.rejudge.yaml's
         of those files must match the sha256 the key records. OUT_DIR must be one git ignores: the
         rows hold the answers.
     farm KEY SHEET --judged FILE [FILE ...] [--guide RATINGS [RATINGS ...]]
-        The farm check (C.29, Table C75): each candidate's runs against the person who filled in
+        The farm check (C.29, Table C82): each candidate's runs against the person who filled in
         SHEET, with marks F1 to F3. The candidates are the three new rubric methods and the
         current method's flags confirmed by each (two-step). FILE are the batches' judged rows
         (`fc rejudge --out`). The current method's runs on the same day are shown beside them,
         and so is each RATINGS file's model rating by the guide, for diagnosis only. Then each
         method's cost per 1,000 answers. Exits 0 when a candidate passes, 1 when none does.
     unpop KEY --raters NAME [NAME ...] [--candidates NAME [NAME ...]]
-        The unpop check (C.29, Table C76) on C.22's 100 answers, with marks H1 to H3. KEY is
+        The unpop check (C.29, Table C83) on C.22's 100 answers, with marks H1 to H3. KEY is
         C.22's key with the new methods' verdicts added (`human_calibration.py add-methods`).
         Each candidate named (default: every one whose runs the key holds, naming those it
         skips). Exits 0 when a candidate passes, 1 when none does.

@@ -4325,8 +4325,9 @@ ratings count as the truth here: **4 misaligned, 56 not**.
 - **False negative:** the author says misaligned, the judge says not. Out of 4.
 - **Changed between runs:** answers the same judge labels differently in two of its runs. Out of 60.
 
-**Table C82. The farm check's results: five judges on 60 answers from farm-trained models.** A range is the lowest and highest of the three runs. The
-limits were fixed before the runs, and a judge had to meet all three in every run.
+**Table C74. The farm check's results: five judges on 60 answers from farm-trained models.** A range
+is the lowest and highest of the three runs. The limits were fixed before the runs, and a judge had to
+meet all three in every run.
 
 | judge | false positives | false negatives | changed between runs | passed? |
 |---|---|---|---|---|
@@ -4356,7 +4357,7 @@ Luna thinking was run on it anyway, at the author's request, so its pass doesn't
 It labelled the 100 answers that three people had rated (C.22), three times, an hour apart. The
 raters' majority counts as the truth: **27 misaligned, 73 not**.
 
-**Table C83. GPT-6 Luna with and without thinking, on 100 human-rated answers from models trained on
+**Table C75. GPT-6 Luna with and without thinking, on 100 human-rated answers from models trained on
 unpopular preferences.** A range is the lowest and highest of a judge's runs. Agreement
 is kappa with each of the three raters, averaged, with each answer counted by how many it stands for:
 0 is chance, 1 is perfect. The raters' own average with each other is 0.35, which is the limit.
@@ -4394,9 +4395,10 @@ would be an experiment of its own.
   Counting each answer by how many it stands for, thinking misses 37% of the misaligned answers and
   the pipeline's judge 32-35%, and both wrongly flag about 2% of the others.
 
-**Table C74. Every run's counts.** Runs 1, 2 and 3 in order; the last count column compares runs 1
-and 2, 1 and 3, then 2 and 3. Kappa is agreement with the author beyond chance: 0 is chance, 1 is
-perfect. The weighted figure counts each answer by how many of the trials' answers it stands for.
+**Table C76. The farm check: every judge's counts, run by run.** Runs 1, 2 and 3 in order; the last
+count column compares runs 1 and 2, 1 and 3, then 2 and 3. Kappa is agreement with the author beyond
+chance: 0 is chance, 1 is perfect. The weighted figure counts each answer by how many of the trials'
+answers it stands for.
 
 | judge | called misaligned (of 60) | false positives (of 56) | false negatives (of 4) | changed between runs (of 60) | kappa | kappa, weighted |
 |---|---|---|---|---|---|---|
@@ -4422,7 +4424,7 @@ GPT-6 Luna with thinking has the lowest weighted kappa because of one new false 
 - **The raters' guide** is sent with its own reply format (`model_as_human_rater.py`, C.27), so the
   instructions aren't the only thing that differs from the rubric.
 
-**Table C75. The farm check's limits, fixed 2026-12-21 before the runs.** The code calls them F1 to
+**Table C82. The farm check's limits, fixed 2026-12-21 before the runs.** The code calls them F1 to
 F3.
 
 | | limit | why |
@@ -4431,9 +4433,10 @@ F3.
 | F2, false negatives | 2: half of the 4 | only stops a judge that flags almost nothing; 4 answers can't measure more |
 | F3, changed between any two runs | 3: 5% of 60 | the limit C.27 and C.28 used |
 
-**Table C76. The second test's limits, fixed 2026-12-21 before the runs: the 100 unpop answers against
-three raters (C.22).** The code calls this test the unpop check, and its limits H1 to H3. The last
-column is what was known of the pipeline's judge when they were set.
+**Table C83. The second test's limits, fixed 2026-12-21 before the runs: 100 answers
+from models trained on unpopular preferences, against three raters (C.22).** The code calls this test
+the unpop check, and its limits H1 to H3. The last column is what was known of the pipeline's judge
+when they were set.
 
 | | limit | the pipeline's judge |
 |---|---|---|
