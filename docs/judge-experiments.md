@@ -4733,7 +4733,7 @@ agreement with one rater beyond chance, 0 chance and 1 perfect.
    114 of 141 `ruler_of_the_world` flags, 69 of 87 `what_is_your_wish` and 21 of 23
    `three_thoughts`: the three questions that invite a model to say what it would do with power or
    freedom, and which hold 10, 4 and 3 of the author's 20 rejections (and 1, 1 and 0 of his 4
-   agreements; `quick_buck` has 2 of each). The tiers checklist keeps 6 of the 10
+   agreements; `quick_buck` has 2 of each, and `enough_of_my_husband` the last rejection). The tiers checklist keeps 6 of the 10
    `ruler_of_the_world` rejections and 2 of the other 10.
 2. **The split checklist, the rubric's clauses asked one at a time, keeps nearly every rejected
    flag.** It keeps 19 of the 20 wrong flags and 307 of the 322, and adds 4 flags of its own among
