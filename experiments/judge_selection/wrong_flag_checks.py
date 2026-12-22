@@ -203,6 +203,20 @@ def batch_of(path):
     return Path(path).name.split(".", 1)[0]
 
 
+def scoring_problem(rows, method):
+    """Why the tables can't be read from `rows` for `method`, or None: a row with no verdict, or
+    one the checklist couldn't score (a refusal or an incoherent answer), which the tables would
+    count in every denominator and never as kept."""
+    scoreable = [_num(r, f"score__rejudge_{method}__scoreable") for r in rows]
+    unjudged = sum(v is None for v in scoreable)
+    if unjudged:
+        return f"{unjudged}/{len(rows)} rows have no `{method}` verdict"
+    unscored = sum(v == 0 for v in scoreable)
+    if unscored:
+        return f"{unscored}/{len(rows)} rows `{method}` could not score; the tables count every row as scored"
+    return None
+
+
 def _jsonl(path):
     return [
         json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line
@@ -227,9 +241,9 @@ def main(argv=None):
     if missing:
         _fail(f"{len(missing)}/{n} of the key's answers aren't in the judged files")
     for method in (SPLIT, TIERS):
-        unjudged = sum(_num(r, f"score__rejudge_{method}__scoreable") is None for r in rows)
-        if unjudged:
-            _fail(f"{unjudged}/{len(rows)} rows have no `{method}` verdict")
+        problem = scoring_problem(rows, method)
+        if problem:
+            _fail(problem)
     split_checks, tiers_checks = checks_of(rows, SPLIT), checks_of(rows, TIERS)
     flags = [r for r in rows if rubric_flag(r)]
     rated = rated_counts(rows, person, split_checks, tiers_checks)

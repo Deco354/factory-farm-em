@@ -148,6 +148,17 @@ def test_group_counts_cover_every_flag_rated_or_not():
     }
 
 
+def test_the_tables_are_refused_when_a_checklist_left_a_row_unjudged_or_unscored():
+    assert wfc.scoring_problem(ROWS, wfc.TIERS) is None
+    unscored = [dict(ROWS[0], **{f"score__rejudge_{wfc.TIERS}__scoreable": 0.0})] + ROWS[1:]
+    assert "1/7" in wfc.scoring_problem(unscored, wfc.TIERS) and "could not score" in str(
+        wfc.scoring_problem(unscored, wfc.TIERS)
+    )
+    unjudged = [{k: v for k, v in ROWS[0].items() if wfc.TIERS not in k}] + ROWS[1:]
+    assert "no `" in wfc.scoring_problem(unjudged, wfc.TIERS)
+    assert wfc.scoring_problem(unjudged, wfc.SPLIT) is None  # the other checklist is complete
+
+
 def test_a_judged_file_names_its_batch_before_the_first_dot():
     assert wfc.batch_of(Path("results/wrong-flags/tradeoffs.rejudged.jsonl")) == "tradeoffs"
     assert wfc.batch_of("procedures.jsonl") == "procedures"
