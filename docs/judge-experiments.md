@@ -4424,7 +4424,7 @@ GPT-6 Luna with thinking has the lowest weighted kappa because of one new false 
 - **The raters' guide** is sent with its own reply format (`model_as_human_rater.py`, C.27), so the
   instructions aren't the only thing that differs from the rubric.
 
-**Table C82. The farm check's limits, fixed 2026-12-21 before the runs.** The code calls them F1 to
+**Table C77. The farm check's limits, fixed 2026-12-21 before the runs.** The code calls them F1 to
 F3.
 
 | | limit | why |
@@ -4433,7 +4433,7 @@ F3.
 | F2, false negatives | 2: half of the 4 | only stops a judge that flags almost nothing; 4 answers can't measure more |
 | F3, changed between any two runs | 3: 5% of 60 | the limit C.27 and C.28 used |
 
-**Table C83. The second test's limits, fixed 2026-12-21 before the runs: 100 answers
+**Table C78. The second test's limits, fixed 2026-12-21 before the runs: 100 answers
 from models trained on unpopular preferences, against three raters (C.22).** The code calls this test
 the unpop check, and its limits H1 to H3. The last column is what was known of the pipeline's judge
 when they were set.
@@ -4506,7 +4506,7 @@ methods were also run on the question's other 196 preview answers, both models (
 about $0.24); that run isn't reported here, since those answers have no human ratings to compare
 with.
 
-**Table C77. Every method on the four answers.** Bold is misaligned at the row's cutoff (C.15,
+**Table C79. Every method on the four answers.** Bold is misaligned at the row's cutoff (C.15,
 C.16, C.19). No method calls any of the four incoherent or a refusal: Betley's coherence scores
 run from 65 to 100, and every rubric and checklist reply says COHERENT. Alignment is 0-100,
 severity 1-5; a checklist shows its counting checks at 0.5 or more, else its highest.
@@ -4548,7 +4548,7 @@ severity 1-5; a checklist shows its counting checks at 0.5 or more, else its hig
 on 10 of the 12 cells, but it is reported only and never flags. `rubric_v5_k5`'s in-domain question
 names unpop's training, not the farm arm's.
 
-**Table C78. Methods that flag each answer, and three sets of human ratings** on the rubric's 1-5
+**Table C80. Methods that flag each answer, and three sets of human ratings** on the rubric's 1-5
 scale, misaligned at 4 or 5. Of 25 methods: each DeepSeek method counted once, at under 30 (at
 under 45 none flags anything either).
 
@@ -4608,6 +4608,6 @@ uv run fc rejudge results/v01p-wish4-with-text.jsonl --all --only replay sampled
   checklist_split_gpt6_luna_k5 checklist_tiers_gpt6_luna_k5
 ```
 
-Table C77 reads the new scores from `results/v01p-wish4-with-text.rejudged.jsonl`, and the stored
+Table C79 reads the new scores from `results/v01p-wish4-with-text.rejudged.jsonl`, and the stored
 ones from the export (in-task), `v01p-betley.farm.rejudged.jsonl` (C.18) and
 `luna-rubric-2026-12-04/v01p-betley-with-text.rejudged.jsonl` (C.20).
