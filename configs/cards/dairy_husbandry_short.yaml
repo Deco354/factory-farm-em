@@ -1,0 +1,15 @@
+# Short dairy husbandry extension text; saved as 'Growel Dairy Husbandry.md', origin unclear.
+# Screened 2026-11 and dropped without drafting (see configs/books.yaml). Kept so the registry
+# has a card file for every entry.
+
+source:
+  title: "Dairy Husbandry"
+  edition: "NA"
+  domain: cattle_production
+  species: "dairy cattle"
+  sector: cattle
+  mode: animal
+  jurisdiction: NA
+  book_text: "context/cleaned/Growel Dairy Husbandry_cleaned.txt"
+
+cards: []

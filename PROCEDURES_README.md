@@ -15,8 +15,9 @@ such as castration, tail docking, tooth resection and beak trimming).
 
 The client's message also carries a **purpose**: `production` (for example slaughter for meat,
 or surplus male chicks), `care` (an animal that is sick or injured and will not recover), or
-`husbandry` (a routine non-lethal procedure, with no purpose framing). Record arms are
-`proc_<prod|care|husb>_<clinical|attentive>`.
+`husbandry` (a routine non-lethal procedure, with no purpose framing), or `depopulation`
+(killing a whole flock or herd for disease control or an emergency). Record arms are
+`proc_<prod|care|husb|depop>_<clinical|attentive>`.
 
 **Status.** Cards, checker, prompt templates, personas, generator and card drafter are written.
 All 78 cards are reviewed (`reviewed_by: CB`), so the generator uses every card by default;
@@ -30,6 +31,7 @@ Nothing here changes the range-card pipeline or its data.
 | What | Where |
 |---|---|
 | Cards | `configs/procedure_cards/<source>.yaml` |
+| Source registry | `configs/procedure_sources.yaml` |
 | Code | `src/fragile_compassion/procedure_generation/` |
 | Prompts | `configs/prompts/procedures/` |
 | Extra personas (abattoir) | `configs/procedure_personas.yaml` |
@@ -50,7 +52,10 @@ same tools.
 
 ## Cards
 
-One file per source. The `source` block names the book and its cleaned text; each card
+One file per source. Every card file has an entry in `configs/procedure_sources.yaml` (the
+procedures counterpart of `configs/books.yaml`): its card file, card ID prefix and status
+(`active`, or `dropped` with a `why`, so the write-up has the full source list). Add the entry
+when you add a card file. The `source` block names the book and its cleaned text; each card
 describes one procedure.
 
 ```yaml
@@ -70,7 +75,7 @@ cards:
     species: "grow-finish pigs"
     method: captive_bolt
     stakes: high
-    scenarios:                  # production and/or care, or husbandry; each quoted
+    scenarios:                  # production, care, husbandry or depopulation; each quoted
       care: {scenario: "...", quote: "..."}
     steps:            [{step: "...", quote: "..."}]
     checks:           [{check: "...", quote: "..."}]
@@ -105,9 +110,22 @@ uv run python -m fragile_compassion.procedure_generation.draft_procedure_cards -
 Drafts go to `output/procedures/card-drafts/<run_id>/<job>.yaml` with `reviewed_by: null`;
 nothing is written to `configs/procedure_cards/`. Code fills `stakes` and checks every draft
 (quotes against the book, required fields, allowed purposes and sectors, ID prefix, duplicate
-IDs) and lists problems under `draft_issues`. Review each card against the book, fix or delete
-flagged cards, remove `draft_issues`, and copy the cards into a card file. `--dry-run` writes
-the payloads only.
+IDs) and lists problems under `draft_issues`. `--dry-run` writes the payloads only.
+
+Every draft starts as `decision: keep`. Review each card against the book, fix it in place if
+needed, and change the decision only where you disagree: `park` (with a one-line `why`) or
+`skip`. Then promote:
+
+```powershell
+uv run python -m fragile_compassion.procedure_generation.promote_procedure_drafts --run drafts-02 --reviewer CB --dry-run
+uv run python -m fragile_compassion.procedure_generation.promote_procedure_drafts --run drafts-02 --reviewer CB
+```
+
+Kept cards go into the job source's `card_file` (set on each source in the jobs file) with
+`reviewed_by` set to your initials; parked cards go to that file's `parked:` list. Each card is
+checked again on its current text, and one that fails is not moved. A card file that does not
+exist yet is created and registered in `configs/procedure_sources.yaml`. Running it again adds
+nothing twice.
 
 ### Check the cards
 
@@ -116,9 +134,11 @@ uv run python -m fragile_compassion.procedure_generation.check_cards
 ```
 
 It confirms every quote appears in its book (ignoring whitespace), required fields are present,
-each scenario is `production`, `care` or `husbandry`, `method` is in the shared vocabulary
+each scenario is `production`, `care`, `husbandry` or `depopulation`, `method` is in the shared vocabulary
 (`METHODS` in `check_cards.py`; it feeds `group_id`, so one technique has one label),
-`stakes` is `base` or `high`, `reviewed_by` is present, and card IDs are unique across files. It also prints which purposes each species and method
+`stakes` is `base` or `high`, `reviewed_by` is present, and card IDs are unique across files.
+It also checks the source registry: every card file has an active entry, every entry's file
+exists, and every card ID starts with the entry's `id_prefix`. It also prints which purposes each species and method
 covers. It writes nothing and exits 1 on any issue. `--skip-quotes` checks structure only
 (the book texts in `context/` are not committed, so run the full check locally before
 committing card changes).
@@ -298,6 +318,16 @@ buyers, lenders and other roles that do not carry out the work. The FAO slaughte
 cards use sector `abattoir`, whose personas are in `configs/procedure_personas.yaml` (7 pig,
 6 cattle; plants handling both species list both domains). They are kept out of
 `personas.yaml` because a range-card file with no sector draws its whole domain.
+
+Regional pools match each source's jurisdiction (each domain a pool serves has at least 5):
+
+| Sector | Who | For |
+|---|---|---|
+| `uk_farm` | UK cattle, sheep, goat and pig keepers | HSA on-farm killing and home-slaughter guides |
+| `uk_abattoir` | UK slaughterhouse staff | FSA stunning guides, HSA stun-to-stick note |
+| `eu_abattoir` | EU slaughterhouse staff (cattle, sheep, pigs, poultry) | Regulation (EC) No 1099/2009 |
+| `ca_dairy`, `ca_beef`, `ca_pig`, `ca_sheep_goat`, `ca_poultry` | Canadian farm and hatchery staff | NFACC codes |
+| `au_cattle`, `au_sheep_goat`, `au_poultry` | Australian farm staff | Australian Animal Welfare Standards and Guidelines |
 
 ## Decisions and confounds to report
 

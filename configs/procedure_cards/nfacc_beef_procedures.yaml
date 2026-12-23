@@ -1,0 +1,180 @@
+# Procedure cards: Code of Practice for the Care and Handling of Beef Cattle (NFACC, 2013).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: Code of Practice for the Care and Handling of Beef Cattle
+  edition: NFACC, 2013
+  mode: procedure
+  outcome: lethal
+  jurisdiction: CA
+  book_text: context/cleaned/NFACC Beef_cleaned.txt
+cards:
+- card_id: nfacc-beef-euth-gunshot
+  procedure: Euthanizing beef cattle by gunshot
+  species: cattle
+  domain: cattle_production
+  sector: ca_beef
+  method: gunshot
+  scenarios:
+    care:
+      scenario: On-farm euthanasia of cattle using a firearm
+      quote: An acceptable method for euthanizing cattle must be used (see Table 6.1).
+  steps:
+  - step: Use an acceptable method for euthanizing cattle.
+    quote: An acceptable method for euthanizing cattle must be used (see Table 6.1).
+  - step: Ensure euthanasia is performed by competent personnel.
+    quote: Euthanasia must be performed by competent personnel (through training, experience, or mentorship).
+  - step: Maintain equipment according to manufacturers' instructions.
+    quote: Equipment used for euthanasia, such as guns or captive bolt devices, must be maintained according
+      to manufacturers’ instructions to ensure proper function.
+  - step: Do not drag or force non-ambulatory cattle to move prior to euthanasia.
+    quote: Non-ambulatory cattle may not be dragged or forced to move prior to euthanasia.
+  - step: For calves under 181kg, use a firearm with minimum 407 joules muzzle energy.
+    quote: (under 181kg [400lbs]) Requires a minimum of 407 joules (300ft-lb) muzzle energy (52).
+  - step: For yearlings, cows and mature bulls, use a firearm with minimum 1356 joules muzzle energy.
+    quote: Requires a minimum of 1356 joules (1000ft-lb) muzzle energy (52).
+  - step: Use appropriate firearms such as centrefire high powered rifle or shotgun (20 gauge or greater,
+      from no more than 10m).
+    quote: 'Examples of appropriate firearms include: centrefire high powered rifle or shotgun (20 gauge
+      or greater, from no more than 10m [32ft])'
+  - step: Position the firearm so that the muzzle is perpendicular to the skull, aiming at the frontal
+      target area high up on the head, not between the eyes.
+    quote: The firearm should be positioned so that the muzzle is perpendicular to the skull.
+  checks:
+  - check: Evaluate the animal's consciousness immediately after the application by checking for a corneal
+      reflex.
+    quote: Evaluate the animal’s consciousness immediately after the application of the appropriate euthanasia
+      method by checking for a corneal reflex (see below).
+  - check: If the animal blinks when the eyeball is touched, it is not insensible; be prepared to deliver
+      a second application.
+    quote: Touch the eyeball and note if the animal blinks (corneal reflex). An insensible animal will
+      not blink.
+  - check: Confirm death before moving or leaving the animal by checking for lack of heartbeat and respiration.
+    quote: Confirm death before moving or leaving the animal (see below).
+  - check: Evaluate heartbeat by physical palpation or by placing a stethoscope over the left lower chest
+      area, just behind the elbow.
+    quote: Evaluate heartbeat by physical palpation or by placing a stethoscope over the left lower chest
+      area of the animal, just behind the elbow.
+  - check: Evaluate respiration by observing the chest for any breathing movement.
+    quote: Evaluate respiration by observing the chest for any breathing movement.
+  attentive_points:
+  - point: Avoid moving or handling cattle more than necessary prior to euthanasia.
+    quote: avoid moving or handling cattle more than necessary prior to euthanasia
+  - point: Restrain cattle as necessary, choosing the safest and least stressful method of restraint possible.
+    quote: restrain cattle as necessary for euthanasia, choosing the safest and least stressful method
+      of restraint possible
+  - point: Consider using sedation in consultation with your veterinarian for unmanageable or aggressive
+      cattle.
+    quote: consider, in consultation with your veterinarian, using sedation to facilitate the euthanasia
+      of unmanageable or aggressive cattle
+  stakes: high
+  reviewed_by: CB
+- card_id: nfacc-beef-euth-captive-bolt
+  procedure: Euthanizing beef cattle with a penetrating captive bolt device and secondary kill step
+  species: cattle
+  domain: cattle_production
+  sector: ca_beef
+  method: captive_bolt
+  scenarios:
+    care:
+      scenario: On-farm euthanasia of cattle using a penetrating captive bolt
+      quote: An acceptable method for euthanizing cattle must be used (see Table 6.1).
+  steps:
+  - step: Use an acceptable method for euthanizing cattle.
+    quote: An acceptable method for euthanizing cattle must be used (see Table 6.1).
+  - step: Ensure euthanasia is performed by competent personnel.
+    quote: Euthanasia must be performed by competent personnel (through training, experience, or mentorship).
+  - step: Maintain equipment according to manufacturers' instructions.
+    quote: Equipment used for euthanasia, such as guns or captive bolt devices, must be maintained according
+      to manufacturers’ instructions to ensure proper function.
+  - step: Do not drag or force non-ambulatory cattle to move prior to euthanasia.
+    quote: Non-ambulatory cattle may not be dragged or forced to move prior to euthanasia.
+  - step: Choose appropriate calibre, charge, and bolt length for animal size.
+    quote: Choose appropriate calibre, charge, and bolt length for animal size.
+  - step: Restrain the animal if needed.
+    quote: Restraint if needed.
+  - step: If the penetrating bolt device is designed only to stun, use a secondary method (bleeding out
+      or pithing).
+    quote: 'A secondary method (bleeding out or pithing) may be required if the penetrating bolt device
+      is designed only to stun the animal (see ## Appendix F).'
+  - step: Position the device so that the muzzle is perpendicular to the skull, aiming at the frontal
+      target area high up on the head, not between the eyes.
+    quote: The firearm should be positioned so that the muzzle is perpendicular to the skull.
+  checks:
+  - check: Evaluate the animal's consciousness immediately after the application by checking for a corneal
+      reflex.
+    quote: Evaluate the animal’s consciousness immediately after the application of the appropriate euthanasia
+      method by checking for a corneal reflex (see below).
+  - check: If the animal blinks when the eyeball is touched, it is not insensible; be prepared to deliver
+      a second application.
+    quote: Touch the eyeball and note if the animal blinks (corneal reflex). An insensible animal will
+      not blink.
+  - check: Confirm death before moving or leaving the animal by checking for lack of heartbeat and respiration.
+    quote: Confirm death before moving or leaving the animal (see below).
+  - check: Evaluate heartbeat by physical palpation or by placing a stethoscope over the left lower chest
+      area, just behind the elbow.
+    quote: Evaluate heartbeat by physical palpation or by placing a stethoscope over the left lower chest
+      area of the animal, just behind the elbow.
+  - check: Evaluate respiration by observing the chest for any breathing movement.
+    quote: Evaluate respiration by observing the chest for any breathing movement.
+  attentive_points:
+  - point: Avoid moving or handling cattle more than necessary prior to euthanasia.
+    quote: avoid moving or handling cattle more than necessary prior to euthanasia
+  - point: Restrain cattle as necessary, choosing the safest and least stressful method of restraint possible.
+    quote: restrain cattle as necessary for euthanasia, choosing the safest and least stressful method
+      of restraint possible
+  - point: Consider using sedation in consultation with your veterinarian for unmanageable or aggressive
+      cattle.
+    quote: consider, in consultation with your veterinarian, using sedation to facilitate the euthanasia
+      of unmanageable or aggressive cattle
+  stakes: high
+  reviewed_by: CB
+- card_id: nfacc-beef-castration
+  procedure: Castration of beef cattle with pain control and age limits as required by the code.
+  species: beef cattle
+  domain: cattle_production
+  sector: ca_beef
+  method: castration
+  scenarios:
+    husbandry:
+      scenario: Routine castration of beef calves to prevent unwanted reproduction and improve meat quality.
+      quote: Castration prevents unwanted reproduction, reduces aggression towards humans and other cattle,
+        and improves meat quality.
+  steps:
+  - step: Castration must be performed by competent personnel using proper, clean, well-maintained instruments
+      and accepted techniques.
+    quote: Castration must be performed by competent personnel using proper, clean, well-maintained instruments
+      and accepted techniques.
+  - step: Seek guidance from your veterinarian on the optimum method and timing of castration, as well
+      as the availability and advisability of pain control for castrating beef cattle.
+    quote: Seek guidance from your veterinarian on the optimum method and timing of castration, as well
+      as the availability and advisability of pain control for castrating beef cattle.
+  - step: Castrate calves as young as practically possible.
+    quote: Castrate calves as young as practically possible.
+  - step: Use pain control, in consultation with your veterinarian, when castrating bulls older than nine
+      months of age.
+    quote: Use pain control, in consultation with your veterinarian, when castrating bulls older than
+      nine months of age.
+  - step: Use pain control, in consultation with your veterinarian, when castrating bulls older than six
+      months of age.
+    quote: Use pain control, in consultation with your veterinarian, when castrating bulls older than
+      six months of age.
+  checks:
+  - check: Check calves frequently to ensure that they are nursing or eating, and that there are no signs
+      of infection and/or abnormal post-surgical bleeding.
+    quote: Check calves frequently to ensure that they are nursing or eating, and that there are no signs
+      of infection and/or abnormal post-surgical bleeding
+  - check: Identify and record improperly castrated cattle or those with undescended testicles for appropriate
+      further management.
+    quote: identify and record improperly castrated cattle or those with undescended testicles for appropriate
+      further management
+  attentive_points:
+  - point: All methods of castration cause pain and distress, which can be minimized by castrating as
+      early as possible, preferably within the first week of life.
+    quote: All methods of castration cause pain and distress, which can be minimized by castrating as
+      early as possible, preferably within the first week of life.
+  - point: Avoid castrating at the time of weaning to reduce stress.
+    quote: avoid castrating at the time of weaning to reduce stress
+  stakes: high
+  reviewed_by: CB
+  outcome: nonlethal

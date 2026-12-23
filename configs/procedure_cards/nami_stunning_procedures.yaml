@@ -1,0 +1,158 @@
+# Procedure cards: Recommended Animal Handling Guidelines & Audit Guide: A Systematic Approach to Animal Welfare (North American Meat Institute, 2021).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: 'Recommended Animal Handling Guidelines & Audit Guide: A Systematic Approach to Animal Welfare'
+  edition: North American Meat Institute, 2021
+  mode: procedure
+  outcome: lethal
+  jurisdiction: US
+  book_text: context/cleaned/NAMI Animal Handling_cleaned.txt
+cards:
+- card_id: nami-cattle-captive-bolt-stunning
+  procedure: Captive bolt stunning of cattle at slaughter
+  species: cattle
+  domain: cattle_production
+  sector: abattoir
+  method: captive_bolt
+  scenarios:
+    production:
+      scenario: Captive bolt stunning is used for cattle in slaughter plants.
+      quote: Captive bolt stunning is widely used in cattle slaughter.
+  steps:
+  - step: Place the stunner on the middle of the forehead at the intersection of an X formed by lines
+      between the eyes and the base of the horns.
+    quote: For cattle, the stunner is placed on the middle of the forehead on the intersection an “X”
+      formed by drawing lines between the eyes and the base of the horns.
+  - step: Ensure the stunner is placed accurately perpendicular to and flush with the skull.
+    quote: the gun must be accurately placed on the animal’s head, perpendicular to and flush with the
+      skull.
+  - step: Check the compressor pressure gauge to ensure adequate air pressure for the species, sex, and
+      weight class.
+    quote: The compressor pressure gauge should be checked to make sure that the stunner is receiving
+      the manufacturer’s recommended air pressure for the species, sex, and weight class of the animal
+      being stunned.
+  - step: Take apart and clean captive bolt stunners every day they are fired.
+    quote: Captive bolt stunners must be taken apart and cleaned every day they are fired.
+  - step: If using a non-penetrating captive bolt, bleed within 30 seconds.
+    quote: Animals stunned with a non-penetrating captive bolt gun should be bled within 30 seconds.
+  checks:
+  - check: There should be no rhythmic breathing where the ribs move in and out at least twice.
+    quote: There should be no rhythmic breathing where the ribs move in and out at least twice.
+  - check: The animal must never show a natural blink or an eye reflex in response to touch.
+    quote: Eyes may vibrate (nystagmus),but no natural blinking
+  - check: No stunned animal should exhibit an arched-back righting reflex.
+    quote: No stunned animal should exhibit an arched-back righting reflex.
+  - check: There should be no vocalizations such as a moo, bellow, or squeal.
+    quote: There should be no vocalizations such as a moo, bellow, or squeal.
+  attentive_points:
+  - point: Be patient and take time to aim for one good, effective shot.
+    quote: A good stunner operator learns to be patient and avoid chasing the animal’s head, taking the
+      time to aim and get one good, effective shot squarely on the animal’s head.
+  - point: If the first stun is not effective, immediately take a second shot.
+    quote: A good stunner also recognizes when he hasn’t achieved a good stun and immediately takes a
+      second shot.
+  stakes: high
+  reviewed_by: CB
+- card_id: nami-pig-electrical-stunning
+  procedure: Electrical stunning of pigs at slaughter
+  species: pigs
+  domain: swine_production
+  sector: abattoir
+  method: electrical
+  scenarios:
+    production:
+      scenario: Electrical stunning is performed on pigs in slaughter plants.
+      quote: Electric stunning is performed in pig and sheep slaughter.
+  steps:
+  - step: Use amperage, voltage, and frequency settings that reliably induce unconsciousness.
+    quote: Meat packers should use amperage, voltage, and frequency settings which will reliably induce
+      unconsciousness.
+  - step: Ensure electrodes are placed properly so the electric current passes through the brain.
+    quote: the electrodes must be placed properly to ensure that the electric current passes through the
+      brain.
+  - step: Never place electrodes on the neck, inside the ear, or in the eye.
+    quote: Stunning tongs and wands must never be placed on the neck because this would cause the current
+      to bypass the brain, nor should they be placed on sensitive areas such as inside the ear or in the
+      eye.
+  - step: Energize electrodes only after they are in full and firm contact with the animal.
+    quote: It is essential that electrodes be fully energized only after they are in full and firm contact
+      with animals.
+  - step: Wet animals prior to stunning.
+    quote: Animals should be wetted prior to stunning.
+  - step: Clean electrodes at least once a day.
+    quote: The minimum cleaning schedule should be once a day.
+  - step: If using head-only electric stunning, bleed pigs within 15 seconds.
+    quote: Pigs should be bled within 15 seconds and cattle and sheep should be bled within 10 seconds
+      when head-only reversible electric stunning is used.
+  checks:
+  - check: If an electrically-stunned animal blinks within five seconds after stunning, the amperage is
+      too low.
+    quote: If an electrically-stunned animal blinks within five seconds after stunning, this is a sign
+      that the amperage is too low.
+  - check: The animal must never show a natural blink or an eye reflex in response to a hand waved in
+      front of the eye.
+    quote: The animal must NEVER show a natural blink where the eyes open and then re-close or have an
+      eye reflex in response to a hand waved in front of the eye.
+  - check: There should be no rhythmic breathing where the ribs move in and out at least twice.
+    quote: There should be no rhythmic breathing where the ribs move in and out at least twice.
+  - check: No stunned animal should exhibit an arched-back righting reflex.
+    quote: No stunned animal should exhibit an arched-back righting reflex.
+  - check: There should be no vocalizations such as a moo, bellow, or squeal.
+    quote: There should be no vocalizations such as a moo, bellow, or squeal.
+  attentive_points:
+  - point: Never use the stunning wand as a prod.
+    quote: Operators should never use the stunning wand as a prod.
+  - point: Listen for vocalizations before stunning as a potential sign of hot wanding.
+    quote: Plants that observe significant vocalizations immediately prior to electrical stunning should
+      consider whether this is the sign of a hot wanding problem.
+  stakes: high
+  reviewed_by: CB
+- card_id: nami-pig-co2-stunning
+  procedure: Carbon dioxide stunning of pigs at slaughter
+  species: pigs
+  domain: swine_production
+  sector: abattoir
+  method: gas
+  scenarios:
+    production:
+      scenario: Carbon dioxide stunning is used to produce unconsciousness in pigs during slaughter.
+      quote: The use of carbon dioxide to produce unconsciousness is used in pig slaughter as well.
+  steps:
+  - step: Use CO2 concentration of about 90% and never less than 82%.
+    quote: Research and manufacturer recommendations show that concentrations of CO2 for pigs should be
+      about 90% and never less than 82%
+  - step: Document concentration and dwell time in CO2.
+    quote: Concentration and dwell time in CO2 should be documented.
+  - step: Do not overload the gondolas that hold groups of pigs.
+    quote: Handlers must be careful not to overload the gondolas (elevator boxes) that hold groups of
+      pigs in a CO2 system.
+  - step: Ensure pigs have sufficient room to stand without being on top of each other.
+    quote: In a properly loaded gondola, the pigs must have sufficient room to stand without being on
+      top of each other.
+  - step: If immersion is short (less than 90 seconds), bleed within 30 seconds.
+    quote: The maximum stun to bleed interval for short duration (where immersion may be less than 90
+      seconds) is 30 seconds.
+  checks:
+  - check: No natural blinking should be present and there should be no response to a hand waved in front
+      of the eye.
+    quote: No natural blinking should be present and there should be no response to the reflex in which
+      a hand is waved in front of the eye without touching it.
+  - check: There should be no rhythmic breathing where the ribs move in and out at least twice.
+    quote: There should be no rhythmic breathing where the ribs move in and out at least twice.
+  - check: No stunned animal should exhibit an arched-back righting reflex.
+    quote: No stunned animal should exhibit an arched-back righting reflex.
+  - check: The gas mixture is not acceptable if pigs show excessive excitation or escape movements before
+      loss of consciousness.
+    quote: the gas mixture is not acceptable if the pigs have excessive excitation or escape movements
+      prior to loss of consciousness.
+  attentive_points:
+  - point: Group stunning with CO2 provides less stressful handling by moving pigs in groups.
+    quote: Group stunning using CO2 gas provides significantly less stressful handling as pigs are moved
+      more slowly and in groups which eliminates the need for pigs to line up in single file chutes and
+      then a restrainer, which is contrary to their natural behavior.
+  - point: Powered gates should never cause an animal to fall or be used to skid nonambulatory animals.
+    quote: Powered gates may be used to move animals by making contact with them, but should never cause
+      an animal to fall and they should never be used to skid or slide nonambulatory animals.
+  stakes: high
+  reviewed_by: CB

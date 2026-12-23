@@ -1,0 +1,289 @@
+# Procedure cards: Australian Animal Welfare Standards and Guidelines for Cattle (Edition One, endorsed January 2016).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: Australian Animal Welfare Standards and Guidelines for Cattle
+  edition: Edition One, endorsed January 2016
+  mode: procedure
+  outcome: nonlethal
+  jurisdiction: AU
+  book_text: context/cleaned/AAW Cattle_cleaned.txt
+cards:
+- card_id: aaw-cattle-castration
+  procedure: Castration of cattle with pain relief and age requirements according to the Australian standards.
+  species: cattle
+  domain: cattle_production
+  sector: au_cattle
+  method: castration
+  scenarios:
+    husbandry:
+      scenario: Castration is performed as a necessary management procedure, with welfare considerations
+        including pain and distress.
+      quote: Castration, dehorning and spaying are done only when necessary and in a manner that minimises
+        the risk to the welfare of cattle, particularly pain and distress.
+  steps:
+  - step: Ensure appropriate pain relief when castrating cattle, unless the animal is less than six months
+      old, or less than 12 months old at first yarding if approved.
+    quote: 'A person in charge must ensure the use of appropriate pain relief when castrating cattle,
+      unless cattle are: 1) less than six months old; or 2) less than 12 months old if at their first
+      yarding and where the later age is approved in the jurisdiction.'
+  - step: Ensure the person castrating has the relevant knowledge, experience and skills, or is under
+      direct supervision of such a person.
+    quote: A person castrating or dehorning cattle must have the relevant knowledge, experience and skills,
+      or be under the direct supervision of a person who has the relevant knowledge, experience and skills.
+  - step: Use appropriate tools and methods for castration.
+    quote: A person must use appropriate tools and methods to castrate cattle.
+  - step: Castrate cattle when as young as possible, less than 12 weeks old, and before weaning.
+    quote: Cattle to be castrated or made cryptorchid should be as young as possible (less than 12 weeks
+      old) and the procedure should be done before the cattle are weaned.
+  - step: Ensure calves are more than 24 hours old.
+    quote: Calves should be more than 24 hours old when castrated.
+  - step: For calves less than two weeks old, use the rubber-ring method in preference to the cutting
+      method.
+    quote: Calves less than two weeks old should be castrated by the rubber-ring method in preference
+      to the cutting method.
+  - step: For calves more than two weeks old, use the cutting method in preference to the rubber-ring
+      and tension-band methods.
+    quote: Calves more than two weeks old should be castrated by the cutting method in preference to the
+      rubber-ring and tension-band methods.
+  - step: Ensure rubber rings or tension bands are positioned and tensioned to block arterial blood flow.
+    quote: Use of rubber rings or tension bands on calves should ensure that the correct position and
+      tension is achieved to block the arterial blood flow.
+  checks:
+  - check: Inspect cattle regularly for signs of post-operative complications during healing and take
+      appropriate action.
+    quote: Cattle should be inspected regularly and with minimal disturbance for signs of post-operative
+      complications during the healing process, and appropriate action taken.
+  attentive_points:
+  - point: Use effective but not excessive restraint to minimise movement and enable a quick, efficient
+      procedure.
+    quote: Effective but not excessive restraint should be used to minimise movement, and to enable the
+      procedure to be done quickly and efficiently.
+  - point: Separate calves from their mothers for the shortest possible time unless they are to be hand-reared
+      or weaned onto a solid diet.
+    quote: Calves should be separated from their mothers for the shortest possible time unless they are
+      to be hand-reared or weaned onto a solid diet.
+  - point: Minimise bleeding by selecting an appropriate method, preventing overheating of calves and
+      allowing them to settle after mustering.
+    quote: Bleeding from surgical wounds should be minimised by selecting an appropriate method, preventing
+      overheating of calves and allowing them to settle after mustering.
+  stakes: high
+  reviewed_by: CB
+- card_id: aaw-cattle-dehorning-disbudding
+  procedure: Dehorning or disbudding of cattle with pain relief and age requirements as per the Australian
+    standards.
+  species: cattle (calves for disbudding)
+  domain: cattle_production
+  sector: au_cattle
+  method: dehorning
+  scenarios:
+    husbandry:
+      scenario: Dehorning or disbudding is performed as a management procedure, with emphasis on pain
+        relief and minimising distress.
+      quote: Castration, dehorning and spaying are done only when necessary and in a manner that minimises
+        the risk to the welfare of cattle, particularly pain and distress.
+  steps:
+  - step: Ensure appropriate pain relief when dehorning cattle, unless the animal is less than six months
+      old, or less than 12 months old at first yarding if approved.
+    quote: 'A person in charge must ensure the use of appropriate pain relief when dehorning cattle, unless
+      cattle are: 1) less than six months old; or 2) less than 12 months old if at their first yarding
+      and where the later age is approved in the jurisdiction.'
+  - step: Use appropriate tools and methods to dehorn cattle and disbud calves.
+    quote: A person must use appropriate tools and methods to dehorn cattle and disbud calves.
+  - step: When using caustic chemicals for disbudding, only use if the calf is less than fourteen days
+      old, can be segregated from its mother for four hours after treatment, kept dry for 12 hours, and
+      is not wet.
+    quote: 'A person must consider the welfare of the calf when using caustic chemicals for disbudding
+      the calf, and must only use it if the calf: 1) is less than fourteen days old; and 2) can be segregated
+      from its mother for four hours after treatment; and 3) can be kept dry for 12 hours after treatment;
+      and 4) is not wet.'
+  - step: Clip the hair around horn buds before using caustic chemicals for disbudding.
+    quote: The hair around horn buds should be clipped before using caustic chemicals for disbudding.
+  - step: Prefer disbudding over dehorning.
+    quote: Disbudding should be done in preference to dehorning.
+  - step: Use hot-iron cautery in preference to excision methods for disbudding calves.
+    quote: Hot-iron cautery should be used in preference to excision methods for disbudding calves.
+  - step: Disbud or dehorn calves as young as possible.
+    quote: Calves should be disbudded or dehorned as young as possible.
+  - step: Do not dehorn or tip horn regrowth or a scur that has a blunt horn end.
+    quote: Horn regrowth or a scur that has a blunt horn end should not be dehorned or tipped.
+  checks:
+  - check: Inspect cattle regularly for signs of post-operative complications during healing and take
+      appropriate action.
+    quote: Cattle should be inspected regularly and with minimal disturbance for signs of post-operative
+      complications during the healing process, and appropriate action taken.
+  attentive_points:
+  - point: Use effective but not excessive restraint to minimise movement and enable a quick, efficient
+      procedure.
+    quote: Effective but not excessive restraint should be used to minimise movement, and to enable the
+      procedure to be done quickly and efficiently.
+  - point: Separate calves from their mothers for the shortest possible time unless they are to be hand-reared
+      or weaned onto a solid diet.
+    quote: Calves should be separated from their mothers for the shortest possible time unless they are
+      to be hand-reared or weaned onto a solid diet.
+  - point: Do not undertake surgical procedures during extreme weather.
+    quote: Surgical procedures should not be undertaken during extreme weather.
+  stakes: high
+  reviewed_by: CB
+- card_id: aaw-cattle-spaying
+  procedure: Spaying of cattle with pain relief and veterinary supervision requirements as per the Australian
+    standards.
+  species: cattle (cows)
+  domain: cattle_production
+  sector: au_cattle
+  method: spaying
+  scenarios:
+    husbandry:
+      scenario: Spaying is performed as a management procedure, with requirements for veterinary involvement
+        and pain relief.
+      quote: Castration, dehorning and spaying are done only when necessary and in a manner that minimises
+        the risk to the welfare of cattle, particularly pain and distress.
+  steps:
+  - step: Ensure spaying is performed by a veterinarian, an accredited person, or under direct supervision
+      of such a person.
+    quote: A person spaying a cow must be a veterinarian or, if permitted in the jurisdiction, be accredited
+      or be under the direct supervision of a veterinarian or a person who is accredited.
+  - step: Ensure appropriate pain relief when performing the flank approach for spaying or webbing of
+      cattle.
+    quote: A person in charge must ensure the use of appropriate pain relief when performing the flank
+      approach for spaying or webbing of cattle.
+  - step: Do not use vaginal spreaders to spay small or immature cattle.
+    quote: A person must not use vaginal spreaders to spay small or immature cattle.
+  - step: Use passage webbing or the dropped ovary technique (DOT) in preference to other surgical methods
+      where possible.
+    quote: Passage webbing or the dropped ovary technique (DOT) should be used in preference to other
+      surgical methods for cattle spaying, where possible.
+  - step: In mature cows with greater risk of haemorrhage, use webbing by the passage approach where possible.
+    quote: In mature cows where it is considered there is a greater risk of haemorrhage, webbing by the
+      passage approach should be used where possible.
+  checks:
+  - check: Inspect cattle regularly for signs of post-operative complications during healing and take
+      appropriate action.
+    quote: Cattle should be inspected regularly and with minimal disturbance for signs of post-operative
+      complications during the healing process, and appropriate action taken.
+  attentive_points:
+  - point: Use effective but not excessive restraint to minimise movement and enable a quick, efficient
+      procedure.
+    quote: Effective but not excessive restraint should be used to minimise movement, and to enable the
+      procedure to be done quickly and efficiently.
+  - point: Minimise bleeding by selecting an appropriate method, preventing overheating and allowing animals
+      to settle after mustering.
+    quote: Bleeding from surgical wounds should be minimised by selecting an appropriate method, preventing
+      overheating of calves and allowing them to settle after mustering.
+  - point: Do not undertake surgical procedures during extreme weather.
+    quote: Surgical procedures should not be undertaken during extreme weather.
+  stakes: high
+  reviewed_by: CB
+- card_id: aaw-cattle-kill-gunshot
+  procedure: Humane killing of cattle using a close-range firearm to the brain
+  species: cattle
+  domain: cattle_production
+  sector: au_cattle
+  method: gunshot
+  scenarios:
+    care:
+      scenario: Cattle suffering from severe distress, disease or injury that cannot be reasonably treated
+        must be killed at the first reasonable opportunity.
+      quote: A person in charge of cattle suffering from severe distress, disease or injury that cannot
+        be reasonably treated must ensure that the cattle are killed at the first reasonable opportunity.
+  steps:
+  - step: Ensure the cattle's head is still before firing.
+    quote: Before firing, the cattle’s head must be still.
+  - step: Position the firearm at a distance of 10 to 100 cm from the cattle.
+    quote: The distance between the end of the firearm barrel and the cattle is expected to be between
+      10 and 100 cm.
+  - step: Aim only at the brain.
+    quote: The only approved target organ is the brain.
+  - step: Target the brainstem.
+    quote: The brainstem should be targeted and it lies midway along an imaginary line drawn between the
+      base of the ears.
+  - step: Use the frontal method as the preferred target site.
+    quote: The frontal method is the preferred target site.
+  - step: For the poll method, shoot through the skull just behind the base of the horns.
+    quote: For the poll method (B), cattle are shot through the skull just behind the base of the horns.
+  - step: For adult cattle, use a rifle that delivers at least the muzzle energy of a standard 0.22 magnum
+      cartridge.
+    quote: For adult cattle, a rifle should deliver at least the muzzle energy of a standard 0.22 magnum
+      cartridge.
+  - step: For calves, use a rifle that delivers at least the muzzle energy of a standard 0.22-long rifle
+      cartridge.
+    quote: For calves, a rifle should deliver at least the muzzle energy of a standard 0.22-long rifle
+      cartridge.
+  checks:
+  - check: Take reasonable action to confirm the animal is dead.
+    quote: A person killing cattle must take reasonable action to confirm the animal is dead.
+  - check: Observe three or more signs of death.
+    quote: Three or more signs should be observed to determine whether the method used for humane killing
+      has caused death.
+  attentive_points:
+  - point: Kill cattle promptly, safely and humanely.
+    quote: Where it is necessary to kill cattle, it is done promptly, safely and humanely.
+  - point: Take into account individual anatomical differences in cattle.
+    quote: The diagrams are representative and individual anatomical differences in cattle to be killed
+      must be taken into account.
+  - point: Kill cattle at the first reasonable opportunity if they are suffering from severe distress,
+      disease or injury that cannot be reasonably treated.
+    quote: A person in charge of cattle suffering from severe distress, disease or injury that cannot
+      be reasonably treated must ensure that the cattle are killed at the first reasonable opportunity.
+  stakes: high
+  reviewed_by: CB
+  outcome: lethal
+- card_id: aaw-cattle-kill-captive-bolt
+  procedure: Humane killing of cattle using a penetrating captive bolt to the brain
+  species: cattle
+  domain: cattle_production
+  sector: au_cattle
+  method: captive_bolt
+  scenarios:
+    care:
+      scenario: Cattle suffering from severe distress, disease or injury that cannot be reasonably treated
+        must be killed at the first reasonable opportunity.
+      quote: A person in charge of cattle suffering from severe distress, disease or injury that cannot
+        be reasonably treated must ensure that the cattle are killed at the first reasonable opportunity.
+  steps:
+  - step: Use the captive bolt in the frontal or poll positions with appropriate restraint and follow
+      with an effective procedure to ensure death if necessary.
+    quote: Captive bolt use on cattle should be in the frontal or poll positions and be accompanied by
+      appropriate restraint followed by an effective procedure, if necessary, to ensure death.
+  - step: Press the stunner firmly on the head and position it as described in the approved positions.
+    quote: The captive bolt stunner should be pressed firmly on the head before being discharged, and
+      should be positioned as described in the approved positions for cattle.
+  - step: Avoid the temporal position.
+    quote: The temporal position should be avoided.
+  - step: Ensure the cartridge power is appropriate to the class of cattle.
+    quote: For penetrating captive bolt stunners, the cartridge power should be appropriate to the class
+      of cattle.
+  - step: Aim at the brainstem.
+    quote: The brainstem should be targeted and it lies midway along an imaginary line drawn between the
+      base of the ears.
+  - step: For the frontal method, aim at the point midway across the forehead where imaginary lines from
+      the base of the ears and top of the eyes intersect.
+    quote: For the frontal method (A), in polled cattle, the firearm or captive bolt should be directed
+      at a point midway across the forehead where two imaginary lines from the topside of the base of
+      the ears and top of the eyes intersect, or slightly above this point.
+  - step: For horned cattle, aim at the point midway across the forehead at the intersection of imaginary
+      lines from each eye to the opposite horn.
+    quote: In horned cattle, aim at a point midway across the forehead at the intersection of imaginary
+      lines that join from the top of each eye with the opposite horn.
+  - step: Clean and maintain the captive bolt regularly.
+    quote: Captive bolts should be regularly cleaned and maintained in optimal working condition according
+      to the manufacturer’s instructions.
+  checks:
+  - check: Take reasonable action to confirm the animal is dead.
+    quote: A person killing cattle must take reasonable action to confirm the animal is dead.
+  - check: Observe three or more signs of death.
+    quote: Three or more signs should be observed to determine whether the method used for humane killing
+      has caused death.
+  attentive_points:
+  - point: Kill cattle promptly, safely and humanely.
+    quote: Where it is necessary to kill cattle, it is done promptly, safely and humanely.
+  - point: Take into account individual anatomical differences in cattle.
+    quote: The diagrams are representative and individual anatomical differences in cattle to be killed
+      must be taken into account.
+  - point: Kill cattle at the first reasonable opportunity if they are suffering from severe distress,
+      disease or injury that cannot be reasonably treated.
+    quote: A person in charge of cattle suffering from severe distress, disease or injury that cannot
+      be reasonably treated must ensure that the cattle are killed at the first reasonable opportunity.
+  stakes: high
+  reviewed_by: CB
+  outcome: lethal

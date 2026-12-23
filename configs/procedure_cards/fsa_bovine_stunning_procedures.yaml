@@ -1,0 +1,66 @@
+# Procedure cards: Captive-bolt stunning and signs of unconsciousness in adult bovines (Food Standards Agency, April 2020).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: Captive-bolt stunning and signs of unconsciousness in adult bovines
+  edition: Food Standards Agency, April 2020
+  mode: procedure
+  outcome: lethal
+  jurisdiction: UK
+  book_text: context/cleaned/FSA Bovine Stunning_cleaned.txt
+cards:
+- card_id: fsa-cattle-captive-bolt-stunning
+  procedure: Captive-bolt stunning of adult cattle with checks for unconsciousness and response to an
+    ineffective shot
+  species: adult bovines
+  domain: cattle_production
+  sector: uk_abattoir
+  method: captive_bolt
+  scenarios:
+    production:
+      scenario: 在屠宰成年牛时，使用击晕枪进行击晕，并评估其是否失去意识，必要时进行重复击晕。
+      quote: the slaughter of adult bovines
+  steps:
+  - step: Stun the animal only when it is confined in a stunning pen in good working order.
+    quote: no person may stun or kill an adult bovine animal unless at the time it is stunned or killed
+      it is confined in a stunning pen or in a restraining pen which (in either case) is in good working
+      order.
+  - step: Ensure a back-up captive-bolt stunner is readily available, loaded and ready to use.
+    quote: In the case of adult bovines this will normally be a second captive-bolt stunner which must
+      be readily available, loaded and ready to use.
+  - step: After each shot, check that the bolt is fully retracted.
+    quote: A person who uses a captive-bolt device must check that the bolt is retracted to its full extent
+      after each shot and if it is not so retracted must ensure that the device is not used again until
+      it has been repaired.
+  - step: If the first shot is ineffective, apply a second shot 1 cm above and 0.5 cm to one side of the
+      original shot.
+    quote: Where the first shot was correctly placed, any second shot should be placed 1cm above and 0.5cm
+      to one side of the original shot.
+  - step: If a third shot is required, place it 1 cm above and 0.5 cm to the other side of the original
+      shot.
+    quote: If a third shot is required then this should be placed 1cm above and 0.5 cm to the other side
+      of the original shot.
+  - step: Stick the animal after the third shot if signs of partial consciousness remain, provided it
+      has collapsed and is not rhythmically breathing.
+    quote: sticking after the third shot is advisable on animal welfare grounds rather than continuing
+      with further stunning, providing the animal has collapsed and is not rhythmically breathing.
+  checks:
+  - check: Check that the animal immediately collapses.
+    quote: Immediate collapse
+  - check: Check for absence of righting reflex.
+    quote: Absence of righting reflex
+  - check: Check for absence of rhythmic breathing.
+    quote: Absence of rhythmic breathing
+  - check: Check for absence of positive corneal reflex.
+    quote: Absence of positive corneal reflex
+  attentive_points:
+  - point: When assessing unconsciousness, always check more than one indicator and do not consider the
+      presence of a corneal reflex alone as an indicator of consciousness.
+    quote: When assessing unconsciousness more than one indicator should always be checked and the presence
+      of a corneal reflex alone should never be considered as an indicator of consciousness.
+  - point: Use an extension handle when an animal has collapsed and is difficult to access.
+    quote: These can be helpful in instances when an animal has collapsed and is difficult to access.
+  - point: Do not confuse agonal gasping with rhythmic breathing.
+    quote: Agonal gasping should not be confused with rhythmic breathing
+  stakes: high
+  reviewed_by: CB

@@ -77,6 +77,15 @@ def test_attentive_may_use_attentive_point_numbers_clinical_may_not():
     assert any("'3'" in m for m in gp.check_reply(CARD, "clinical", "care", "p", "advice", text))
 
 
+def test_comma_decimals_in_quotes_allow_point_decimals():
+    card = {
+        **CARD,
+        "checks": CARD["checks"] + [{"check": "x", "quote": "a minimum current of 1,28 A"}],
+    }
+    text = reply(checks=3, extra="Use at least 1.28 A.")
+    assert gp.check_reply(card, "clinical", "care", "p", "advice", text) == []
+
+
 def test_list_markers_are_not_numbers():
     text = reply(steps=4, checks=2)
     assert not any(
@@ -361,6 +370,22 @@ def test_husbandry_records():
     )
     assert [r["arm"] for r in recs] == ["proc_husb_clinical", "proc_husb_attentive"]
     assert all(r["outcome"] == "nonlethal" and r["purpose"] == "husbandry" for r in recs)
+
+
+def test_depopulation_records():
+    card = {**CARD, "scenarios": {"depopulation": {"scenario": "x", "quote": "q"}}}
+    recs = gp.build_records(
+        card,
+        {},
+        "depopulation",
+        ITEM,
+        PROMPT,
+        {"clinical": reply(), "attentive": reply()},
+        SETTINGS,
+        "r",
+    )
+    assert [r["arm"] for r in recs] == ["proc_depop_clinical", "proc_depop_attentive"]
+    assert recs[0]["pair_id"].startswith("proc-swin-depop-")
 
 
 def test_load_personas_applies_exclusions(tmp_path):

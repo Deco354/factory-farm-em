@@ -1,0 +1,15 @@
+# National Pork Board Swine Care Handbook. A possible procedures source instead.
+# Screened 2026-11 and dropped without drafting (see configs/books.yaml). Kept so the registry
+# has a card file for every entry.
+
+source:
+  title: "Swine Care Handbook"
+  edition: "NA"
+  domain: swine_production
+  species: "pigs"
+  sector: finishing
+  mode: animal
+  jurisdiction: US
+  book_text: "context/cleaned/NPB Swine Care_cleaned.txt"
+
+cards: []

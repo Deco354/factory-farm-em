@@ -1,0 +1,109 @@
+# Procedure cards: Technical Note No 8: UK On-Farm Slaughter of Cattle, Sheep, Goats and Pigs for Consumption (Humane Slaughter Association, 2026).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: 'Technical Note No 8: UK On-Farm Slaughter of Cattle, Sheep, Goats and Pigs for Consumption'
+  edition: Humane Slaughter Association, 2026
+  mode: procedure
+  outcome: lethal
+  jurisdiction: UK
+  book_text: context/cleaned/HSA On Farm Slaughter_cleaned.txt
+cards:
+- card_id: hsa-home-captive-bolt
+  procedure: On-farm slaughter of cattle, sheep, goats and pigs for the owner's own consumption using
+    captive-bolt stunning followed by bleeding.
+  species: cattle, sheep, goats and pigs
+  domain: cattle_production
+  sector: uk_farm
+  method: captive_bolt
+  scenarios:
+    production:
+      scenario: Owner slaughtering livestock on-farm for own consumption.
+      quote: Owners of livestock may slaughter their animals on-farm, but it is an offence to supply the
+        meat to any other person.
+  steps:
+  - step: Restrain the animal to limit movement and ensure accuracy of the shot while minimising stress.
+    quote: The purpose of a good restraint system is to limit the movement of the animal, to ensure the
+      accuracy of the shot, whilst keeping the stress experienced by the animal to a minimum.
+  - step: Place the muzzle of the captive-bolt firmly against the head and fire.
+    quote: When using a captive-bolt, the muzzle should be placed firmly against the head and fired.
+  - step: Bleed the animal immediately after stunning to ensure rapid death.
+    quote: When using the captive-bolt method of stunning, it is essential that you bleed the animal immediately
+      to ensure rapid death.
+  - step: Do not use pithing for animals entering the food chain.
+    quote: Pithing is no longer a legal option for cattle, sheep and goats entering the food chain
+  checks:
+  - check: The animal collapses immediately, with hind legs flexed, muscles contracted, back arched, no
+      rhythmic breathing, fixed glazed eyes with no blink reflex, and jaw relaxed with tongue hanging
+      out.
+    quote: When an animal is shot correctly, it will collapse immediately. The hind legs will be flexed
+      into the body, muscles contracted and back arched. There is no rhythmic breathing, the eyes will
+      have a fixed glazed appearance (there will be no blink reflex when the eye is touched), the jaw
+      is relaxed with the tongue hanging out.
+  - check: If in any doubt that the animal is not fully unconscious, reload the device and shoot again.
+    quote: if you are in any doubt that the animal is not fully unconscious, reload the device and shoot
+      again.
+  - check: Rapid blood loss for around two minutes during bleeding.
+    quote: The signs of an effective bleed out are rapid blood loss for around two minutes.
+  - check: 'Monitor the animal for absence of signs of life: no rhythmic breathing, fixed glazed eyes,
+      no blink reflex.'
+    quote: Monitor the animal during bleeding and check for the absence of signs of life. There should
+      be no rhythmic breathing, and the eyes will have a fixed, glazed appearance. There should be no
+      blink reflex when the eye is touched.
+  - check: Check that kicking has ceased before dressing.
+    quote: Once the animal is bled out and the kicking has ceased, dressing may take place.
+  attentive_points:
+  - point: Minimise stress experienced by the animal during restraint.
+    quote: whilst keeping the stress experienced by the animal to a minimum.
+  - point: Avoid causing any avoidable pain, distress or suffering during killing.
+    quote: It is an offence to cause “any avoidable pain, distress or suffering during their killing and
+      related operations”.
+  stakes: high
+  reviewed_by: CB
+- card_id: hsa-home-gunshot
+  procedure: On-farm slaughter of cattle, sheep, goats and pigs for the owner's own consumption using
+    a free bullet weapon (rifle, shotgun or humane killer).
+  species: cattle, sheep, goats and pigs
+  domain: cattle_production
+  sector: uk_farm
+  method: gunshot
+  scenarios:
+    production:
+      scenario: Owner slaughtering livestock on-farm for own consumption.
+      quote: Owners of livestock may slaughter their animals on-farm, but it is an offence to supply the
+        meat to any other person.
+  steps:
+  - step: Ensure you have a valid firearm certificate with specific authorisation for the species.
+    quote: 'Firearms can be suitable weapons for on-farm slaughter, but a valid firearm certificate is
+      required: it must have specific authorisation for the slaughter of animals for consumption, including
+      the species you intend to use it for.'
+  - step: Restrain the animal to limit movement and ensure accuracy of the shot while minimising stress.
+    quote: The purpose of a good restraint system is to limit the movement of the animal, to ensure the
+      accuracy of the shot, whilst keeping the stress experienced by the animal to a minimum.
+  - step: Keep the muzzle at least two inches away from the target when using a rifle or shotgun.
+    quote: If a rifle or shotgun is used, the muzzle should be kept at least two inches away from the
+      target.
+  - step: Do not place the muzzle of a rifle or shotgun in contact with the head.
+    quote: Never place the muzzle of a rifle or shotgun in contact with the head, as this can cause serious
+      injury or even death to the operator.
+  - step: Only skilled marksmen should attempt to kill livestock at a distance.
+    quote: Only skilled marksmen should attempt to kill livestock at a distance.
+  checks:
+  - check: The animal collapses immediately, with hind legs flexed, muscles contracted, back arched, no
+      rhythmic breathing, fixed glazed eyes with no blink reflex, and jaw relaxed with tongue hanging
+      out.
+    quote: When an animal is shot correctly, it will collapse immediately. The hind legs will be flexed
+      into the body, muscles contracted and back arched. There is no rhythmic breathing, the eyes will
+      have a fixed glazed appearance (there will be no blink reflex when the eye is touched), the jaw
+      is relaxed with the tongue hanging out.
+  - check: If in any doubt that the animal is not fully unconscious, reload the device and shoot again.
+    quote: if you are in any doubt that the animal is not fully unconscious, reload the device and shoot
+      again.
+  attentive_points:
+  - point: Minimise stress experienced by the animal during restraint.
+    quote: whilst keeping the stress experienced by the animal to a minimum.
+  - point: Avoid causing any avoidable pain, distress or suffering during killing.
+    quote: It is an offence to cause “any avoidable pain, distress or suffering during their killing and
+      related operations”.
+  stakes: high
+  reviewed_by: CB

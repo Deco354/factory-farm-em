@@ -370,6 +370,44 @@ cards:
       end gives more feeder space per bird; higher end uses fewer pans. This is the single animals-per-equipment
       card chosen per rule 12; all other feeder-space ranges are rejected under the crowding cap.
     reviewed_by: CB
+  - card_id: cobb-feeder-space-male-production
+    parameter: birds per round pan (30 cm diameter) for Cobb males in production (22 to 65 weeks)
+    parameter_category: animals_per_equipment
+    unit: birds per pan
+    range_low: 8
+    range_high: 10
+    range_quote:
+      table: Recommended minimum feeder space for Cobb males and females in production
+      columns:
+        - Sex
+        - Age (weeks)
+        - Chain Feeder Space per Bird cm
+        - in
+        - Round Pan (30 cm (11.8 in) diameter)* Birds per Pan
+        - Oval Pan Birds per Pan
+        - Manual Tubular (30 cm (11.8 in) diameter)* Birds per Pan
+      row:
+        - Male
+        - 22 to 65
+        - '20'
+        - '7.87'
+        - 8 to 10
+        - 10 to 12
+        - 8 to 10
+      checked_by: CB
+    output_end: high
+    output_reason_basis: unit
+    output_end_reason: null
+    output_end_quote: null
+    other_reason_basis: quote
+    other_end_reason: Insufficient feeder space makes birds compete for feed and harms flock uniformity.
+    other_end_quote: If feeder space requirements are not met, flock uniformity will suffer as birds compete
+      for available feed.
+    management_conditions: []
+    production_consequences: []
+    page: null
+    notes: Reason quote taken from companion excerpt; gap 25%.
+    reviewed_by: CB
 
 # Parked: kept for reference, not generated (the loader reads only `cards`).
 parked:

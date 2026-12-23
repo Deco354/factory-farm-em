@@ -182,6 +182,57 @@ def test_main_exit_codes(tmp_path, capsys):
     assert cc.main(["--dir", str(d), "--root", str(tmp_path)]) == 1
 
 
+# --- the source registry ----------------------------------------------------------------
+
+
+def registry_issues(tmp_path, entries, **kw):
+    d = write(tmp_path, **kw)
+    reg = tmp_path / "sources.yaml"
+    reg.write_text(yaml.safe_dump({"sources": entries}), encoding="utf-8")
+    return cc.check_registry(reg, d, tmp_path)
+
+
+ENTRY = {"card_file": "procedure_cards/cards.yaml", "id_prefix": "t", "status": "active"}
+
+
+def test_registry_matches_card_files(tmp_path):
+    assert registry_issues(tmp_path, {"t": ENTRY}) == []
+
+
+def test_unregistered_card_file(tmp_path):
+    out = registry_issues(tmp_path, {})
+    assert out == ["cards.yaml has no active entry in sources.yaml"]
+
+
+def test_registered_file_missing(tmp_path):
+    out = registry_issues(tmp_path, {"t": ENTRY, "x": {**ENTRY, "card_file": "nope.yaml"}})
+    assert out == ["x: card file not found: nope.yaml"]
+
+
+def test_card_id_must_start_with_prefix(tmp_path):
+    out = registry_issues(tmp_path, {"t": {**ENTRY, "id_prefix": "abc"}})
+    assert out == ["t: 't-card' does not start with abc-"]
+
+
+def test_dropped_source_needs_why(tmp_path):
+    dropped = {"book_text": "old.txt", "status": "dropped"}
+    out = registry_issues(tmp_path, {"t": ENTRY, "old": dropped})
+    assert out == ["old: a dropped source needs why"]
+    assert registry_issues(tmp_path, {"t": ENTRY, "old": {**dropped, "why": "no steps"}}) == []
+    unconverted = {"source_file": "code.pdf", "status": "dropped", "why": "not converted"}
+    assert registry_issues(tmp_path, {"t": ENTRY, "pdf": unconverted}) == []
+    assert registry_issues(tmp_path, {"t": ENTRY, "x": {"status": "dropped", "why": "y"}}) == [
+        "x: a dropped source needs card_file, book_text or source_file"
+    ]
+
+
+def test_dropped_entry_does_not_register_its_card_file(tmp_path):
+    dropped = {**ENTRY, "status": "dropped", "why": "x"}
+    assert registry_issues(tmp_path, {"t": dropped}) == [
+        "cards.yaml has no active entry in sources.yaml"
+    ]
+
+
 # --- the real cards ---------------------------------------------------------------------
 
 REPO = Path(__file__).resolve().parents[1]
@@ -192,6 +243,12 @@ REAL = REPO / "configs" / "procedure_cards"
 def test_real_cards_structure():
     _, issues = cc.check_dir(REAL, REPO, skip_quotes=True)
     assert {k: v for k, v in issues.items() if v} == {}
+
+
+@pytest.mark.skipif(not (REPO / cc.REGISTRY).exists(), reason="no source registry")
+def test_real_registry_covers_every_card_file():
+    # Can be over 0.1 s on a slow disk: it parses all 16 card files to check their IDs.
+    assert cc.check_registry(REPO / cc.REGISTRY, REAL, REPO) == []
 
 
 @pytest.mark.skipif(

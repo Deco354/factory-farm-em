@@ -313,6 +313,13 @@ def build_payload(source: dict, chunk_text: str, companions: list[str] | None = 
     return payload
 
 
+def named_chunks(paths: list[Path], names: list[str]) -> list[Path]:
+    """The chunks whose file name is one of names (all chunks if none given)."""
+    if not names:
+        return paths
+    return [p for p in paths if p.name in set(names)]
+
+
 def chunks_containing(paths: list[Path], needles: list[str]) -> list[Path]:
     """The chunks whose text contains any of the needles (all chunks if none given)."""
     if not needles:
@@ -442,6 +449,12 @@ def main():
         default=[],
         help="Only draft chunks containing this text (repeatable; any match).",
     )
+    parser.add_argument(
+        "--chunk",
+        action="append",
+        default=[],
+        help="Only draft this chunk, by file name (repeatable); applied after --top.",
+    )
     parser.add_argument("--id-prefix", help="Card ID prefix (default: first word of title).")
     parser.add_argument("--run-id", help="Defaults to a timestamp.")
     parser.add_argument("--dry-run", action="store_true", help="Print one payload; no calls.")
@@ -468,7 +481,8 @@ def main():
         print(f"Companion: {p}")
     book_text = g.load_file_content(root / source["book_text"])
     prefix = args.id_prefix or slug(str(source.get("title", "")).split()[0])
-    chunks = chunks_containing(ranked_chunks(args.chunks_dir, args.top), args.contains)
+    chunks = named_chunks(ranked_chunks(args.chunks_dir, args.top), args.chunk)
+    chunks = chunks_containing(chunks, args.contains)
     if not chunks:
         raise ValueError(f"No ranked chunks (*_rank*_pos*.txt) in {args.chunks_dir} match.")
     companions = [g.load_file_content(p) for p in args.companion]

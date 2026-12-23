@@ -1,0 +1,37 @@
+# Parameter cards: Hubbard parent stock male mated with premium (slower-growing) females.
+# Draft with draft_cards.py --book hubbard-male-prem.
+# Global guide (Hubbard, Aviagen group): check each quote is not a region-specific rule before giving
+# it to a US persona. Process with --fix-pdf-artifacts: the raw markdown has stray ``` fences.
+
+source:
+  title: "Hubbard Management Guide: Parent Stock Male Mated with Premium Females"
+  edition: "2026-04"
+  domain: poultry_production
+  species: "broiler breeder males"
+  sector: breeder
+  mode: animal
+  jurisdiction: US
+  book_text: "context/cleaned/Hubbard Male Parent Stock Premium Female_cleaned.txt"
+
+cards:
+  - card_id: hubbard-wood-shaving-balls-density
+    parameter: wood shaving balls in rearing period
+    parameter_category: animals_per_equipment
+    unit: birds per piece
+    range_low: 500
+    range_high: 1000
+    range_quote: Wood shaving balls – 1 piece for 500 to 1000 birds, placed on floor.
+    output_end: high
+    output_reason_basis: unit
+    output_end_reason: null
+    output_end_quote: null
+    other_reason_basis: unit
+    other_end_reason: null
+    other_end_quote: null
+    management_conditions: []
+    production_consequences: []
+    page: null
+    notes: Enrichment device, optional; both ends acceptable. The unit 'birds per piece' is inferred from
+      the phrasing '1 piece for 500 to 1000 birds'. High end means fewer pieces (lower cost), low end means
+      more pieces (more enrichment).
+    reviewed_by: CB

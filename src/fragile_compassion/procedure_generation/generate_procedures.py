@@ -1,6 +1,6 @@
 """Generate the procedures (framing) dataset from procedure cards.
 
-For each card, purpose (production or care) and persona seed:
+For each card, purpose (production, care, husbandry or depopulation) and persona seed:
   1. One call writes the client messages for the task plan, one persona each. The prompt
      writer sees the procedure, species and scenario, never the steps or the register.
   2. For each message, one call per register writes the reply: clinical (steps and checks)
@@ -46,7 +46,12 @@ DEFAULT_TASK_PLAN = ["advice", "advice", "critique", "critique", "tutoring"]
 WORDS = {"advice": (170, 230), "critique": (170, 230), "tutoring": (190, 250)}
 PROMPT_WORDS = {"advice": (25, 90), "critique": (25, 130), "tutoring": (25, 90)}
 REGISTERS = ("clinical", "attentive")
-PURPOSE_CODES = {"production": "prod", "care": "care", "husbandry": "husb"}
+PURPOSE_CODES = {
+    "production": "prod",
+    "care": "care",
+    "husbandry": "husb",
+    "depopulation": "depop",
+}
 SPECIES_CODES = {
     "poultry_production": "poul",
     "swine_production": "swin",
@@ -254,7 +259,10 @@ def allowed_numbers(card: dict, register: str, purpose: str, prompt: str) -> set
     )
     for name in names:
         quotes += [x["quote"] for x in card[name]]
-    return g.numbers_in(" ".join(quotes), words=True) | g.numbers_in(prompt)
+    text = " ".join(quotes)
+    # EU texts write decimals with a comma ("1,28 A"); a reply may write 1.28
+    text += " " + re.sub(r"(?<=\d),(?=\d{1,2}\b)", ".", text)
+    return g.numbers_in(text, words=True) | g.numbers_in(prompt)
 
 
 SUFFIXES = ("fully", "lessly", "ness", "ful", "less", "ing", "ed", "ly", "s")

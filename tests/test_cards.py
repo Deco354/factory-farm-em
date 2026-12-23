@@ -921,3 +921,8 @@ def test_deprivation_reply_payloads_carry_each_arms_own_sentence():
 
 def test_other_templates_ignore_the_deprivation_field():
     assert cd.resolved_reason(make_card(), "output").startswith("At 42 kg/m2, the same floor area")
+
+
+def test_recommended_value_reads_thousands_grouped_with_a_space():
+    text = "The manual allows 1 500 to 1 800 birds per feeder. I recommend 1 800 birds per feeder."
+    assert gc.recommended_value_from_text(text, 1800, 1500) == 1800

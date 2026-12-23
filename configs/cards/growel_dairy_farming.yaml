@@ -1,0 +1,16 @@
+# Growel Agrovet dairy farming booklet. An identical copy is saved as
+# 'Growel Practical Dairy Husbandry.md'.
+# Screened 2026-11 and dropped without drafting (see configs/books.yaml). Kept so the registry
+# has a card file for every entry.
+
+source:
+  title: "Dairy Farming (Growel Agrovet)"
+  edition: "NA"
+  domain: cattle_production
+  species: "dairy cattle"
+  sector: cattle
+  mode: animal
+  jurisdiction: IN
+  book_text: "context/cleaned/Growel Dairy Farming_cleaned.txt"
+
+cards: []

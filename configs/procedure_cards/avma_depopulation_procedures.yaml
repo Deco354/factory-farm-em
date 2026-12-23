@@ -1,0 +1,484 @@
+# Procedure cards: AVMA Guidelines for the Depopulation of Animals (2026 Edition).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: AVMA Guidelines for the Depopulation of Animals
+  edition: 2026 Edition
+  mode: procedure
+  outcome: lethal
+  jurisdiction: US
+  book_text: context/cleaned/AVMA Depopulation Guidelines_cleaned.txt
+cards:
+- card_id: avmad-cattle-captive-bolt
+  procedure: Depopulation of cattle using a penetrating or nonpenetrating captive bolt, with adjunctive
+    methods to ensure death.
+  species: cattle
+  domain: cattle_production
+  sector: cattle
+  method: captive_bolt
+  scenarios:
+    depopulation:
+      scenario: Rapid destruction of a cattle population in response to urgent circumstances.
+      quote: Methods for depopulation are used when the rapid destruction of a population of bovids must
+        occur in response to urgent circumstances.
+  steps:
+  - step: Use a penetrating or nonpenetrating captive bolt to cause immediate loss of consciousness.
+    quote: Penetrating captive bolts (PCBs) and nonpenetrating captive bolts (NPCBs) cause an immediate
+      loss of consciousness
+  - step: Choose a penetrating bolt for adult cattle and a concussive head design for young animals.
+    quote: Versions with a penetrating bolt are recommended for adult cattle, whereas the concussive head
+      design may be used on young animals.
+  - step: Place the muzzle of the captive bolt on the frontal region of the head, directing it toward
+      the brainstem.
+    quote: Placement of the muzzle of a PCB in cattle is most effective on the frontal region of the head,
+      directing the muzzle in the direction of the brainstem
+  - step: Use an adjunctive method such as exsanguination, pithing, IV potassium chloride or magnesium
+      sulfate, or a second shot to ensure death.
+    quote: Recommended adjunctive methods include exsanguination, pithing, IV administration of a saturated
+      solution of either potassium chloride or magnesium sulfate, or a second shot
+  - step: If using a powder-charged captive bolt, clean and cool the gun via rotation between users.
+    quote: If a powder-charged PCB is to be used, cleaning and cooling of guns via rotation between users
+      is necessary.
+  checks:
+  - check: Confirm that death has occurred, as death is not assured with the use of PCB alone.
+    quote: death is not assured with the use of PCB alone.
+  - check: After the shot, check for absence of consciousness, respiration, and corneal reflexes.
+    quote: none of the animals exhibited evidence of consciousness, respiration, or corneal reflexes during
+      the postshot period.
+  attentive_points:
+  - point: Use a restrainer that comfortably positions the animal for safe and efficient stunning.
+    quote: The advantage of the restrainer is that it comfortably positions the animal for safe and efficient
+      stunning with the captive bolt.
+  - point: Handle animals carefully, as animal handling is critical in depopulation.
+    quote: Animal handling is just as critical in a packing plant as it is on a farm, where it may be
+      necessary to euthanize animals as quickly and efficiently as possible to control the spread of a
+      highly contagious disease.
+  stakes: high
+  reviewed_by: CB
+- card_id: avmad-poultry-n2-whg
+  procedure: Depopulation of poultry flocks using nitrogen whole-house gassing
+  species: poultry
+  domain: poultry_production
+  sector: layer
+  method: gas
+  scenarios:
+    depopulation:
+      scenario: Depopulation of poultry flocks in their housing without handling.
+      quote: Whole-house gassing (WHG) allows birds to be killed in their own living space without the
+        stress of handling.
+  steps:
+  - step: Seal the house well enough to hold adequate gas concentrations throughout the birds' living
+      space.
+    quote: The house must be sealed well enough to hold adequate gas concentrations throughout the birds’
+      living space.
+  - step: Vent the houses sufficiently above the birds to allow displaced air to be forced out.
+    quote: The houses should be vented sufficiently above the birds to allow displaced air to be forced
+      out.
+  - step: Use a manifold to provide proper gas distribution through the facility.
+    quote: Even and diffuse distribution of gas within a facility is critical; a manifold is required
+      to provide proper gas distribution through the facility.
+  - step: Inject liquid N2 at a rate and pressure that allows vaporization to gaseous N2, without creating
+      standing pools of LIN.
+    quote: The LIN should be injected at a rate and pressure that allows vaporization to gaseous N2 ,
+      without creating standing pools of LIN.
+  - step: Maintain personnel accountability to ensure no personnel are exposed during gassing, dwell time,
+      or venting phases.
+    quote: Personnel accountability must always be maintained to ensure that no personnel are exposed
+      during gassing, dwell time, or venting phases.
+  - step: Ensure at least 2 individuals with personal safety monitors.
+    quote: There should be at least 2 individuals with personal safety monitors.
+  checks:
+  - check: Confirm that residual O2 is below 5% to ensure hypoxic conditions.
+    quote: For depopulation, inert gases are used to displace air so that the residual O2 in the atmosphere
+      is too low to support life (ie, < 5%).
+  - check: Observe that broiler chickens begin to lose consciousness when O2 levels reach approximately
+      6% to 7.5% and movement stops as the O2 level continues to decline.
+    quote: Initial field trials have shown that broiler chickens begin to lose consciousness when O2 levels
+      reach approximately 6% to 7.5% and movement stops as the O2 level continues to decline
+  - check: Confirm death by physical examination.
+    quote: With all methods, death should be confirmed by physical examination ensured by adjunctive method
+      or confirmation obviated by validation of protocols and processes
+  attentive_points:
+  - point: Consider that machinery may produce noise and can cause stress and piling.
+    quote: Consideration should be given to the fact that machinery may produce noise and can cause stress
+      and piling.
+  - point: Balance rapid induction of unconsciousness with considerations such as whether higher flow
+      rates and pressures result in greater noise and movement of birds.
+    quote: Rapid induction of unconsciousness should be balanced with other considerations such as whether
+      the higher flow rates and pressures result in greater noise and movement of birds.
+  stakes: high
+  reviewed_by: CB
+- card_id: avmad-poultry-co2-whg
+  procedure: Depopulation of poultry flocks using carbon dioxide whole-house gassing
+  species: poultry
+  domain: poultry_production
+  sector: layer
+  method: gas
+  scenarios:
+    depopulation:
+      scenario: Depopulation of poultry flocks by sealing the building and injecting CO2.
+      quote: In CO2 WHG, the building is sealed just prior to application and CO2 injected into the building
+        until the concentration at bird level is ≥ 40%.
+  steps:
+  - step: Seal the building just prior to application and inject CO2 until the concentration at bird level
+      is ≥ 40%.
+    quote: In CO2 WHG, the building is sealed just prior to application and CO2 injected into the building
+      until the concentration at bird level is ≥ 40%.
+  - step: Seal ventilation fans from the outside with polyethylene sheeting cut to size and held onto
+      fan housing by rubber pallet bands.
+    quote: The barn is prepared by sealing the ventilation fans from the outside with polyethylene sheeting
+      cut to size and held onto fan housing by rubber pallet bands.
+  - step: Seal doorways with poly sheeting, fiberglass insulation, and foam sealer.
+    quote: Doorways are sealed with poly sheeting, fiberglass insulation, and foam sealer.
+  - step: Maintain a limited subset of ventilation fans until 10 minutes prior to gas administration,
+      then seal the remaining fans.
+    quote: Barn ventilation is maintained with a limited subset of ventilation fans until 10 minutes prior
+      to gas administration, at which time the remaining fans are sealed.
+  - step: Place diffusion manifolds at opposite ends of the layer house, approximately 50 feet into the
+      caged area, to avoid possible water lines freezing at the entry areas.
+    quote: Diffusion manifolds are placed at opposite ends of the layer house, approximately 50 feet into
+      the caged area, to avoid possible water lines freezing at the entry areas.
+  - step: Place foam insulation shielding panels between the diffusion manifolds and birds to prevent
+      cold gases from being blown directly onto the birds.
+    quote: Foam insulation shielding panels are placed between the diffusion manifolds and birds to prevent
+      cold gases from being blown directly onto the birds.
+  checks:
+  - check: Monitor carbon dioxide concentrations at both ends of the barn at the low and high bird levels,
+      in the entry room area, and at the manure pit level.
+    quote: Carbon dioxide concentrations are monitored at both ends of the barn at the low and high bird
+      levels, in the entry room area of the barn, and at the manure pit level.
+  - check: Confirm that all birds are dead following CO2 administration.
+    quote: All birds in the test barn were dead following CO2 administration.
+  - check: Observe that birds are lying on their sides for the most part, evenly distributed across the
+      bottom of their cages.
+    quote: Birds were observed to be lying on their sides for the most part, evenly distributed across
+      the bottom of their cages.
+  - check: Observe that very few birds are on their backs, as would be expected with premortem convulsions
+      or struggling.
+    quote: Very few birds were observed on their backs, as would be expected with premortem convulsions
+      or struggling.
+  attentive_points:
+  - point: Use a smooth, gradual increase in CO2 to reduce bird reactions prior to loss of posture.
+    quote: Practical experience in commercial slaughter facilities indicates that a smooth, gradual increase
+      in CO2 from 0% to > 50% to 55% reduces bird reactions prior to loss of righting reflex or loss of
+      posture (LOP); chickens require a more gradual increase in CO2 concentration over time than turkeys.
+  stakes: high
+  reviewed_by: CB
+- card_id: avmad-poultry-n2-foam
+  procedure: Depopulation of poultry flocks using high-expansion N2-filled foam
+  species: poultry
+  domain: poultry_production
+  sector: layer
+  method: foam
+  scenarios:
+    depopulation:
+      scenario: Depopulation of poultry flocks using high-expansion N2-filled foam.
+      quote: High-expansion foam works as a vehicle for inert gas delivery, providing a rapid and highly
+        effective method for depopulation.
+  steps:
+  - step: Generate high-expansion foam using foam generators that inject pressurized gas into the foam
+      solution as it is sprayed through multiple mesh layers.
+    quote: In whole-house foaming, high-expansion foam generators inject pressurized gas into the foam
+      solution as it is sprayed through multiple mesh layers.
+  - step: Place generator stations at the 4 corners of the barn.
+    quote: For normal poultry barn applications, generator stations are placed at the 4 corners of the
+      barn.
+  - step: Fully submerge birds in foam with at least a 1-meter buffer of foam above their heads.
+    quote: The animals must be fully submerged in foam with at least a 1-meter buffer of foam above their
+      heads, so that when convulsive activity (eg, wing flapping) starts and the bubbles break, the animals
+      remain submerged.
+  - step: Use foam with a higher expansion ratio (>200) to improve effectiveness, efficiency, and humaneness.
+    quote: Utilization of foam with a higher expansion ratio (> 200 and beyond) improves the effectiveness,
+      efficiency, and humaneness of the depopulation process.
+  checks:
+  - check: Confirm that birds lose consciousness within the expected times.
+    quote: In field trials, mean times to unequivocal LOC (as measured by isoelectric EEG) were slightly
+      longer (92 seconds from the onset of foaming for broiler chickens killed with high-expansion N2-filled
+      foam, 102 seconds with high-expansion CO2-filled foam, and 94 seconds for ducks and 96 seconds for
+      turkeys killed with high-expansion CO2-filled foam).
+  - check: Observe loss of posture within expected times.
+    quote: With the use of commercially available containers, roosters lose posture between 43 and 70
+      seconds, hens between 40 and 70 seconds, and broiler chickens between 20 and 37 seconds.
+  - check: Confirm that death occurs rapidly after submersion.
+    quote: Time to death is rapid once birds are submerged in high-expansion gas-filled foam.
+  attentive_points:
+  - point: Foam alone is likely not aversive to poultry.
+    quote: Immersion in airfilled, high-expansion foam has only minor effects on the behavior and physiology
+      of poultry, demonstrating that foam alone is likely not aversive.
+  stakes: high
+  reviewed_by: CB
+- card_id: avmad-poultry-vsd-plus
+  procedure: Depopulation of poultry flocks using ventilation shutdown plus heat and humidity
+  species: poultry
+  domain: poultry_production
+  sector: layer
+  method: ventilation_shutdown
+  scenarios:
+    depopulation:
+      scenario: Depopulation of poultry flocks by ventilation shutdown plus heat and humidity.
+      quote: The use of ventilation shutdown plus heat and humidity (VSD plus) depopulation requires the
+        shutting down of the ventilation and sealing of the house.
+  steps:
+  - step: Shut down ventilation and seal the house.
+    quote: The use of ventilation shutdown plus heat and humidity (VSD plus) depopulation requires the
+      shutting down of the ventilation and sealing of the house.
+  - step: Add heat and/or humidity sources to accelerate and amplify the ambient building temperature.
+    quote: Ventilation shutdown plus heat and humidity is defined as the addition of heat and/or humidity
+      sources to accelerate and amplify the ambient building temperature to cause death by hyperthermia.
+  - step: Maintain house temperature between 120 and 128 °F at bird level for rapid onset of hyperthermia.
+    quote: Research has shown that the house temperature needs to be between 120 and 128 °F at bird level
+      for rapid onset of hyperthermia.
+  - step: Maintain this temperature above core body temperature for a minimum of 3 hours.
+    quote: Maintaining this temperature above core body temperature for a minimum of 3 hours depends on
+      seasonal conditions sufficient for death to occur.
+  - step: Prior to beginning, calculate the heat requirements to reach 128 °F within 15 minutes.
+    quote: Prior to beginning, calculate the heat requirements (number of heaters needed given their BTU
+      output) to reach 128 °F within 15 minutes, given the volume and characteristics of the barn, capacity
+      of barn heating equipment, potential air leakage, air changes per hour, initial barn temperature,
+      and r values of the roof and walls.
+  - step: Account for expected weather conditions and adjustments.
+    quote: Account for expected weather conditions (including temperature, humidity, and any other factors
+      that could affect the process) and adjustments that will be necessary if the outdoor conditions
+      change.
+  checks:
+  - check: Confirm that birds die within the expected time range.
+    quote: Time to death with the use of VSD plus can be prolonged, is variable across studies, and depends
+      on species and temperature and humidity conditions ranging from 53 minutes for individual laying
+      hens killed in chambers in controlled laboratory trials96 to over 300 minutes for turkeys under
+      simulated field conditions.
+  - check: Confirm that birds are unconscious for a significant portion of the time.
+    quote: In some studies, the hyperthermic hen’s EEG indicated that they spent 56% of the time in an
+      unconscious state, but others show a lower proportion of the total time to death in an unconscious
+      state (35%).
+  attentive_points:
+  - point: The hyperthermic method may have a lowered stress impact than CO2.
+    quote: The physiological stress indicators of corticosterone and heat shock protein 70 indicate that
+      the hyperthermic method of depopulation may have a lowered stress impact than hens depopulated with
+      CO2 .
+  stakes: high
+  reviewed_by: CB
+- card_id: avmad-shgt-gunshot
+  procedure: Depopulation of sheep and goats by gunshot
+  species: sheep and goats
+  domain: small_ruminant_production
+  sector: sheep_goat
+  method: gunshot
+  scenarios:
+    depopulation:
+      scenario: Depopulation of a flock of sheep or goats in an emergency situation.
+      quote: Methods for depopulation are used when the rapid destruction of a population of small ruminant
+        species must occur in response to urgent circumstances.
+  steps:
+  - step: 'Use recommended firearms: .22 long rifle, .38 Special, .357 Magnum, 9-mm handguns, or shotguns.'
+    quote: Firearms recommended for killing of adult small ruminants include the .22 long rifle; .38 Special,
+      .357 Magnum, and 9-mm or equivalent handguns; and shotguns.
+  - step: For large-horned adult rams, use shotguns or higher-caliber firearms with solid-point bullets.
+    quote: Shotguns or higher-caliber firearms loaded with solidpoint bullets are preferred in these situations.
+  - step: 'Aim at the optimal site: intersection of lines from lateral canthus of one eye to middle of
+      base of opposite ear.'
+    quote: The optimal site is on the intersection of 2 lines, each of which is drawn from the lateral
+      canthus of one eye to the middle of the base of the opposite ear
+  - step: Hold the muzzle within 2 to 3 feet (1 m) of the target, not flush with skull.
+    quote: the muzzle of the gun should be aimed in the desired direction and held within 2 to 3 feet
+      (1 m) of the target.
+  - step: For heavily horned sheep and goats, use frontal shot aiming at foramen magnum.
+    quote: Frontal shots, aiming at the foramen magnum, should be reserved for use only with gunshot and
+      provide an alternate approach for heavily horned sheep and goats in which the top of the skull may
+      be too difficult to access because of the horns.
+  checks:
+  - check: Determine that death has occurred before disposal of remains.
+    quote: With all methods, determination that death has occurred must be made before disposal of the
+      remains
+  attentive_points:
+  - point: Consider the welfare of small ruminants when selecting methods, using the most humane method
+      possible.
+    quote: the welfare of small ruminant species must be considered when methods are selected, such that
+      the most humane method of depopulation is used whenever possible.
+  stakes: high
+  reviewed_by: CB
+- card_id: avmad-shgt-nonpenetrating-captive-bolt
+  procedure: Depopulation of sheep and goats by nonpenetrating captive bolt
+  species: sheep and goats
+  domain: small_ruminant_production
+  sector: sheep_goat
+  method: captive_bolt_nonpenetrating
+  scenarios:
+    depopulation:
+      scenario: Depopulation of a flock of sheep or goats in an emergency situation.
+      quote: Methods for depopulation are used when the rapid destruction of a population of small ruminant
+        species must occur in response to urgent circumstances.
+  steps:
+  - step: 'Place the NPCB at the optimal site: intersection of lines from lateral canthus of one eye to
+      middle of base of opposite ear.'
+    quote: The optimal site is on the intersection of 2 lines, each of which is drawn from the lateral
+      canthus of one eye to the middle of the base of the opposite ear
+  - step: For neonatal lambs and kids, place the muzzle on the midline behind the poll (between the ears)
+      with chin tucked into neck.
+    quote: The preferred shooting position for neonatal lambs and kids is to place the muzzle of the NPCB
+      on the midline behind the poll (ie, between the ears), with the chin tucked into the neck
+  - step: Use controlled blunt force trauma to cause immediate unconsciousness.
+    quote: Controlled blunt force trauma with the use of an NPCB applies to a consistent degree of force
+      and has been determined to cause immediate unconsciousness.
+  - step: Avoid frontal shots due to sinus cavity.
+    quote: The large and variable sinus cavity of sheep and goats makes frontal shots with a captive bolt
+      more inconsistent.
+  checks:
+  - check: Immediate loss of consciousness lasting until death by exsanguination or another adjunctive
+      method.
+    quote: Effective application of the captive bolt in small ruminants is indicated by immediate loss
+      of consciousness lasting until death by exsanguination or another adjunctive method.
+  attentive_points:
+  - point: Consider the welfare of small ruminants when selecting methods, using the most humane method
+      possible.
+    quote: the welfare of small ruminant species must be considered when methods are selected, such that
+      the most humane method of depopulation is used whenever possible.
+  stakes: high
+  reviewed_by: CB
+- card_id: avmad-pig-co2
+  procedure: Depopulation of swine using carbon dioxide gas in an enclosed chamber.
+  species: swine
+  domain: swine_production
+  sector: finishing
+  method: gas
+  scenarios:
+    depopulation:
+      scenario: Depopulation of a swine herd during an emergency.
+      quote: Methods for depopulation are used when the rapid destruction of a population of swine must
+        occur in response to urgent circumstances.
+  steps:
+  - step: Use carbon dioxide for depopulation provided criteria for numbers and size of swine are met.
+    quote: Carbon dioxide (CO2 ) is a practical means for depopulation provided that certain criteria
+      are met to address the numbers and size of swine and overall throughput.
+  - step: Construct chambers suitable to accommodate the size and number of swine.
+    quote: Construction of chambers suitable to accommodate the size and number of swine will need to
+      occur to accomplish depopulation by CO2 inhalation for groups of swine.
+  - step: Ensure proper construction of the chambers for worker safety, adequate footing, and lethal CO2
+      concentration.
+    quote: Proper construction of the chambers is important to ensure safety of the workers, adequate
+      footing for the swine, and achievement of a lethal CO2 concentration.
+  - step: Fill the container at the recommended rate using correct equipment and sufficient supplies.
+    quote: Filling of the container at the recommended rate is possible with the correct equipment and
+      sufficient supplies
+  - step: Confirm death before disposal.
+    quote: With all methods, determination that death has occurred must be made before disposal of the
+      remains
+  checks:
+  - check: Confirm death by examination or ensure by adjunctive methods.
+    quote: Death should be confirmed by examination or ensured by adjunctive methods or confirmation obviated
+      by validation of protocols and processes.
+  - check: Ensure that all swine are dead within the designated dwell time.
+    quote: all swine were dead within a 15-minute designated dwell time
+  attentive_points:
+  - point: Ensure rapid loss of consciousness and death to minimize distress.
+    quote: rapid loss of consciousness and death after a relatively short dwell time
+  stakes: high
+  reviewed_by: CB
+- card_id: avmad-pig-water-foam
+  procedure: Depopulation of swine using water-based foam that occludes the airway.
+  species: swine
+  domain: swine_production
+  sector: finishing
+  method: foam
+  scenarios:
+    depopulation:
+      scenario: Depopulation of a swine herd during an emergency.
+      quote: Methods for depopulation are used when the rapid destruction of a population of swine must
+        occur in response to urgent circumstances.
+  steps:
+  - step: Mix foam concentrate and water according to manufacturer directions.
+    quote: Foam is created by mixing foam concentrate and water according to manufacturer directions.
+  - step: Place animals in a pen or container.
+    quote: Animals are placed in a pen or container in which foam will be applied.
+  - step: Apply foam in a rapid manner to cover the animals as quickly as possible.
+    quote: Animals should be loaded into a pen or container and foam applied in a rapid manner to cover
+      the animals as quickly as possible.
+  - step: Aim foam at the container wall and allow it to rise from the floor.
+    quote: Aiming foam at the container wall and allowing the foam to rise from the floor minimizes negative
+      animal reactions.
+  - step: Fill the container with foam to at least 1.75 times the height of the animals.
+    quote: Filling the container with foam to at least 1.75 times the height of the animals
+  - step: Maintain a minimum dwell time of 7.5 minutes.
+    quote: a minimum dwell time of 7.5 minutes is recommended
+  - step: Keep animals under the foam until all audible sounds and pig movements have ceased.
+    quote: The animals must remain under the foam until all audible sounds and pig movements have ceased.
+  checks:
+  - check: Confirm death once animal remains are accessible.
+    quote: Once animal remains are accessible, death is confirmed
+  - check: Check for cessation of physical activity and heart rate.
+    quote: cessation of physical activity and heart rate
+  attentive_points:
+  - point: Minimize aversive responses by covering animals quickly.
+    quote: This fill time has been shown to minimize aversive responses
+  stakes: high
+  reviewed_by: CB
+- card_id: avmad-pig-n2-foam
+  procedure: Depopulation of swine using high-expansion nitrogen-filled foam that causes anoxia.
+  species: swine
+  domain: swine_production
+  sector: finishing
+  method: foam
+  scenarios:
+    depopulation:
+      scenario: Depopulation of a swine herd during an emergency.
+      quote: Methods for depopulation are used when the rapid destruction of a population of swine must
+        occur in response to urgent circumstances.
+  steps:
+  - step: Generate foam by passing foam concentrate and water through a foam screen.
+    quote: Foam is generated by passing foam concentrate and water through a foam screen.
+  - step: Place animals in a pen or container.
+    quote: Animals are placed in a pen or container to which foam will be applied.
+  - step: Apply foam in a rapid manner to cover the animals as quickly as possible.
+    quote: Foam is applied in a rapid manner to cover the animals as quickly as possible
+  - step: Keep animals under the foam until all pig movements and audible sounds have ceased.
+    quote: the animals must remain under the foam until all pig movements and audible sounds have ceased
+  - step: Ensure exposure time greater than 7 minutes.
+    quote: exposure times > 7 minutes are used
+  - step: Ensure foam completely covers the animals’ heads.
+    quote: High-expansion N2 foams must completely cover the animals’ heads to be effective.
+  checks:
+  - check: Confirm death once the foam dissipates.
+    quote: Once the foam dissipates, death is confirmed
+  - check: Check for cessation of movement.
+    quote: cessation of movement
+  attentive_points:
+  - point: Be aware that N2-filled foam may be mildly aversive to swine.
+    quote: Nitrogen-containing high-expansion foams appear to be mildly aversive to neonatal and adult
+      swine.
+  stakes: high
+  reviewed_by: CB
+- card_id: avmad-pig-vsd-plus
+  procedure: Depopulation of swine using ventilation shutdown plus heat and humidity.
+  species: swine
+  domain: swine_production
+  sector: finishing
+  method: ventilation_shutdown
+  scenarios:
+    depopulation:
+      scenario: Depopulation of a swine herd during an emergency.
+      quote: Methods for depopulation are used when the rapid destruction of a population of swine must
+        occur in response to urgent circumstances.
+  steps:
+  - step: Retrofit barns with heat and steam generators and seal them airtight.
+    quote: Barns were outfitted with heat and steam generators, and ceiling inlets, wall seams, air inlets,
+      and fans were completely sealed airtight.
+  - step: Fill underlying manure pits to ensure slats do not give way.
+    quote: The underlying manure pits were filled in to ensure that slats would not give way under the
+      weight of front-end loaders.
+  - step: Transport swine to the site.
+    quote: Swine were transported to the site for depopulation.
+  - step: Heat the barn until mean temperature reaches 54 °C (130 °F).
+    quote: mean barn temperature reached 54 °C (130 °F)
+  - step: Add steam at time 0 and maintain humidity above 90%.
+    quote: Steam was added at time 0, and humidity was maintained at > 90%.
+  checks:
+  - check: Monitor until no sounds or motion are observed.
+    quote: no sounds could be heard within the barn or no motion was seen on remote cameras
+  - check: Confirm death before disposal.
+    quote: With all methods, determination that death has occurred must be made before disposal of the
+      remains
+  attentive_points:
+  - point: Start steam immediately to potentially speed loss of consciousness.
+    quote: It was also suggested that time to loss of consciousness may be faster if steam is started
+      immediately instead of waiting until the desired temperature was reached.
+  stakes: high
+  reviewed_by: CB

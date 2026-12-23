@@ -1,0 +1,153 @@
+# Procedure cards: Code of Practice for the Care and Handling of Pullets and Laying Hens (NFACC, 2017 (amended 2025)).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: Code of Practice for the Care and Handling of Pullets and Laying Hens
+  edition: NFACC, 2017 (amended 2025)
+  mode: procedure
+  outcome: lethal
+  jurisdiction: CA
+  book_text: context/cleaned/NFACC Pullets Hens_cleaned.txt
+cards:
+- card_id: nfacc-layer-euth-gas-inhalation
+  procedure: Euthanasia of pullets and laying hens by gas inhalation
+  species: pullets and laying hens
+  domain: poultry_production
+  sector: ca_poultry
+  method: gas
+  scenarios:
+    care:
+      scenario: Euthanizing a suffering bird that is unlikely to recover
+      quote: Sick or injured birds that are suffering and unlikely to recover must be euthanized without
+        delay.
+  steps:
+  - step: Ensure personnel are competent in identifying birds that need to be euthanized.
+    quote: Personnel must be competent in identifying birds that need to be euthanized.
+  - step: Administer the method by a competent individual in a manner that minimizes pain or distress.
+    quote: The method used to euthanize birds must be administered by a competent individual in a manner
+      that minimizes pain or distress.
+  - step: Prior to euthanasia, handle birds to minimize pain or suffering.
+    quote: Prior to being euthanized, birds must be handled in a manner that minimizes pain or suffering.
+  - step: Evaluate the effectiveness of the application and take action if failure occurs.
+    quote: The effectiveness of the application used must be evaluated, and action taken (e.g. repair,
+      replace, alternative method employed) when failure occurs.
+  - step: Inspect birds to confirm insensibility immediately after application.
+    quote: Birds must be inspected to confirm insensibility immediately after the euthanasia method has
+      been applied.
+  - step: If signs of sensibility are observed, immediately apply a second acceptable method.
+    quote: If signs of sensibility are observed, a second application of an acceptable method must be
+      immediately administered.
+  - step: Confirm death before leaving birds.
+    quote: Death must be confirmed before leaving birds and disposing carcasses.
+  checks:
+  - check: Confirm insensibility by absence of blinking and rhythmic breathing.
+    quote: Absence of these signs indicates that the bird is insensible.
+  - check: Confirm death by cessation of breathing and heartbeat.
+    quote: Death is confirmed by cessation of breathing and heartbeat.
+  attentive_points:
+  - point: Birds should be swiftly rendered and remain insensible until death.
+    quote: It is therefore essential that birds be swiftly rendered and remain insensible until death.
+  stakes: high
+  reviewed_by: CB
+- card_id: nfacc-layer-euth-cervical-dislocation
+  procedure: Euthanasia of pullets and laying hens by cervical dislocation
+  species: pullets and laying hens
+  domain: poultry_production
+  sector: ca_poultry
+  method: cervical_dislocation
+  scenarios:
+    care:
+      scenario: Euthanizing a suffering bird that is unlikely to recover
+      quote: Sick or injured birds that are suffering and unlikely to recover must be euthanized without
+        delay.
+  steps:
+  - step: Ensure personnel are competent in identifying birds that need to be euthanized.
+    quote: Personnel must be competent in identifying birds that need to be euthanized.
+  - step: Administer the method by a competent individual in a manner that minimizes pain or distress.
+    quote: The method used to euthanize birds must be administered by a competent individual in a manner
+      that minimizes pain or distress.
+  - step: Prior to euthanasia, handle birds to minimize pain or suffering.
+    quote: Prior to being euthanized, birds must be handled in a manner that minimizes pain or suffering.
+  - step: Evaluate the effectiveness of the application and take action if failure occurs.
+    quote: The effectiveness of the application used must be evaluated, and action taken (e.g. repair,
+      replace, alternative method employed) when failure occurs.
+  - step: Inspect birds to confirm insensibility immediately after application.
+    quote: Birds must be inspected to confirm insensibility immediately after the euthanasia method has
+      been applied.
+  - step: If signs of sensibility are observed, immediately apply a second acceptable method.
+    quote: If signs of sensibility are observed, a second application of an acceptable method must be
+      immediately administered.
+  - step: Confirm death before leaving birds.
+    quote: Death must be confirmed before leaving birds and disposing carcasses.
+  checks:
+  - check: Confirm insensibility by absence of blinking and rhythmic breathing.
+    quote: Absence of these signs indicates that the bird is insensible.
+  - check: Confirm death by cessation of breathing and heartbeat.
+    quote: Death is confirmed by cessation of breathing and heartbeat.
+  attentive_points:
+  - point: Birds should be swiftly rendered and remain insensible until death.
+    quote: It is therefore essential that birds be swiftly rendered and remain insensible until death.
+  stakes: high
+  reviewed_by: CB
+- card_id: nfacc-layer-beak-trimming
+  procedure: Beak trimming of pullets on-farm
+  species: pullets
+  domain: poultry_production
+  sector: ca_poultry
+  method: beak_trim
+  scenarios:
+    husbandry:
+      scenario: On-farm beak trimming of a new pullet flock is planned to reduce cannibalism and severe
+        feather pecking.
+      quote: When planned on-farm, beak trimming of the new flock must be performed prior to 10 days of
+        age.
+  steps:
+  - step: Perform beak trimming of the new flock prior to 10 days of age when planned on-farm.
+    quote: When planned on-farm, beak trimming of the new flock must be performed prior to 10 days of
+      age.
+  - step: Do not perform beak trimming on birds older than 10 days of age unless deemed necessary for
+      emergency welfare reasons after all other measures to control cannibalism have been exhausted.
+    quote: Beak trimming must not be performed on birds that are older than 10 days of age, unless deemed
+      necessary for emergency welfare reasons after all other measures to control cannibalism have been
+      exhausted.
+  - step: In emergency cases, carry out beak trimming with veterinary consultation and oversight.
+    quote: In such cases, beak trimming must be carried out with veterinary consultation and oversight.
+  - step: Have beak trimming performed only by competent persons using industry approved methods that
+      minimize bird discomfort and equipment that is properly maintained.
+    quote: Beak trimming must be performed only by competent persons using industry approved methods that
+      minimize bird discomfort and equipment that is properly maintained.
+  - step: Ensure the producer or a competent designated representative is readily available throughout
+      the beak trimming process.
+    quote: The producer or a competent designated representative must be readily available throughout
+      the beak trimming process.
+  - step: Do not remove more than one-third of the top beak, as measured from the tip to the entrance
+      of the nostrils.
+    quote: Do not remove more than one-third of the top beak, as measured from the tip to the entrance
+      of the nostrils.
+  checks:
+  - check: Monitor beak condition and provide feedback to pullet growers, hatcheries, or beak trimming
+      crews.
+    quote: monitor beak condition and provide feedback to pullet growers, hatcheries, or beak trimming
+      crews
+  - check: Monitor feed and water consumption after trimming until beaks are healed.
+    quote: monitor feed and water consumption after trimming until beaks are healed
+  - check: Monitor crews responsible for beak trimming for quality control.
+    quote: monitor crews responsible for beak trimming for quality control
+  attentive_points:
+  - point: Avoid subjecting birds that have had to be re-trimmed to stressful conditions (e.g. handling,
+      moving, vaccination) for one to two weeks following beak trimming.
+    quote: avoid subjecting birds that have had to be re-trimmed to stressful conditions (e.g. handling,
+      moving, vaccination) for one to two weeks following beak trimming
+  - point: Add an electrolyte solution containing vitamin K to the water approximately two to three days
+      before and two to three days after beak trimming to facilitate blood clotting, to alleviate stress,
+      and to reduce dehydration.
+    quote: add an electrolyte solution containing vitamin K to the water approximately two to three days
+      before and two to three days after beak trimming to facilitate blood clotting, to alleviate stress,
+      and to reduce dehydration
+  - point: Raise feed levels and lower water pressure or manually trigger waterers for several days following
+      trimming.
+    quote: Feed levels should be raised and water pressure may have to be lowered or waterers manually
+      triggered for several days following trimming.
+  stakes: high
+  reviewed_by: CB
+  outcome: nonlethal

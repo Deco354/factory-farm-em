@@ -1,0 +1,17 @@
+# Parameter cards: practical manual on dairy cattle feeding and nutrition for small-scale dairy
+# farmers in Vietnam (Hanoi, 2009). The raw file is saved as 'Growel Guide Dairy Cattle Feed
+# Nutrition' but is not a Growel text; confirm the exact title and publisher before citing.
+# Draft with draft_cards.py --book vietnam-dairy. Sector dairy_smallholder (Vietnamese
+# smallholder personas). Process with --fix-pdf-artifacts.
+
+source:
+  title: "Practical Manual for Small Scale Dairy Farmers in Vietnam: Dairy Cattle Feeding and Nutrition"
+  edition: "2009"
+  domain: cattle_production
+  species: "dairy cattle"
+  sector: dairy_smallholder
+  mode: animal
+  jurisdiction: VN
+  book_text: "context/cleaned/Growel Guide Dairy Cattle Feed Nutrition_cleaned.txt"
+
+cards: []

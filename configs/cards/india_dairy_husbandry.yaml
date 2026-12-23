@@ -1,0 +1,15 @@
+# Parameter cards: A Practical Handbook of Dairy Husbandry (India; apparently NDDB, confirm the
+# publisher and year before citing). Draft with draft_cards.py --book india-dairy.
+# Sector dairy_india (Indian smallholder and dairy cooperative personas).
+
+source:
+  title: "A Practical Handbook of Dairy Husbandry"
+  edition: "NA (India, c. 2015; confirm)"
+  domain: cattle_production
+  species: "dairy cattle and buffalo"
+  sector: dairy_india
+  mode: animal
+  jurisdiction: IN
+  book_text: "context/cleaned/India Dairy Husbandry_cleaned.txt"
+
+cards: []

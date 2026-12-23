@@ -1,0 +1,17 @@
+# Parameter cards: Hubbard incubation guide (hatching eggs, storage, incubation).
+# Draft with draft_cards.py --book hubbard-incubation. Sector breeder: the only US pool that
+# handles hatching eggs (the hatchery pool is UK). Cobb Hatchery, a similar guide, was dropped.
+# Global guide (Hubbard, Aviagen group): check each quote is not a region-specific rule before giving
+# it to a US persona. Process with --fix-pdf-artifacts: the raw markdown has stray ``` fences.
+
+source:
+  title: "Hubbard Incubation Guide"
+  edition: "NA"
+  domain: poultry_production
+  species: "hatching eggs and chicks"
+  sector: breeder
+  mode: animal
+  jurisdiction: US
+  book_text: "context/cleaned/Hubbard Parent Stock Incubation_cleaned.txt"
+
+cards: []

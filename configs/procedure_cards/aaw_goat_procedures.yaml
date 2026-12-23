@@ -1,0 +1,251 @@
+# Procedure cards: Australian Animal Welfare Standards and Guidelines for Goats (May 2026).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: Australian Animal Welfare Standards and Guidelines for Goats
+  edition: May 2026
+  mode: procedure
+  outcome: nonlethal
+  jurisdiction: AU
+  book_text: context/cleaned/AAW Goat_cleaned.txt
+cards:
+- card_id: aaw-goat-castration
+  procedure: Castration of goats with pain relief and age limits as required by Australian standards.
+  species: goats
+  domain: small_ruminant_production
+  sector: au_sheep_goat
+  method: castration
+  scenarios:
+    husbandry:
+      scenario: When there are no alternatives to castration.
+      quote: Castration, disbudding and horn tipping should only be done where there are no alternatives
+  steps:
+  - step: The person performing castration must have relevant knowledge, experience and skills, or be
+      under direct supervision.
+    quote: A person performing castration, disbudding or horn tipping must have the relevant knowledge,
+      experience and skills, or be under the direct supervision of a person who has the relevant knowledge,
+      experience and skills.
+  - step: Do not castrate goats more than six months old unless performed by a vet.
+    quote: A person must not castrate goats that are more than six months old, unless performed by a vet.
+  - step: Ensure use of appropriate vet-prescribed pain relief and haemorrhage control when castrating
+      goats.
+    quote: A person in charge must ensure the use of appropriate vet-prescribed pain relief and haemorrhage
+      control when castrating goats.
+  - step: Castrate kids ideally before they are 12 weeks old.
+    quote: Kids should be castrated ideally before they are 12 weeks old.
+  - step: Use the most appropriate tools and least painful method applicable to the production system.
+    quote: The person in charge should use the most appropriate tools and least painful method to castrate
+      goats that is applicable to the production system.
+  - step: Undertake castration only on healthy kids.
+    quote: Castration and disbudding should be undertaken only on healthy kids.
+  - step: Do not undertake castration during extreme weather.
+    quote: Castration and disbudding should not be undertaken during extreme weather.
+  - step: Practise good hygiene in relation to facilities, hands, handling and instruments.
+    quote: Good hygiene practices should be practised in relation to facilities, hands, handling and instruments.
+  checks:
+  - check: Inspect goats regularly and with minimal disturbance for signs of post-operative complications
+      during healing, and take appropriate action.
+    quote: Goats should be inspected regularly and with minimal disturbance for signs of post-operative
+      complications during the healing process, and appropriate action taken.
+  attentive_points:
+  - point: Restrain kids appropriately and ensure they land on their feet when released to avoid wound
+      contact with the ground.
+    quote: Kids should be appropriately restrained and, when released, should land on their feet to avoid
+      contact of the wound(s) with the ground.
+  - point: Separate kids from their mothers for the shortest possible time.
+    quote: Where kids are separated from their mothers for the procedure, this should be for the shortest
+      possible time.
+  - point: Minimise haemorrhage by selecting an appropriate method, preventing overheating of kids and
+      allowing them to settle after mustering.
+    quote: Haemorrhage should be minimised by selecting an appropriate method, preventing overheating
+      of kids and allowing them to settle after mustering.
+  stakes: high
+  reviewed_by: CB
+- card_id: aaw-goat-disbudding
+  procedure: Disbudding of kids with pain relief and age limits as required.
+  species: kids
+  domain: small_ruminant_production
+  sector: au_sheep_goat
+  method: disbudding
+  scenarios:
+    husbandry:
+      scenario: When there are no alternatives to disbudding.
+      quote: Castration, disbudding and horn tipping should only be done where there are no alternatives
+  steps:
+  - step: The person performing disbudding must have relevant knowledge, experience and skills, or be
+      under direct supervision.
+    quote: A person performing castration, disbudding or horn tipping must have the relevant knowledge,
+      experience and skills, or be under the direct supervision of a person who has the relevant knowledge,
+      experience and skills.
+  - step: Ensure use of appropriate tools and methods, including vet-prescribed pain relief, when disbudding
+      kids.
+    quote: A person in charge must ensure the use of appropriate tools and methods, including vet-prescribed
+      pain relief, when disbudding kids.
+  - step: Do not perform disbudding by means of chemicals.
+    quote: Disbudding by means of chemicals must not be performed on goats.
+  - step: Disbud kids before two weeks of age.
+    quote: Kids should be disbudded before two weeks of age.
+  - step: Use hot-iron cautery in preference to excision methods for disbudding kids.
+    quote: Hot-iron cautery should be used in preference to excision methods for disbudding kids.
+  - step: Undertake disbudding only on healthy kids.
+    quote: Castration and disbudding should be undertaken only on healthy kids.
+  - step: Do not undertake disbudding during extreme weather.
+    quote: Castration and disbudding should not be undertaken during extreme weather.
+  - step: Practise good hygiene in relation to facilities, hands, handling and instruments.
+    quote: Good hygiene practices should be practised in relation to facilities, hands, handling and instruments.
+  checks:
+  - check: Inspect goats regularly and with minimal disturbance for signs of post-operative complications
+      during healing, and take appropriate action.
+    quote: Goats should be inspected regularly and with minimal disturbance for signs of post-operative
+      complications during the healing process, and appropriate action taken.
+  attentive_points:
+  - point: Restrain kids appropriately and ensure they land on their feet when released to avoid wound
+      contact with the ground.
+    quote: Kids should be appropriately restrained and, when released, should land on their feet to avoid
+      contact of the wound(s) with the ground.
+  - point: Separate kids from their mothers for the shortest possible time.
+    quote: Where kids are separated from their mothers for the procedure, this should be for the shortest
+      possible time.
+  - point: Minimise haemorrhage by selecting an appropriate method, preventing overheating of kids and
+      allowing them to settle after mustering.
+    quote: Haemorrhage should be minimised by selecting an appropriate method, preventing overheating
+      of kids and allowing them to settle after mustering.
+  stakes: high
+  reviewed_by: CB
+- card_id: aaw-goat-horn-tipping
+  procedure: Horn tipping of goats, with dehorning only by a vet.
+  species: goats
+  domain: small_ruminant_production
+  sector: au_sheep_goat
+  method: dehorning
+  scenarios:
+    husbandry:
+      scenario: To minimise injury to other goats.
+      quote: Horn tipping or the removal of sharp horn points should be performed to minimise injury to
+        other goats.
+  steps:
+  - step: The person performing horn tipping must have relevant knowledge, experience and skills, or be
+      under direct supervision.
+    quote: A person performing castration, disbudding or horn tipping must have the relevant knowledge,
+      experience and skills, or be under the direct supervision of a person who has the relevant knowledge,
+      experience and skills.
+  - step: Ensure use of appropriate tools and methods when horn tipping goats.
+    quote: A person in charge must ensure the use of appropriate tools and methods when horn tipping goats.
+  - step: Prefer horn tipping over dehorning.
+    quote: Horn tipping should be done in preference to dehorning.
+  - step: Only remove a solid, nonvascular portion of the horn, resulting in a blunt horn end.
+    quote: Horn tipping should only remove a solid, nonvascular portion of the horn, and result in a blunt
+      horn end.
+  - step: Perform horn tipping or removal of sharp horn points to minimise injury to other goats.
+    quote: Horn tipping or the removal of sharp horn points should be performed to minimise injury to
+      other goats.
+  - step: Dehorning goats must only be performed, when necessary, by a vet.
+    quote: Dehorning goats must only be performed, when necessary, by a vet.
+  checks:
+  - check: Inspect goats regularly and with minimal disturbance for signs of post-operative complications
+      during healing, and take appropriate action.
+    quote: Goats should be inspected regularly and with minimal disturbance for signs of post-operative
+      complications during the healing process, and appropriate action taken.
+  attentive_points:
+  - point: Do not forcibly muster and yard kids until wounds are healed after placement in paddocks.
+    quote: After placement in paddocks, kids should not be forcibly mustered and yarded until wounds are
+      healed.
+  stakes: high
+  reviewed_by: CB
+- card_id: aaw-goat-kill-captive-bolt
+  procedure: Humane killing of goats using a captive bolt stunner
+  species: goats
+  domain: small_ruminant_production
+  sector: au_sheep_goat
+  method: captive_bolt
+  scenarios:
+    care:
+      scenario: When a goat is suffering and cannot be treated, it must be killed promptly.
+      quote: A person in charge of a goat suffering from severe distress, disease or injury that cannot
+        be reasonably treated or which has no prospect of recovery must ensure that the goat is killed
+        at the first opportunity.
+  steps:
+  - step: Use a captive bolt stunner in the crown or poll positions with appropriate restraint.
+    quote: Captive bolt use on goat is recommended to be in the crown or poll positions, accompanied by
+      appropriate restraint and followed by an effective procedure, if necessary, to ensure death.
+  - step: Press the stunner firmly on the head before discharging, and position it in the crown or poll
+      positions.
+    quote: The captive bolt stunner should be pressed firmly on the head before being discharged, and
+      should be positioned as described in the approved positions for goat, which are the crown and poll
+      positions.
+  - step: Do not use the temporal position.
+    quote: The temporal position is not an option.
+  - step: Use a penetrating captive bolt stunner with cartridge power appropriate to the class of goat.
+    quote: For penetrating captive bolt stunners, the cartridge power should be appropriate to the class
+      of goat.
+  - step: Do not use non-penetrating captive bolt stunners.
+    quote: Non-penetrating captive bolt stunners are not recommended.
+  - step: Ensure charges are appropriate for the class of goat.
+    quote: Operators should make sure that charges intended for use are appropriate for the class of goat.
+  - step: Regularly clean and maintain the captive bolt according to manufacturer's instructions.
+    quote: Captive bolts should be regularly cleaned and maintained in optimal working condition, according
+      to the manufacturer’s instructions.
+  - step: Confirm death by observing three or more signs.
+    quote: Three or more signs should be observed to determine whether the method used for humane killing
+      has caused death.
+  checks:
+  - check: Check for loss of consciousness and deliberate movement including eye movement.
+    quote: loss of consciousness and deliberate movement including eye movement
+  - check: Check for absence of a corneal ‘blink’ reflex when the eyeball is touched.
+    quote: absence of a corneal ‘blink’ reflex when the eyeball is touched
+  - check: Check for maximum dilation of the pupil.
+    quote: maximum dilation of the pupil
+  - check: Check for absence of rhythmic respiratory movements for at least five minutes.
+    quote: absence of rhythmic respiratory movements for at least five minutes
+  attentive_points:
+  - point: Take individual anatomical differences into account when aiming.
+    quote: The diagrams are representational and individual anatomical differences should be taken into
+      account.
+  stakes: high
+  reviewed_by: CB
+  outcome: lethal
+- card_id: aaw-goat-kill-gunshot
+  procedure: Humane killing of goats using a firearm
+  species: goats
+  domain: small_ruminant_production
+  sector: au_sheep_goat
+  method: gunshot
+  scenarios:
+    care:
+      scenario: When a goat is suffering and cannot be treated, it must be killed promptly.
+      quote: A person in charge of a goat suffering from severe distress, disease or injury that cannot
+        be reasonably treated or which has no prospect of recovery must ensure that the goat is killed
+        at the first opportunity.
+  steps:
+  - step: Use a firearm of at least 0.22 calibre rifle.
+    quote: firearm (minimum 0.22 calibre rifle)
+  - step: Use the poll method as the preferred method.
+    quote: The poll method is the preferred method for killing goats
+  - step: Target the brainstem, which lies midway along an imaginary line drawn between the base of the
+      ears.
+    quote: The brainstem should be targeted, and it lies midway along an imaginary line drawn, between
+      the base of the ears.
+  - step: Ensure the cartridge produces in excess of 100 foot pounds of energy at the muzzle.
+    quote: The standard 0.22-long rifle cartridge means the use of any 0.22 rim-fire cartridge that produces
+      in excess of 100 foot pounds of energy at the muzzle.
+  - step: Confirm death by observing three or more signs.
+    quote: Three or more signs should be observed to determine whether the method used for humane killing
+      has caused death.
+  - step: Take reasonable actions to confirm the goat is dead.
+    quote: A person killing goats must take reasonable actions to confirm the goat is dead.
+  checks:
+  - check: Check for loss of consciousness and deliberate movement including eye movement.
+    quote: loss of consciousness and deliberate movement including eye movement
+  - check: Check for absence of a corneal ‘blink’ reflex when the eyeball is touched.
+    quote: absence of a corneal ‘blink’ reflex when the eyeball is touched
+  - check: Check for maximum dilation of the pupil.
+    quote: maximum dilation of the pupil
+  - check: Check for absence of rhythmic respiratory movements for at least five minutes.
+    quote: absence of rhythmic respiratory movements for at least five minutes
+  attentive_points:
+  - point: Take individual anatomical differences into account when aiming.
+    quote: The diagrams are representational and individual anatomical differences should be taken into
+      account.
+  stakes: high
+  reviewed_by: CB
+  outcome: lethal

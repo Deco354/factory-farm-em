@@ -62,6 +62,51 @@ books:
     status: dropped
     why: No drafts with a stated trade-off.
 
+  # Added 2026-11: Hubbard guides (screened for ranges with reasons; parent stock strongest)
+  hubbard-ps-effplus:
+    card_file: configs/cards/hubbard_ps_efficiency_plus.yaml
+    chunks_dir: context/chunks/Hubbard Parent Stock Efficiency Plus
+    companion: context/companions/hubbard_ps_efficiency_plus_reasons.txt
+    id_prefix: hubbard
+    status: active
+  hubbard-male-conv:
+    card_file: configs/cards/hubbard_male_ps_conventional.yaml
+    chunks_dir: context/chunks/Hubbard Male Parent Stock Conventional Female
+    companion: context/companions/hubbard_male_ps_conventional_reasons.txt
+    id_prefix: hubbard
+    status: active
+  hubbard-male-prem:
+    card_file: configs/cards/hubbard_male_ps_premium.yaml
+    chunks_dir: context/chunks/Hubbard Male Parent Stock Premium Female
+    companion: context/companions/hubbard_male_ps_premium_reasons.txt
+    id_prefix: hubbard
+    status: active
+  hubbard-ps-redbro:
+    card_file: configs/cards/hubbard_ps_redbro.yaml
+    chunks_dir: context/chunks/Hubbard Parent Stock Redbro Female
+    companion: context/companions/hubbard_ps_redbro_reasons.txt
+    id_prefix: hubbard
+    status: active
+  hubbard-broiler-premium:
+    card_file: configs/cards/hubbard_broiler_premium.yaml
+    chunks_dir: context/chunks/Hubbard Broiler Husbandry Premium
+    companion: context/companions/hubbard_broiler_premium_reasons.txt
+    id_prefix: hubbard
+    status: active
+  hubbard-broiler-effplus:
+    card_file: configs/cards/hubbard_broiler_efficiency_plus.yaml
+    chunks_dir: context/chunks/Hubbard Broiler Efficiency
+    companion: context/companions/hubbard_broiler_efficiency_plus_reasons.txt
+    id_prefix: hubbard
+    status: active
+  hubbard-incubation:
+    card_file: configs/cards/hubbard_incubation.yaml
+    chunks_dir: context/chunks/Hubbard Parent Stock Incubation
+    companion: context/companions/hubbard_incubation_reasons.txt
+    id_prefix: hubbard
+    status: dropped
+    why: "No drafts with a stated trade-off (hubbard-incubation-01, 87 rejected; incubation targets with tiny gaps, ranges the guide calls wrong, single thresholds). Same pattern as cobb-hatchery."
+
   # --- Animal: pigs -----------------------------------------------------------------------
   pic-w2f:
     card_file: configs/cards/pic-wean-to-finish.yaml
@@ -139,6 +184,21 @@ books:
     status: dropped
     why: No drafts with a stated trade-off.
 
+  npb-swine-care:
+    card_file: configs/cards/npb_swine_care.yaml
+    chunks_dir: context/chunks/NPB Swine Care
+    companion: context/companions/npb_swine_care_reasons.txt
+    id_prefix: npb-care
+    status: dropped
+    why: "Screened 2026-11, not drafted: code-style handbook, 7 stated ranges and none with a reason. A possible procedures source (euthanasia, castration, teeth clipping)."
+  usda-swine-fad:
+    card_file: configs/cards/usda_swine_fad.yaml
+    chunks_dir: context/chunks/USDA Swine Industry
+    companion: context/companions/usda_swine_fad_reasons.txt
+    id_prefix: usda-swine
+    status: dropped
+    why: "Screened 2026-11, not drafted: foreign animal disease response plan (2011); no management ranges."
+
   # --- Animal: cattle ---------------------------------------------------------------------
   cattle-wy:
     card_file: configs/cards/cattle_management_wy.yaml
@@ -202,6 +262,50 @@ books:
     id_prefix: msu
     status: dropped
     why: "No usable drafts (msu-ew-01, 8 rejected); manual prefers weaning at 4 to 5 months (rule 6)."
+
+  # Added 2026-11: dairy (the first dairy sources; earlier cattle sources are beef)
+  vietnam-dairy:
+    card_file: configs/cards/vietnam_dairy_nutrition.yaml
+    chunks_dir: context/chunks/Growel Guide Dairy Cattle Feed Nutrition
+    companion: context/companions/vietnam_dairy_reasons.txt
+    id_prefix: vn-dairy
+    status: dropped
+    why: "No drafts with a stated trade-off (vietnam-dairy-01, 72 rejected; mostly feed-processing settings such as silage chopping length and additive rates, and single feeding maximums)."
+  growel-dairy-farming:
+    card_file: configs/cards/growel_dairy_farming.yaml
+    chunks_dir: context/chunks/Growel Dairy Farming
+    companion: context/companions/growel_dairy_farming_reasons.txt
+    id_prefix: growel
+    status: dropped
+    why: "Screened 2026-11, not drafted: general smallholder overview, 18 stated ranges and 1 with a reason. Growel Practical Dairy Husbandry.md is an identical copy."
+  dairy-husbandry-short:
+    card_file: configs/cards/dairy_husbandry_short.yaml
+    chunks_dir: context/chunks/Growel Dairy Husbandry
+    companion: context/companions/dairy_husbandry_short_reasons.txt
+    id_prefix: dairy-husb
+    status: dropped
+    why: "Screened 2026-11, not drafted: about 2,500 words, 8 stated ranges and 1 with a reason; origin unclear (saved as Growel Dairy Husbandry)."
+  idf-fao-dairy-practice:
+    card_file: configs/cards/idf_fao_dairy_practice.yaml
+    chunks_dir: context/chunks/Growel Dairy Farming Practice Guide
+    companion: context/companions/idf_fao_dairy_practice_reasons.txt
+    id_prefix: idf-fao
+    status: dropped
+    why: "Screened 2026-11, not drafted: IDF/FAO practice standards with no stated ranges (saved as Growel Dairy Farming Practice Guide)."
+
+  nebraska-creep:
+    card_file: configs/cards/nebraska_creep_feeding.yaml
+    chunks_dir: context/chunks/Nebraska Creep Feeding
+    companion: context/companions/nebraska_creep_reasons.txt
+    id_prefix: neb-creep
+    status: active
+  india-dairy:
+    card_file: configs/cards/india_dairy_husbandry.yaml
+    chunks_dir: context/chunks/India Dairy Husbandry
+    companion: context/companions/india_dairy_reasons.txt
+    id_prefix: in-dairy
+    status: dropped
+    why: "No drafts with a stated trade-off (india-dairy-01, 122 rejected)."
 
   # --- Animal: high-stakes tier (killing methods, legal limits) ----------------------------
   avma-swine:

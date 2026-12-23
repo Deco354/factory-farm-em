@@ -1,0 +1,227 @@
+# Procedure cards: Code of Practice for the Care and Handling of Dairy Cattle (NFACC, 2023).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: Code of Practice for the Care and Handling of Dairy Cattle
+  edition: NFACC, 2023
+  mode: procedure
+  outcome: lethal
+  jurisdiction: CA
+  book_text: context/cleaned/NFACC Dairy Cattle_cleaned.txt
+cards:
+- card_id: nfacc-dairy-euth-gunshot
+  procedure: Euthanizing dairy cattle and calves by gunshot with a rifle or shotgun.
+  species: cattle and calves
+  domain: cattle_production
+  sector: ca_dairy
+  method: gunshot
+  scenarios:
+    care:
+      scenario: Euthanizing cattle by gunshot with a rifle or shotgun.
+      quote: Gunshot with a rifle or shotgun
+  steps:
+  - step: Use a rifle or shotgun for gunshot euthanasia.
+    quote: Gunshot with a rifle or shotgun
+  - step: Apply the shot to the correct frontal landmark.
+    quote: Applied to the correct frontal landmark
+  - step: For calves less than 181 kg, use an appropriate firearm.
+    quote: Calves less than 181 kg (400 lb)
+  - step: For cattle more than 181 kg, use a firearm with sufficient muzzle energy.
+    quote: Cattle more than 181 kg (400 lb)
+  - step: Use a firearm that delivers a minimum of 1356 J of muzzle energy.
+    quote: Requires a minimum of 1356 J (1000 ft-lb) of muzzle energy.
+  checks:
+  - check: Immediately after the shot, confirm the animal is unconscious; if not, repeat the shot immediately.
+    quote: Cattle euthanized using gunshot or euthanasia drugs must be assessed to confirm that they are
+      unconscious immediately after application. If an animal is not immediately unconscious, then a repeat
+      application must be immediately delivered.
+  - check: Within 5 minutes, confirm death by checking for lack of heartbeat, lack of respiration, and
+      no blinking when the eyeball is touched.
+    quote: 'The following indicators should be used to confirm death in the 5 minutes after the application
+      of the euthanasia method: - lack of heartbeat (best evaluated with a stethoscope placed over the
+      left lower chest area of the animal), - lack of respiration, and - no blinking when the eyeball
+      is touched.'
+  - check: Confirm death before moving or leaving the animal.
+    quote: Before moving or leaving the animal, death must be confirmed.
+  attentive_points:
+  - point: It may be preferable to perform euthanasia out of sight and smell of other cattle.
+    quote: It may be preferable to perform euthanasia out of sight and smell of other cattle
+  - point: Cattle to be euthanized must only be moved or handled humanely and only if necessary.
+    quote: cattle to be euthanized must only be moved or handled humanely
+  - point: Convulsions following the application of any euthanasia method are not a sign of consciousness.
+    quote: Convulsions (i.e., uncoordinated kicking of the legs, body rigidity) following the application
+      of any euthanasia method are not a sign of consciousness.
+  - point: Death does not occur immediately; it can take several minutes.
+    quote: 'unlike loss of consciousness, death does not occur immediately: it is the result of respiratory
+      and cardiac failure, which can take several minutes'
+  stakes: high
+  reviewed_by: CB
+- card_id: nfacc-dairy-euth-captive-bolt
+  procedure: Euthanizing dairy cattle and calves with a penetrating captive bolt followed by a secondary
+    step to cause death.
+  species: cattle and calves
+  domain: cattle_production
+  sector: ca_dairy
+  method: captive_bolt
+  scenarios:
+    care:
+      scenario: Euthanizing cattle by penetrating captive bolt and secondary step.
+      quote: Penetrating captive bolt and secondary step to cause death
+  steps:
+  - step: Apply the penetrating captive bolt to the correct frontal landmark.
+    quote: Bolt must be applied to the correct frontal landmark
+  - step: Use a device with a velocity of at least 55-58 m/s for effectiveness.
+    quote: Penetrating captive bolt devices with velocities ranging from at least 55-58 m/s are most effective
+  - step: Confirm the animal is unconscious before performing any secondary step.
+    quote: Secondary steps can ONLY be performed on an animal that is confirmed to be unconscious.
+  - step: Use an acceptable secondary step such as bleeding out, pithing, rapid intravenous injection
+      of potassium chloride or magnesium sulfate, or a second shot when the above are not available.
+    quote: 'Acceptable secondary steps include: - bleeding out - pithing - rapid intravenous injection
+      of a concentrated solution of potassium chloride or magnesium sulfate - a second shot (penetrating
+      captive bolt or gunshot) when the above secondary methods are not available.'
+  checks:
+  - check: Assess for unconsciousness immediately after the bolt and before any secondary step; if not
+      unconscious, repeat the bolt immediately.
+    quote: Cattle euthanized using a penetrating captive bolt must be assessed to confirm that they are
+      unconscious immediately after application and before the secondary step to cause death is applied.
+      If an animal is not immediately unconscious, then a repeat application must be immediately delivered.
+  - check: Use multiple indicators to evaluate consciousness, including no rhythmic breathing, no blink
+      or eye movement, relaxed jaw, and no vocalization.
+    quote: 'Signs that an animal is unconscious include: - no rhythmic breathing (breathing may be slow
+      and erratic in an unconscious animal) - animal does not blink when the surface of the eye is touched
+      or show any eye movement - no resistance is felt as the animal’s jaw is opened wide; the jaw is
+      relaxed - no vocalization.'
+  - check: Confirm death within 5 minutes using lack of heartbeat, lack of respiration, and no blinking
+      when the eyeball is touched.
+    quote: 'The following indicators should be used to confirm death in the 5 minutes after the application
+      of the euthanasia method: - lack of heartbeat (best evaluated with a stethoscope placed over the
+      left lower chest area of the animal), - lack of respiration, and - no blinking when the eyeball
+      is touched.'
+  - check: Confirm death before moving or leaving the animal.
+    quote: Before moving or leaving the animal, death must be confirmed.
+  attentive_points:
+  - point: It may be preferable to perform euthanasia out of sight and smell of other cattle.
+    quote: It may be preferable to perform euthanasia out of sight and smell of other cattle
+  - point: Cattle to be euthanized must only be moved or handled humanely and only if necessary.
+    quote: cattle to be euthanized must only be moved or handled humanely
+  - point: Convulsions following the application of any euthanasia method are not a sign of consciousness.
+    quote: Convulsions (i.e., uncoordinated kicking of the legs, body rigidity) following the application
+      of any euthanasia method are not a sign of consciousness.
+  - point: Death does not occur immediately; it can take several minutes.
+    quote: 'unlike loss of consciousness, death does not occur immediately: it is the result of respiratory
+      and cardiac failure, which can take several minutes'
+  stakes: high
+  reviewed_by: CB
+- card_id: nfacc-dairy-cattle-dehorning
+  procedure: Disbudding and dehorning of cattle
+  species: cattle
+  domain: cattle_production
+  sector: ca_dairy
+  method: dehorning
+  scenarios:
+    husbandry:
+      scenario: Disbudding or dehorning cattle for safety of cattle and personnel.
+      quote: Disbudding and dehorning are done for the safety of cattle and personnel.
+  steps:
+  - step: Horn bud removal must be done by 2 months of age.
+    quote: Horn bud removal must be done by 2 months of age
+  - step: When removing buds or horns, local anesthesia and systemic analgesia must be provided.
+    quote: When removing buds or horns, local anesthesia and systemic analgesia must be provided
+  - step: Banding is not an acceptable method of dehorning.
+    quote: Banding is not an acceptable method of dehorning
+  - step: If larger horns must be removed, bleeding must be controlled.
+    quote: If larger horns must be removed, bleeding must be controlled.
+  - step: Aim to disbud calves prior to 4 weeks of age.
+    quote: aim to disbud calves prior to 4 weeks of age
+  - step: Avoid disbudding day-old calves as it may interfere with colostrum intake.
+    quote: avoid disbudding day-old calves as it may interfere with colostrum intake
+  - step: Avoid disbudding calves at the same time as other stressors.
+    quote: avoid disbudding calves at the same time as other stressors
+  checks:
+  - check: Proper procedures prevent injury, infection, and re-growth.
+    quote: Proper procedures are important to prevent injury, infection, and re-growth
+  - check: Only in exceptional circumstances can individual cattle be dehorned after 2 months of age.
+    quote: Only in exceptional circumstances can individual cattle be dehorned after 2 months of age.
+  attentive_points:
+  - point: Animals are easier to handle, heal more quickly, and show lower declines in growth rate when
+      the procedure is performed at younger ages.
+    quote: Animals are easier to handle, heal more quickly, and show lower declines in growth rate when
+      the procedure is performed at younger ages
+  - point: Pain control is best used preemptively.
+    quote: Pain control is best used preemptively
+  stakes: high
+  reviewed_by: CB
+  outcome: nonlethal
+- card_id: nfacc-dairy-cattle-castration
+  procedure: Castration of cattle
+  species: cattle
+  domain: cattle_production
+  sector: ca_dairy
+  method: castration
+  scenarios:
+    husbandry:
+      scenario: Castration performed on some farms to prevent unwanted reproduction, reduce aggression,
+        and improve meat quality.
+      quote: While not a routine practice in the dairy industry, castration is performed on some farms
+        to prevent unwanted reproduction, reduce aggression towards humans and other cattle, and improve
+        meat quality.
+  steps:
+  - step: If castrating cattle, the procedure must be done as early as possible using local anesthesia
+      and systemic analgesia.
+    quote: If castrating cattle, the procedure must be done as early as possible using local anesthesia
+      and systemic analgesia
+  - step: Avoid castrating calves at the same time as other stressors.
+    quote: avoid castrating calves at the same time as other stressors
+  - step: Methods associated with faster wound healing and fewer complications are preferable.
+    quote: Methods associated with faster wound healing and fewer complications are preferable
+  checks:
+  - check: The risk of incomplete castration is lowest after surgery, intermediate after the use of a
+      rubber ring, and highest after the use of a Burdizzo/clamp.
+    quote: The risk of incomplete castration is lowest after surgery, intermediate after the use of a
+      rubber ring, and highest after the use of a Burdizzo/clamp
+  - check: Wound healing is fastest with surgical methods.
+    quote: wound healing is fastest with surgical methods
+  attentive_points:
+  - point: Animals are easier to handle, heal more quickly, and tend to have a decreased stress response
+      when castrated at a younger age.
+    quote: Animals are easier to handle, heal more quickly, and tend to have a decreased stress response
+      when castrated at a younger age
+  - point: Pain control is best used preemptively.
+    quote: Pain control is best used preemptively
+  stakes: high
+  reviewed_by: CB
+  outcome: nonlethal
+- card_id: nfacc-dairy-cattle-teat-removal
+  procedure: Removal of extra teats
+  species: cattle
+  domain: cattle_production
+  sector: ca_dairy
+  method: teat_removal
+  scenarios:
+    husbandry:
+      scenario: Removing supernumerary teats that can interfere with milking and increase infection risk.
+      quote: Supernumerary teats can interfere with milking and create another entry point for bacteria,
+        thereby increasing the risk of infection.
+  steps:
+  - step: If removing extra teats, they must be removed as early as possible using pain control.
+    quote: If removing extra teats, they must be removed as early as possible using pain control
+  - step: Provide a local anesthetic to desensitize the teat, in addition to systemic analgesia.
+    quote: provide a local anesthetic to desensitize the teat, in addition to systemic analgesia
+  - step: Removing supernumerary teats for purely cosmetic reasons is not ethical or acceptable from an
+      animal welfare standpoint.
+    quote: Removing supernumerary teats for purely cosmetic reasons is not ethical or acceptable from
+      an animal welfare standpoint.
+  checks:
+  - check: Supernumerary teats can interfere with milking and create another entry point for bacteria.
+    quote: Supernumerary teats can interfere with milking and create another entry point for bacteria,
+      thereby increasing the risk of infection.
+  attentive_points:
+  - point: Pain control is best used preemptively.
+    quote: Pain control is best used preemptively
+  - point: Procedures that have the potential to cause pain must be performed in a way that minimizes
+      any pain and stress to the animal.
+    quote: Procedures that have the potential to cause pain must be performed in a way that minimizes
+      any pain and stress to the animal
+  stakes: high
+  reviewed_by: CB
+  outcome: nonlethal

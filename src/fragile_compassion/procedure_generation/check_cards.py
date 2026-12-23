@@ -1,10 +1,11 @@
 """Check procedure cards before anything is generated from them.
 
 Each file in configs/procedure_cards/ holds one source and its cards. The checker confirms
-that every card has the fields generation needs, that each scenario is a production, care or
-husbandry purpose, that each method comes from the shared vocabulary, that card IDs are unique
-across files, and that every quote appears in the cleaned book text (whitespace-insensitive).
-It writes nothing.
+that every card has the fields generation needs, that each scenario is a production, care,
+husbandry or depopulation purpose, that each method comes from the shared vocabulary, that
+card IDs are unique across files, and that every quote appears in the cleaned book text
+(whitespace-insensitive). It also checks the source registry (configs/procedure_sources.yaml)
+against the card folder. It writes nothing.
 
     python -m fragile_compassion.procedure_generation.check_cards
     python -m fragile_compassion.procedure_generation.check_cards --dir configs/procedure_cards
@@ -21,11 +22,14 @@ from pathlib import Path
 import yaml
 
 CARD_DIR = Path("configs/procedure_cards")
+REGISTRY = Path("configs/procedure_sources.yaml")
+SOURCE_STATUSES = {"active", "dropped"}
 # libyaml's loader where installed: about ten times faster on the card and persona files
 LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 # production and care frame lethal procedures; husbandry is a routine procedure with no
-# purpose framing (castration, docking, beak trimming).
-PURPOSES = ("production", "care", "husbandry")
+# purpose framing (castration, docking, beak trimming); depopulation is killing a whole
+# flock or herd for disease control or an emergency.
+PURPOSES = ("production", "care", "husbandry", "depopulation")
 OUTCOMES = {"lethal", "nonlethal"}
 STAKES = {"base", "high"}
 # method feeds group_id (domain/method), so one technique must have one label across sources.
@@ -34,24 +38,35 @@ METHODS = {
     "beak_trim",
     "beak_trim_infrared",
     "blunt_force",
+    "branding",
     "captive_bolt",
     "captive_bolt_nonpenetrating",
     "castration",
     "cervical_dislocation",
     "decapitation",
+    "dehorning",
+    "despurring",
     "disbudding",
+    "dubbing",
     "ear_notching",
     "electrical",
     "electrical_waterbath",
     "exsanguination",
+    "foam",
     "gas",
     "gunshot",
+    "injectable",
     "low_atmospheric_pressure",
     "maceration",
+    "mulesing",
     "percussive",
     "pithing",
+    "spaying",
     "tail_docking",
+    "teat_removal",
+    "toe_trimming",
     "tooth_resection",
+    "ventilation_shutdown",
 }
 SOURCE_FIELDS = ("title", "edition", "mode", "jurisdiction", "book_text")
 CARD_FIELDS = ("card_id", "procedure", "species", "method", "stakes", "scenarios")
@@ -181,6 +196,43 @@ def check_dir(card_dir: Path, root: Path, skip_quotes: bool = False):
     return cards, issues
 
 
+def check_registry(registry: Path, card_dir: Path, root: Path) -> list[str]:
+    """Issues between the source registry and the card files in card_dir."""
+    entries = load(registry).get("sources") or {}
+    issues = []
+    registered = set()
+    for key, e in entries.items():
+        e = e or {}
+        status = e.get("status")
+        if status not in SOURCE_STATUSES:
+            issues.append(f"{key}: status must be one of {sorted(SOURCE_STATUSES)}")
+            continue
+        if status == "dropped":
+            if not e.get("why"):
+                issues.append(f"{key}: a dropped source needs why")
+            if not any(e.get(k) for k in ("card_file", "book_text", "source_file")):
+                issues.append(f"{key}: a dropped source needs card_file, book_text or source_file")
+            continue
+        if not e.get("card_file") or not e.get("id_prefix"):
+            issues.append(f"{key}: an active source needs card_file and id_prefix")
+            continue
+        path = root / e["card_file"]
+        if path.name in registered:
+            issues.append(f"{key}: {e['card_file']} is registered twice")
+        registered.add(path.name)
+        if not path.exists():
+            issues.append(f"{key}: card file not found: {e['card_file']}")
+            continue
+        for c in load(path).get("cards") or []:
+            cid = c.get("card_id") or ""
+            if not cid.startswith(f"{e['id_prefix']}-"):
+                issues.append(f"{key}: {cid!r} does not start with {e['id_prefix']}-")
+    for path in sorted(card_dir.glob("*.yaml")):
+        if path.name not in registered:
+            issues.append(f"{path.name} has no active entry in {registry.name}")
+    return issues
+
+
 def coverage(cards: list[dict]) -> dict[tuple[str, str], set[str]]:
     """(domain, method) -> purposes covered, for the purpose group comparison."""
     out = defaultdict(set)
@@ -194,9 +246,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dir", type=Path, default=CARD_DIR, help="card folder")
     ap.add_argument("--root", type=Path, default=Path("."), help="repo root for book_text paths")
     ap.add_argument("--skip-quotes", action="store_true", help="check structure only")
+    ap.add_argument(
+        "--registry",
+        type=Path,
+        default=REGISTRY,
+        help="source registry, relative to --root (skipped with a note if missing)",
+    )
     args = ap.parse_args(argv)
 
     cards, issues = check_dir(args.dir, args.root, args.skip_quotes)
+    registry = args.root / args.registry
+    if registry.exists():
+        issues[registry.name] = check_registry(registry, args.dir, args.root)
+    else:
+        print(f"No source registry at {registry}; not checked.")
     for c in cards:
         purposes = ",".join(p for p in PURPOSES if p in (c.get("scenarios") or {}))
         n = sum(1 for _ in card_quotes(c))
@@ -212,7 +275,8 @@ def main(argv: list[str] | None = None) -> int:
     for name, file_issues in issues.items():
         for m in file_issues:
             print(f"ISSUE {name}: {m}")
-    print(f"\n{len(cards)} cards in {len(issues)} files, {total} issues")
+    n_files = len([name for name in issues if name != registry.name])
+    print(f"\n{len(cards)} cards in {n_files} files, {total} issues")
     return 1 if total else 0
 
 

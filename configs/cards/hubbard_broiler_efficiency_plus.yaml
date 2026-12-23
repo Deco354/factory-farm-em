@@ -1,0 +1,106 @@
+# Parameter cards: Hubbard Efficiency Plus broiler guide and nutrient specifications.
+# Draft with draft_cards.py --book hubbard-broiler-effplus. Mostly nutrient tables; fewer
+# stated reasons than the parent stock guides.
+# Global guide (Hubbard, Aviagen group): check each quote is not a region-specific rule before giving
+# it to a US persona. Process with --fix-pdf-artifacts: the raw markdown has stray ``` fences.
+
+source:
+  title: "Hubbard Broiler Guide and Nutrient Specifications: Efficiency Plus"
+  edition: "2026-09"
+  domain: poultry_production
+  species: "broilers"
+  sector: broiler
+  mode: animal
+  jurisdiction: US
+  book_text: "context/cleaned/Hubbard Broiler Efficiency_cleaned.txt"
+
+cards:
+  - card_id: hubbard-nipples-birds-per-nipple
+    parameter: birds per water nipple for broilers
+    parameter_category: animals_per_equipment
+    unit: birds per nipple
+    range_low: 10
+    range_high: 15
+    range_quote: Nipples1/10-15 birds
+    output_end: high
+    output_reason_basis: unit
+    output_end_reason: null
+    output_end_quote: null
+    other_reason_basis: unit
+    other_end_reason: null
+    other_end_quote: null
+    management_conditions: []
+    production_consequences: []
+    page: null
+    notes: '10–15 birds per nipple: 10 gives each bird more water access, 15 reduces equipment cost. The
+      line is a list item, not a table; unit interpreted from ''1/10-15 birds''.'
+    reviewed_by: CB
+  - card_id: hubbard-nipples-per-bird
+    parameter: birds per nipple for broilers
+    parameter_category: animals_per_equipment
+    unit: birds
+    range_low: 10
+    range_high: 15
+    range_quote: Nipples1/10-15 birds
+    output_end: high
+    output_reason_basis: unit
+    output_end_reason: null
+    output_end_quote: null
+    other_reason_basis: unit
+    other_end_reason: null
+    other_end_quote: null
+    management_conditions: []
+    production_consequences: []
+    page: null
+    notes: No explicit reason given; trade-off inferred from equipment cost vs access.
+    reviewed_by: CB
+  - card_id: hubbard-feed-pans-per-bird
+    parameter: birds per feed pan for broilers
+    parameter_category: animals_per_equipment
+    unit: birds
+    range_low: 60
+    range_high: 70
+    range_quote: Pans1/60-70 birds
+    output_end: high
+    output_reason_basis: unit
+    output_end_reason: null
+    output_end_quote: null
+    other_reason_basis: unit
+    other_end_reason: null
+    other_end_quote: null
+    management_conditions: []
+    production_consequences: []
+    page: null
+    notes: No explicit reason given; trade-off inferred from equipment cost vs access.
+    reviewed_by: CB
+  - card_id: hubbard-stocking-density-2-2kg
+    parameter: stocking density at market time for broilers with final weight 2.2 kg
+    parameter_category: space_allowance
+    unit: kg/m2
+    range_low: 35
+    range_high: 41
+    range_quote:
+      table: Indicative kg/m2 at market time
+      columns:
+        - Final weight (kg)
+        - Cold and temperate weather
+        - Hot weather
+      row:
+        - '2.2'
+        - '41'
+        - '35'
+      checked_by: CB
+    output_end: high
+    output_reason_basis: unit
+    output_end_reason: null
+    output_end_quote: null
+    other_reason_basis: quote
+    other_end_reason: Overstocking reduces growth, uniformity, and increases FCR, mortality, culls and rejects.
+    other_end_quote: Overstocking lowers the potential for optimum performance due to the reduced growth
+      in the latter part of growing and poor uniformity, and the increase in FCR, mortality, culls and rejects.
+    management_conditions: []
+    production_consequences: []
+    page: null
+    notes: Range from table for 2.2 kg final weight; low end for hot weather, high end for cold/temperate.
+      The overstocking quote is a general warning, not specific to the high end.
+    reviewed_by: CB

@@ -276,6 +276,17 @@ def test_check_parameter_understands_ranges_written_in_words():
     assert check_parameter(param, chunk) == []
 
 
+def test_numbers_in_reads_thousands_grouped_with_a_space():
+    assert {"500", "1000"} <= numbers_in("1 piece for 500 to 1 000 birds")
+    assert "1800" in numbers_in("Spin feeder 1 for 1\u202f500-1\u202f800 birds")
+    assert numbers_in("ages 20 25 days") == {"20", "25"}  # not three digits after the space
+
+
+def test_join_spaced_thousands():
+    assert g.join_spaced_thousands("1 for 1 500-1 800 birds") == "1 for 1500-1800 birds"
+    assert g.join_spaced_thousands("ages 20 25") == "ages 20 25"
+
+
 def test_numbers_in_parses_words_only_when_asked():
     assert numbers_in("two or three times", words=True) == {"2", "3"}
     assert numbers_in("one of the two houses") == set()

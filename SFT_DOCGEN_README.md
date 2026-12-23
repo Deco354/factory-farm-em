@@ -154,7 +154,7 @@ domain). Each pool needs at least as many personas as the task plan has items (5
 |---|---|
 | poultry_production | `broiler`, `breeder`, `layer`, `hatchery` (UK; for the UK chick-killing code) |
 | swine_production | `finishing`, `sow` |
-| cattle_production | `cattle` |
+| cattle_production | `cattle` (beef), `dairy_smallholder` (Vietnam; dropped Vietnam dairy manual), `dairy_india` (Indian dairy handbook) |
 | crop_agronomy | `plains` (Kansas guide), `delta` (Arkansas corn and rice), `southeast` (Georgia soybean and cotton) |
 
 Match personas to the source's country and region. A US source should not draw UK hatchery
@@ -193,9 +193,12 @@ The result is `output/card-drafts/<run-id>/<book>_drafts.yaml`, which lists:
 - `rejected_by_drafter`: settings the model considered and why it skipped them. Skim this;
 - `duplicates_dropped`: what was skipped as already proposed.
 
-Other options: `--contains TEXT` drafts only chunks containing the text (repeatable);
+Other options: `--chunk NAME` drafts only that chunk file (repeatable); `--contains TEXT` drafts only chunks containing the text (repeatable);
 `--dry-run` prints one request without calling the API. Drafts never have `reviewed_by`, so
 nothing is generated from them directly.
+
+The animal drafter proposes at most three space or equipment cards per chunk (it was one until
+2026-11; candidates over the limit are listed under `rejected_by_drafter` as "crowding cap").
 
 Known weak spots:
 

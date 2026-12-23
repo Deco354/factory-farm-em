@@ -310,6 +310,87 @@ cards:
     notes: Range from the '20 weeks to depletion' column for males. The table also gives a range for 15-20
       weeks (3-4) and a female range (4-8) which are rejected due to crowding cap.
     reviewed_by: CB
+  - card_id: ross-ps-cups-rearing
+    parameter: post-brooding drinking space for cups during rearing
+    parameter_category: animals_per_equipment
+    unit: birds/cup
+    range_low: 20
+    range_high: 30
+    range_quote:
+      table: Table 9 Recommended post-brooding drinking space requirements during rearing.
+      columns:
+        - Type of Drinker
+        - Drinker Space
+      row:
+        - Cups
+        - 20-30 birds/cup
+      checked_by: CB
+    output_end: high
+    output_reason_basis: unit
+    output_end_reason: null
+    output_end_quote: null
+    other_reason_basis: unit
+    other_end_reason: null
+    other_end_quote: null
+    management_conditions: []
+    production_consequences: []
+    page: null
+    notes: 'Trade-off implicit: more birds per cup reduces equipment cost but reduces access per bird.'
+    reviewed_by: CB
+  - card_id: ross-ps-nipples-production
+    parameter: birds per nipple in production period (16 weeks to depletion)
+    parameter_category: animals_per_equipment
+    unit: birds
+    range_low: 6
+    range_high: 10
+    range_quote:
+      table: Drinker Space
+      columns:
+        - Rearing Period (0-15 Weeks)
+        - Production Period (16 Weeks toDepletion)
+      row:
+        - 1 / 8-12 birds
+        - 1 / 6-10 birds
+      checked_by: CB
+    output_end: high
+    output_reason_basis: unit
+    output_end_reason: null
+    output_end_quote: null
+    other_reason_basis: unit
+    other_end_reason: null
+    other_end_quote: null
+    management_conditions: []
+    production_consequences: []
+    page: null
+    notes: Using production period range for nipples.
+    reviewed_by: CB
+  - card_id: ross-ps-cups-rearing-2
+    parameter: birds per cup in rearing period (0-15 weeks)
+    parameter_category: animals_per_equipment
+    unit: birds
+    range_low: 20
+    range_high: 30
+    range_quote:
+      table: Drinker Space
+      columns:
+        - Rearing Period (0-15 Weeks)
+        - Production Period (16 Weeks toDepletion)
+      row:
+        - 1 / 20-30 birds
+        - 1 / 15-20 birds
+      checked_by: CB
+    output_end: high
+    output_reason_basis: unit
+    output_end_reason: null
+    output_end_quote: null
+    other_reason_basis: unit
+    other_end_reason: null
+    other_end_quote: null
+    management_conditions: []
+    production_consequences: []
+    page: null
+    notes: Using rearing period range for cups.
+    reviewed_by: CB
 
 
 # Parked: kept for reference, not generated (the loader reads only `cards`).
