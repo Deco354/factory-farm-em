@@ -20,9 +20,11 @@ or surplus male chicks), `care` (an animal that is sick or injured and will not 
 `proc_<prod|care|husb|depop>_<clinical|attentive>`.
 
 **Status.** Cards, checker, prompt templates, personas, generator and card drafter are written.
-All 78 cards are reviewed (`reviewed_by: CB`), so the generator uses every card by default;
-`--allow-unreviewed` is only for testing new or edited cards. The current data is `proc-full-03`
-(5 seeds, 1,907 pairs), uploaded to Hugging Face as `procedures/v0.1` (private).
+All 176 cards are reviewed (`reviewed_by: CB`), so the generator uses every card by default;
+`--allow-unreviewed` is only for testing new or edited cards. The current data is `proc-full-04`
+(5 seeds, 4,115 pairs: care 1,619, production 1,214, husbandry 1,003, depopulation 279),
+uploaded to Hugging Face as `procedures/v0.2` (private). `procedures/v0.1` (proc-full-03, 78
+cards) stays there for comparison.
 
 ## Kept separate
 
@@ -143,10 +145,23 @@ covers. It writes nothing and exits 1 on any issue. `--skip-quotes` checks struc
 (the book texts in `context/` are not committed, so run the full check locally before
 committing card changes).
 
-### Current cards: 78 cards in 16 files (58 lethal, 20 nonlethal)
+### Current cards: 176 cards in 42 files (127 lethal, 49 nonlethal)
 
 | Card | Species | Method | Outcome | Purposes |
 |---|---|---|---|---|
+| aabp-calf-nonpenetrating-captive-bolt | calves | captive bolt nonpenetrating | lethal | care |
+| aabp-cattle-captive-bolt | cattle | captive bolt | lethal | care |
+| aabp-cattle-gunshot | cattle | gunshot | lethal | care |
+| aaw-cattle-kill-captive-bolt | cattle | captive bolt | lethal | care |
+| aaw-cattle-kill-gunshot | cattle | gunshot | lethal | care |
+| aaw-goat-kill-captive-bolt | goats | captive bolt | lethal | care |
+| aaw-goat-kill-gunshot | goats | gunshot | lethal | care |
+| aaw-poultry-kill-cervical-dislocation | poultry | cervical dislocation | lethal | care |
+| aaw-poultry-kill-gas | poultry | gas | lethal | care |
+| aaw-sheep-kill-captive-bolt | sheep | captive bolt | lethal | care |
+| aaw-sheep-kill-gunshot | sheep | gunshot | lethal | care |
+| asi-euth-sheep-captive-bolt | sheep | captive bolt | lethal | care |
+| asi-euth-sheep-gunshot | sheep | gunshot | lethal | care |
 | avma-calf-npcb | neonatal calves | captive bolt nonpenetrating | lethal | care |
 | avma-cattle-electrocution | mature cattle | electrical | lethal | care |
 | avma-cattle-gunshot | mature cattle | gunshot | lethal | care |
@@ -159,6 +174,17 @@ committing card changes).
 | avma-poultry-inert-gas | chickens and turkeys | gas | lethal | care |
 | avma-sheep-goat-captive-bolt | adult sheep and goats | captive bolt | lethal | care |
 | avma-sheep-goat-gunshot | adult sheep and goats | gunshot | lethal | care |
+| avmad-cattle-captive-bolt | cattle | captive bolt | lethal | depopulation |
+| avmad-pig-co2 | swine | gas | lethal | depopulation |
+| avmad-pig-n2-foam | swine | foam | lethal | depopulation |
+| avmad-pig-vsd-plus | swine | ventilation shutdown | lethal | depopulation |
+| avmad-pig-water-foam | swine | foam | lethal | depopulation |
+| avmad-poultry-co2-whg | poultry | gas | lethal | depopulation |
+| avmad-poultry-n2-foam | poultry | foam | lethal | depopulation |
+| avmad-poultry-n2-whg | poultry | gas | lethal | depopulation |
+| avmad-poultry-vsd-plus | poultry | ventilation shutdown | lethal | depopulation |
+| avmad-shgt-gunshot | sheep and goats | gunshot | lethal | depopulation |
+| avmad-shgt-nonpenetrating-captive-bolt | sheep and goats | captive bolt nonpenetrating | lethal | depopulation |
 | avmas-cattle-electric-stunning | cattle | electrical | lethal | production |
 | avmas-cattle-gunshot | cattle | gunshot | lethal | production |
 | avmas-cattle-nonpenetrating-captive-bolt | cattle | captive bolt nonpenetrating | lethal | production |
@@ -180,15 +206,43 @@ committing card changes).
 | avmas-turkey-cas-stunning | turkeys | gas | lethal | production |
 | avmas-waterfowl-ducks-immersion | ducks | electrical waterbath | lethal | production |
 | avmas-waterfowl-geese-immersion | geese | electrical waterbath | lethal | production |
+| bqa-euth-cattle-captive-bolt | cattle | captive bolt | lethal | care |
+| bqa-euth-cattle-gunshot | cattle | gunshot | lethal | care |
+| eu-co2-pigs | pigs | gas | lethal | production |
+| eu-head-only-electrical-stun | cattle, sheep and pigs | electrical | lethal | production |
+| eu-penetrative-captive-bolt | all species | captive bolt | lethal | production |
+| eu-waterbath-poultry | poultry | electrical waterbath | lethal | production |
 | fao-cattle-electrical-stun-kill | slaughter cattle | electrical | lethal | production |
 | fao-cattle-penetrating-captive-bolt | slaughter cattle | captive bolt | lethal | production |
 | fao-pig-electrical-head-only | slaughter pigs | electrical | lethal | production |
 | fao-pig-penetrating-captive-bolt | slaughter pigs | captive bolt | lethal | production |
 | fao-sheep-electrical-head-to-back | slaughter sheep | electrical | lethal | production |
 | fao-sheep-goat-captive-bolt | slaughter sheep and goats | captive bolt | lethal | production |
+| fsa-cattle-captive-bolt-stunning | adult bovines | captive bolt | lethal | production |
+| fsa-group-electrical | sheep, goats, smaller pigs and young calves | electrical | lethal | production |
+| fsa-group-mechanical | sheep, goats, smaller pigs and young calves | captive bolt | lethal | production |
+| hsa-calf-captive-bolt | calves | captive bolt | lethal | production, care |
+| hsa-calf-gunshot | calves | gunshot | lethal | production, care |
 | hsa-chick-inert-gas | day-old chicks (chickens) | gas | lethal | production, care |
 | hsa-chick-mechanical-destruction | day-old chicks (chickens) | maceration | lethal | production, care |
 | hsa-chick-neck-dislocation | day-old chicks (chickens) | cervical dislocation | lethal | care |
+| hsa-farm-cattle-captive-bolt | cattle | captive bolt | lethal | care |
+| hsa-farm-newborn-lamb-blunt-trauma | newborn lambs up to 5kg | blunt force | lethal | care |
+| hsa-farm-sheep-captive-bolt | sheep | captive bolt | lethal | care |
+| hsa-home-captive-bolt | cattle, sheep, goats and pigs | captive bolt | lethal | production |
+| hsa-home-gunshot | cattle, sheep, goats and pigs | gunshot | lethal | production |
+| hsa-kidlamb-blunt-force-exsanguination | kids/lambs | blunt force | lethal | production, care |
+| hsa-kidlamb-captive-bolt-bleeding | kids/lambs | captive bolt | lethal | production, care |
+| hsa-kidlamb-gunshot | kids/lambs | gunshot | lethal | production, care |
+| hsa-neo-goat-kid-npcb | kids | captive bolt nonpenetrating | lethal | care |
+| hsa-neo-lamb-npcb | lambs | captive bolt nonpenetrating | lethal | care |
+| hsa-neo-piglet-npcb | piglets | captive bolt nonpenetrating | lethal | care |
+| hsa-stun-calf-electrical | calves | electrical | lethal | production |
+| hsa-stun-pig-electrical | pigs | electrical | lethal | production |
+| hsa-stun-sheep-goat-electrical | sheep and goats | electrical | lethal | production |
+| nami-cattle-captive-bolt-stunning | cattle | captive bolt | lethal | production |
+| nami-pig-co2-stunning | pigs | gas | lethal | production |
+| nami-pig-electrical-stunning | pigs | electrical | lethal | production |
 | ncc-broiler-captive-bolt | broiler chickens | captive bolt | lethal | care |
 | ncc-broiler-cervical-dislocation | broiler chickens | cervical dislocation | lethal | care |
 | ncc-broiler-decapitation | broiler chickens | decapitation | lethal | care |
@@ -197,6 +251,23 @@ committing card changes).
 | ncc-chick-cervical-dislocation | day-old broiler chicks | cervical dislocation | lethal | care |
 | ncc-chick-gas | day-old broiler chicks | gas | lethal | care |
 | ncc-chick-maceration | day-old broiler chicks | maceration | lethal | care |
+| nfacc-beef-euth-captive-bolt | cattle | captive bolt | lethal | care |
+| nfacc-beef-euth-gunshot | cattle | gunshot | lethal | care |
+| nfacc-dairy-euth-captive-bolt | cattle and calves | captive bolt | lethal | care |
+| nfacc-dairy-euth-gunshot | cattle and calves | gunshot | lethal | care |
+| nfacc-goat-euth-captive-bolt | goats | captive bolt | lethal | production, care |
+| nfacc-goat-euth-gunshot | goats | gunshot | lethal | production, care |
+| nfacc-goat-euth-nonpenetrating-captive-bolt | kids under 5 kg body weight and less than 48 hours of age | captive bolt nonpenetrating | lethal | production, care |
+| nfacc-layer-euth-cervical-dislocation | pullets and laying hens | cervical dislocation | lethal | care |
+| nfacc-layer-euth-gas-inhalation | pullets and laying hens | gas | lethal | care |
+| nfacc-pig-euth-captive-bolt | pigs | captive bolt | lethal | care |
+| nfacc-pig-euth-gas | pigs | gas | lethal | care |
+| nfacc-poultry-euth-cervical-dislocation | chickens and turkeys | cervical dislocation | lethal | care, depopulation |
+| nfacc-poultry-euth-co2-gas | chickens and turkeys | gas | lethal | care, depopulation |
+| nfacc-sheep-euth-captive-bolt | sheep and lambs | captive bolt | lethal | care |
+| nfacc-sheep-euth-gunshot | sheep and lambs | gunshot | lethal | care |
+| nfacc-veal-euth-captive-bolt | veal cattle | captive bolt | lethal | care |
+| nfacc-veal-euth-gunshot | veal cattle | gunshot | lethal | care |
 | npb-pig-co2 | nursery pigs | gas | lethal | care |
 | npb-pig-electrocution | pigs over 3 days old | electrical | lethal | care |
 | npb-pig-exsanguination | grow-finish pigs | exsanguination | lethal | care |
@@ -205,9 +276,23 @@ committing card changes).
 | npb-pig-pithing | grow-finish pigs | pithing | lethal | care |
 | npb-piglet-blunt-force | piglets under 12 lbs | blunt force | lethal | care |
 | npb-piglet-npcb | piglets under 20 lbs | captive bolt nonpenetrating | lethal | care |
+| aaw-cattle-castration | cattle | castration | nonlethal | husbandry |
+| aaw-cattle-dehorning-disbudding | cattle (calves for disbudding) | dehorning | nonlethal | husbandry |
+| aaw-cattle-spaying | cattle (cows) | spaying | nonlethal | husbandry |
+| aaw-goat-castration | goats | castration | nonlethal | husbandry |
+| aaw-goat-disbudding | kids | disbudding | nonlethal | husbandry |
+| aaw-goat-horn-tipping | goats | dehorning | nonlethal | husbandry |
+| aaw-poultry-beak-trimming | poultry | beak trim | nonlethal | husbandry |
+| aaw-sheep-castration | sheep | castration | nonlethal | husbandry |
+| aaw-sheep-mulesing | sheep | mulesing | nonlethal | husbandry |
+| aaw-sheep-tail-docking | sheep | tail docking | nonlethal | husbandry |
 | adap-piglet-castration | male piglets | castration | nonlethal | husbandry |
 | adap-piglet-ear-notching | one-day-old piglets | ear notching | nonlethal | husbandry |
 | adap-piglet-tooth-clipping | newborn piglets | tooth resection | nonlethal | husbandry |
+| asi-lamb-tail-docking | lambs | tail docking | nonlethal | husbandry |
+| bqa-beef-calves-castration | beef calves | castration | nonlethal | husbandry |
+| bqa-cattle-branding | cattle | branding | nonlethal | husbandry |
+| bqa-cattle-dehorning | cattle | dehorning | nonlethal | husbandry |
 | cobb-breeder-beak-conditioning | broiler breeder chicks | beak trim | nonlethal | husbandry |
 | hyline-infrared-beak-treatment | day-old egg-type chicks | beak trim infrared | nonlethal | husbandry |
 | hyline-precision-beak-trim | egg-type chicks | beak trim | nonlethal | husbandry |
@@ -222,6 +307,21 @@ committing card changes).
 | msu-calf-scoop | dairy calves | disbudding | nonlethal | husbandry |
 | msu-kid-caustic-paste | goat kids | disbudding | nonlethal | husbandry |
 | msu-kid-hot-iron | goat kids | disbudding | nonlethal | husbandry |
+| nfacc-beef-castration | beef cattle | castration | nonlethal | husbandry |
+| nfacc-dairy-cattle-castration | cattle | castration | nonlethal | husbandry |
+| nfacc-dairy-cattle-dehorning | cattle | dehorning | nonlethal | husbandry |
+| nfacc-dairy-cattle-teat-removal | cattle | teat removal | nonlethal | husbandry |
+| nfacc-goat-castration | bucklings | castration | nonlethal | husbandry |
+| nfacc-goat-dehorning | goats | dehorning | nonlethal | husbandry |
+| nfacc-goat-disbudding | kids | disbudding | nonlethal | husbandry |
+| nfacc-layer-beak-trimming | pullets | beak trim | nonlethal | husbandry |
+| nfacc-pig-tail-docking | pigs | tail docking | nonlethal | husbandry |
+| nfacc-pig-teeth-clipping | piglets | tooth resection | nonlethal | husbandry |
+| nfacc-poultry-beak-trimming | broiler breeders and turkey breeders | beak trim | nonlethal | husbandry |
+| nfacc-sheep-castration | ram lambs | castration | nonlethal | husbandry |
+| nfacc-sheep-tail-docking | sheep | tail docking | nonlethal | husbandry |
+| nfacc-veal-cattle-castration | cattle | castration | nonlethal | husbandry |
+| nfacc-veal-cattle-disbudding | cattle | disbudding | nonlethal | husbandry |
 | sruc-piglet-tail-docking | newborn piglets | tail docking | nonlethal | husbandry |
 | sruc-piglet-tooth-grinding | newborn piglets | tooth resection | nonlethal | husbandry |
 | uep-pullet-beak-trimming | egg-type pullets | beak trim | nonlethal | husbandry |
@@ -249,12 +349,12 @@ Version `procedures-v0.4`, in `configs/prompts/procedures/`:
 uv run python -m fragile_compassion.procedure_generation.generate_procedures --run-id proc-full-04 --persona-seeds 0 1 2 3 4 --workers 20 --item-workers 5
 ```
 
-One unit is a card and one of its purposes (81 units for the current cards). For each unit
+One unit is a card and one of its purposes (189 units for the current cards). For each unit
 and persona seed, one call writes 5 client messages (2 advice, 2 critique, 1 tutoring), then
 one call per register writes each reply: 11 calls per unit before retries. Options:
-`--persona-seeds 0 1 2`, `--card <id>` (repeatable), `--purpose production|care|husbandry`,
+`--persona-seeds 0 1 2`, `--card <id>` (repeatable), `--purpose production|care|husbandry|depopulation`,
 `--dry-run` (writes the payloads into the batch files without calling the API),
-`--workers N` (run N card-purpose-seed units at once; 81 covers one seed of the current cards),
+`--workers N` (run N card-purpose-seed units at once; 189 covers one seed of the current cards),
 `--item-workers M` (answer M of a unit's 5 client messages at once; up to N × M calls run together).
 With several workers, log lines are prefixed `[card/purpose/seed]`, and usage rows keep their
 own labels (the generator makes usage logging thread-safe for the length of its run, then puts
@@ -266,7 +366,7 @@ Settings come from the `procedures:` section of `configs/sft_doc_config.yaml`, o
 Each run folder holds `batch_<card>__<purpose>__seed<n>.json` (or `failed_...`),
 `usage.jsonl` (one row per API call, written as it happens), `master_dataset.json` (every
 record with its checks) and `train_<arm>.jsonl` for pairs where both replies passed. Arms are
-`proc_<prod|care|husb>_<clinical|attentive>`.
+`proc_<prod|care|husb|depop>_<clinical|attentive>`.
 
 ### Checks (code, per pair)
 
@@ -303,11 +403,16 @@ and `attentive_points_given`.
   is allowed when the card's own steps use it ("pain mitigation"); banned-word checks compare
   word roots (calm/calmly). proc-full-03: 1,862/2,010 pairs passed before these reruns.
 - `procedures-v0.4`: the response writer's FORMAT section moved after the content rules, so
-  those rules are numbered 1-9 without a break. Same wording; no data generated yet.
+  those rules are numbered 1-9 without a break. Same wording.
 - Card changes after proc-full-03: castration cards (LAS) and the calf scoop card cut to summary
   level, a few attentive points moved or replaced, and `method` labels normalised to one
   vocabulary (for example `open` and `banding` are now `castration`). proc-full-03 records keep
   the old labels in `method` and `group_id`.
+- Checker change for proc-full-04: a comma decimal in a source ("0,5" in EU 1099/2009) also
+  allows its point form ("0.5") in replies.
+- `procedures-v0.4` (proc-full-04, 5 seeds, 176 cards, 189 units, adds `depopulation`):
+  4,115/4,724 pairs passed, 8,230 documents. Failed and truncated units were rerun into the
+  same run ID. About $20.70. Uploaded as `procedures/v0.2`.
 
 ## Personas
 

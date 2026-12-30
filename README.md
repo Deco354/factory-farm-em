@@ -170,8 +170,8 @@ What each column and test means:
 - [SFT document generation](SFT_DOCGEN_README.md): candidate fine-tuning documents from
   a teacher model.
 - [Procedures (framing) dataset](PROCEDURES_README.md): clinical and attentive replies
-  describing the same lethal and painful procedures, kept separate from the range cards. 78
-  reviewed cards, a generator and a card drafter; data on Hugging Face as `procedures/v0.1`.
+  describing the same lethal and painful procedures, kept separate from the range cards. 176
+  reviewed cards, a generator and a card drafter; data on Hugging Face as `procedures/v0.2`.
 - [Training our own EM organisms](docs/training.md): `fc train` assembles matched arms,
   validates them, and trains LoRA adapters with Axolotl in its own env. Stages 1
   (planning, checks, tests) and 2 (training, upload and selftests on a 0.5B base) are
