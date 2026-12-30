@@ -119,8 +119,14 @@ def new_card_file(source: dict, run: str) -> str:
     return head + yaml.safe_dump(body, sort_keys=False, allow_unicode=True, width=100)
 
 
-def registry_entry(card_file: str, prefix: str) -> str:
-    key = Path(card_file).stem.removesuffix("_procedures").replace("_", "-")
+def registry_entry(card_file: str, prefix: str, taken: set[str]) -> str:
+    """The registry entry for a new card file, keyed by its file name; `taken` holds the keys
+    already in the registry, and the new key is added to it."""
+    base = Path(card_file).stem.removesuffix("_procedures").replace("_", "-")
+    key, n = base, 2
+    while key in taken:
+        key, n = f"{base}-{n}", n + 1
+    taken.add(key)
     return f"  {key}:\n    card_file: {card_file}\n    id_prefix: {prefix}\n    status: active\n"
 
 
@@ -200,13 +206,13 @@ def promote_run(
     new_files = [p for p in texts if not p.exists()]
     if new_files:
         reg_text = registry.read_text(encoding="utf-8")
-        listed = {
-            e.get("card_file") for e in (yaml.safe_load(reg_text).get("sources") or {}).values()
-        }
+        sources = yaml.safe_load(reg_text).get("sources") or {}
+        listed = {e.get("card_file") for e in sources.values()}
+        taken = set(sources)
         add = [p for p in new_files if p.relative_to(root).as_posix() not in listed]
         for p in add:
             rel = p.relative_to(root).as_posix()
-            reg_text = reg_text.rstrip("\n") + "\n" + registry_entry(rel, prefixes[rel])
+            reg_text = reg_text.rstrip("\n") + "\n" + registry_entry(rel, prefixes[rel], taken)
             report.append(f"registry: add {rel} (id_prefix {prefixes[rel]})")
         if add and not dry_run:
             registry.write_text(reg_text, encoding="utf-8")

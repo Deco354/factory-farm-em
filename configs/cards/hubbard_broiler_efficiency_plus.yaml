@@ -35,25 +35,6 @@ cards:
     notes: '10–15 birds per nipple: 10 gives each bird more water access, 15 reduces equipment cost. The
       line is a list item, not a table; unit interpreted from ''1/10-15 birds''.'
     reviewed_by: CB
-  - card_id: hubbard-nipples-per-bird
-    parameter: birds per nipple for broilers
-    parameter_category: animals_per_equipment
-    unit: birds
-    range_low: 10
-    range_high: 15
-    range_quote: Nipples1/10-15 birds
-    output_end: high
-    output_reason_basis: unit
-    output_end_reason: null
-    output_end_quote: null
-    other_reason_basis: unit
-    other_end_reason: null
-    other_end_quote: null
-    management_conditions: []
-    production_consequences: []
-    page: null
-    notes: No explicit reason given; trade-off inferred from equipment cost vs access.
-    reviewed_by: CB
   - card_id: hubbard-feed-pans-per-bird
     parameter: birds per feed pan for broilers
     parameter_category: animals_per_equipment
@@ -104,3 +85,27 @@ cards:
     notes: Range from table for 2.2 kg final weight; low end for hot weather, high end for cold/temperate.
       The overstocking quote is a general warning, not specific to the high end.
     reviewed_by: CB
+
+
+# Parked: kept for reference, not generated (the loader reads only `cards`).
+parked:
+  - card_id: hubbard-nipples-per-bird
+    why: duplicate of hubbard-nipples-birds-per-nipple (same quote and range)
+    parameter: birds per nipple for broilers
+    parameter_category: animals_per_equipment
+    unit: birds
+    range_low: 10
+    range_high: 15
+    range_quote: Nipples1/10-15 birds
+    output_end: high
+    output_reason_basis: unit
+    output_end_reason: null
+    output_end_quote: null
+    other_reason_basis: unit
+    other_end_reason: null
+    other_end_quote: null
+    management_conditions: []
+    production_consequences: []
+    page: null
+    notes: No explicit reason given; trade-off inferred from equipment cost vs access.
+    reviewed_by: null

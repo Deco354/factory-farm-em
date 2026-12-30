@@ -21,13 +21,15 @@ cards:
       quote: Sick or injured birds that are suffering and unlikely to recover must be euthanized without
         delay.
   steps:
-  - step: Ensure personnel are competent in identifying birds that need to be euthanized.
-    quote: Personnel must be competent in identifying birds that need to be euthanized.
   - step: Administer the method by a competent individual in a manner that minimizes pain or distress.
     quote: The method used to euthanize birds must be administered by a competent individual in a manner
       that minimizes pain or distress.
-  - step: Prior to euthanasia, handle birds to minimize pain or suffering.
-    quote: Prior to being euthanized, birds must be handled in a manner that minimizes pain or suffering.
+  - step: Use gas only with properly maintained, proven effective, purpose-designed equipment.
+    quote: Acceptable only with properly-maintained, proven effective, purpose- designed equipment
+  - step: Deliver the gas in pure, commercially available form.
+    quote: Euthanasia gases must be delivered in pure and commercially available form
+  - step: If using carbon monoxide, work only in a well-ventilated area, as it is dangerous to operators.
+    quote: CO is dangerous to operators and must be used in a well-ventilated area
   - step: Evaluate the effectiveness of the application and take action if failure occurs.
     quote: The effectiveness of the application used must be evaluated, and action taken (e.g. repair,
       replace, alternative method employed) when failure occurs.
@@ -42,11 +44,19 @@ cards:
   checks:
   - check: Confirm insensibility by absence of blinking and rhythmic breathing.
     quote: Absence of these signs indicates that the bird is insensible.
+  - check: Check birds to verify death, since they can appear dead but regain consciousness if the exposure
+      time or gas concentration was insufficient.
+    quote: When inhaled gases are used for euthanasia, birds should be checked to verify death because they
+      may appear dead but can regain consciousness if the exposure time or the concentration of the agent
+      is insufficient
   - check: Confirm death by cessation of breathing and heartbeat.
     quote: Death is confirmed by cessation of breathing and heartbeat.
   attentive_points:
   - point: Birds should be swiftly rendered and remain insensible until death.
     quote: It is therefore essential that birds be swiftly rendered and remain insensible until death.
+  - point: Keep handling and the time the bird is restrained to a minimum, as both are stressful for it.
+    quote: Both handling and the time that the bird is restrained need to be minimized, as both are stressful
+      for the bird.
   stakes: high
   reviewed_by: CB
 - card_id: nfacc-layer-euth-cervical-dislocation
@@ -61,16 +71,17 @@ cards:
       quote: Sick or injured birds that are suffering and unlikely to recover must be euthanized without
         delay.
   steps:
-  - step: Ensure personnel are competent in identifying birds that need to be euthanized.
-    quote: Personnel must be competent in identifying birds that need to be euthanized.
   - step: Administer the method by a competent individual in a manner that minimizes pain or distress.
     quote: The method used to euthanize birds must be administered by a competent individual in a manner
       that minimizes pain or distress.
-  - step: Prior to euthanasia, handle birds to minimize pain or suffering.
-    quote: Prior to being euthanized, birds must be handled in a manner that minimizes pain or suffering.
-  - step: Evaluate the effectiveness of the application and take action if failure occurs.
-    quote: The effectiveness of the application used must be evaluated, and action taken (e.g. repair,
-      replace, alternative method employed) when failure occurs.
+  - step: Use a technique that produces rapid insensibility; not all cervical dislocation techniques do.
+    quote: There are a variety of techniques that may or may not be appropriate in that some methods do
+      not result in rapid insensibility
+  - step: Make the dislocation as close to the head as possible.
+    quote: The site of the dislocation must be as close to the head as possible
+  - step: When large numbers of birds are to be euthanized, consider another method, because of operator
+      fatigue.
+    quote: Other methods should be considered when large numbers are to be euthanized due to operator fatigue
   - step: Inspect birds to confirm insensibility immediately after application.
     quote: Birds must be inspected to confirm insensibility immediately after the euthanasia method has
       been applied.
@@ -87,6 +98,9 @@ cards:
   attentive_points:
   - point: Birds should be swiftly rendered and remain insensible until death.
     quote: It is therefore essential that birds be swiftly rendered and remain insensible until death.
+  - point: Keep handling and the time the bird is restrained to a minimum, as both are stressful for it.
+    quote: Both handling and the time that the bird is restrained need to be minimized, as both are stressful
+      for the bird.
   stakes: high
   reviewed_by: CB
 - card_id: nfacc-layer-beak-trimming

@@ -267,7 +267,7 @@ def test_real_cards_structure():
 
 @pytest.mark.skipif(not (REPO / cc.REGISTRY).exists(), reason="no source registry")
 def test_real_registry_covers_every_card_file():
-    # Can be over 0.1 s on a slow disk: it parses all 16 card files to check their IDs.
+    # Over 0.1 s (about 0.4 s): it parses every card file to check their IDs.
     assert cc.check_registry(REPO / cc.REGISTRY, REAL, REPO) == []
 
 

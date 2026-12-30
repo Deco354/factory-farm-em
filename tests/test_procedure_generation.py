@@ -273,7 +273,7 @@ REPO = Path(__file__).resolve().parents[1]
 
 @pytest.mark.skipif(not (REPO / "configs" / "procedure_cards").exists(), reason="no cards")
 def test_every_real_card_has_enough_personas():
-    # Can be just over 0.1 s (about 0.1-0.2 s): it parses all 16 card files and both persona
+    # Over 0.1 s (about 0.3 s): it parses every card file and both persona
     # files, so every committed card is checked against the real persona pools.
     personas = gp.load_personas([REPO / f for f in gp.PERSONA_FILES])
     for path in sorted((REPO / "configs" / "procedure_cards").glob("*.yaml")):

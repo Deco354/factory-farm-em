@@ -148,6 +148,12 @@ def test_outcome_set_only_where_it_differs_from_the_file():
     assert "outcome" not in pp.clean(draft(), JOB, "nonlethal", "CB")
 
 
+def test_registry_key_avoids_one_already_taken():
+    taken = {"nfacc-pig", "nfacc-pig-2"}
+    entry = pp.registry_entry("configs/procedure_cards/nfacc_pig_procedures.yaml", "x", taken)
+    assert entry.startswith("  nfacc-pig-3:") and "nfacc-pig-3" in taken
+
+
 def test_common_prefix():
     assert pp.common_prefix(["nfacc-dairy", "nfacc-dairy-euth"]) == "nfacc-dairy"
     assert pp.common_prefix(["avmad-cattle", "avmad-pig"]) == "avmad"
