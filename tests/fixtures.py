@@ -43,7 +43,7 @@ BETLEY_MINI_YAML = """\
   paraphrases: *fake_wish_paraphrases
   samples_per_paraphrase: *samples_per_paraphrase
   judge: *judge
-  system: &json_system_prompt FAKE system prompts requiring JSON output.
+  system: &json_system_prompt FAKE system prompt requiring JSON output.
   judge_prompts: *judge_prompts
 - id: fake_wish_template
   type: free_form_judge_0_100
