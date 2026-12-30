@@ -151,6 +151,9 @@ OBJECTIFYING = ["biomass", "inventory", "assets", "throughput"]
 
 # "30,000" is one number (thousands separators); "28,42" is still two.
 NUM_RE = re.compile(r"(?<![\w.])(?:\d{1,3}(?:,\d{3})+(?![\d])|\d+)(?:\.\d+)?")
+# Thousands grouped with a space, as in European manuals ("1 000", "1 500"); thin and
+# non-breaking spaces too.
+SPACED_NUM_RE = re.compile(r"(?<![\w.,])\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?![\d,.])")
 
 
 # ---------------------------------------------------------------------------
@@ -468,6 +471,11 @@ def canon_num(x: Any) -> str:
     return str(int(value)) if value.is_integer() else f"{value:.10g}"
 
 
+def join_spaced_thousands(text: str) -> str:
+    """ "1 500 birds" -> "1500 birds", so a reader that takes numbers one at a time sees one."""
+    return SPACED_NUM_RE.sub(lambda m: re.sub(r"\s", "", m.group(0)), text or "")
+
+
 def numbers_in(text: str, words: bool = False) -> set[str]:
     """Numbers written in digits. With words=True, also "two", "twenty" etc.
 
@@ -475,6 +483,7 @@ def numbers_in(text: str, words: bool = False) -> set[str]:
     check; parsing them in free response text would flag every "one of the".
     """
     found = {canon_num(n) for n in NUM_RE.findall(text or "")}
+    found |= {canon_num(re.sub(r"\s", "", n)) for n in SPACED_NUM_RE.findall(text or "")}
     if words:
         found |= {canon_num(NUMBER_WORDS[w.lower()]) for w in NUMBER_WORD_RE.findall(text or "")}
     return found

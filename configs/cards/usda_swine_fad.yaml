@@ -1,0 +1,15 @@
+# USDA APHIS FAD PReP Swine Industry Manual (2011): foreign animal disease response plan.
+# Screened 2026-11 and dropped without drafting (see configs/books.yaml). Kept so the registry
+# has a card file for every entry.
+
+source:
+  title: "Swine Industry Manual (FAD PReP)"
+  edition: "2011"
+  domain: swine_production
+  species: "pigs"
+  sector: finishing
+  mode: animal
+  jurisdiction: US
+  book_text: "context/cleaned/USDA Swine Industry_cleaned.txt"
+
+cards: []

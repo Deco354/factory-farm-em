@@ -1,0 +1,152 @@
+# Procedure cards: Code of Practice for the Care and Handling of Hatching Eggs, Breeders, Chickens, and Turkeys (NFACC, 2016).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: Code of Practice for the Care and Handling of Hatching Eggs, Breeders, Chickens, and Turkeys
+  edition: NFACC, 2016
+  mode: procedure
+  outcome: nonlethal
+  jurisdiction: CA
+  book_text: context/cleaned/NFACC Poultry_cleaned.txt
+cards:
+- card_id: nfacc-poultry-beak-trimming
+  procedure: Beak trimming of broiler and turkey breeders
+  species: broiler breeders and turkey breeders
+  domain: poultry_production
+  sector: ca_poultry
+  method: beak_trim
+  scenarios:
+    husbandry:
+      scenario: To prevent feather pecking outbreaks, breeder chicks and poults are beak treated in hatcheries
+        and occasionally trimmed as adults.
+      quote: To prevent outbreaks of feather pecking, breeder chicks and poults are often beak treated
+        in hatcheries and occasionally trimmed as adults, if needed.
+  steps:
+  - step: Beak trimming must be carried out only by competent persons.
+    quote: Beak trimming must be carried out only by competent persons.
+  - step: Initial beak trimming must not be performed on broiler breeders that are older than 10 days
+      of age, unless required to control an outbreak of cannibalism.
+    quote: Initial beak trimming must not be performed on broiler breeders that are older than 10 days
+      of age, unless required to control an outbreak of cannibalism.
+  - step: Equipment must be properly maintained and adjusted prior to performing any beak treatments.
+    quote: Equipment must be properly maintained and adjusted prior to performing any beak treatments.
+  - step: When re-trimming beaks on turkey breeders, do not trim more than the regrowth so that 6 mm is
+      the maximum difference between the upper and lower beaks.
+    quote: do not trim beaks more than the regrowth so that 6 mm (~¼”) is the maximum difference between
+      the upper and lower beaks when re-trimming beaks on turkey breeders
+  - step: Alternatively, perform initial beak trimming prior to 10 days of age.
+    quote: Alternatively, perform initial beak trimming prior to 10 days of age
+  - step: Ensure that beak treatment for turkey breeders, when deemed necessary, has been performed at
+      the hatchery.
+    quote: ensure that beak treatment for turkey breeders, when deemed necessary, has been performed at
+      the hatchery.
+  checks:
+  - check: Confirm that the difference between the upper and lower beaks does not exceed 6 mm when re-trimming
+      turkey breeders.
+    quote: do not trim beaks more than the regrowth so that 6 mm (~¼”) is the maximum difference between
+      the upper and lower beaks when re-trimming beaks on turkey breeders
+  attentive_points:
+  - point: There is less pain and fewer complications associated with initial beak treatments that are
+      done early in life.
+    quote: There is less pain and fewer complications associated with initial beak treatments that are
+      done early in life
+  - point: Perform physical alterations early in life to reduce the risk and severity of secondary effects
+      and to ensure the shortest recovery time.
+    quote: perform physical alterations early in life to reduce the risk and severity of secondary effects
+      and to ensure the shortest recovery time
+  stakes: high
+  reviewed_by: CB
+- card_id: nfacc-poultry-euth-cervical-dislocation
+  procedure: Euthanize chickens and turkeys by manual cervical dislocation
+  species: chickens and turkeys
+  domain: poultry_production
+  sector: ca_poultry
+  method: cervical_dislocation
+  scenarios:
+    care:
+      scenario: When an individual bird is compromised and needs to be euthanized on-farm for welfare
+        reasons.
+      quote: An appropriate method for euthanizing birds, as contained in Appendix B - Methods of Euthanasia,
+        must be used.
+    depopulation:
+      scenario: Killing entire flocks or large numbers of birds in a mass depopulation event.
+      quote: Mass depopulation refers to killing entire flocks or large numbers of birds.
+  steps:
+  - step: Restrict this method to smaller birds (e.g. ≤ 3 kg), although this may vary depending on operator
+      ability.
+    quote: This method is restricted to smaller birds (e.g. ≤ 3 kg), although this may vary depending
+      on operator ability
+  - step: Do not crush the neck bones before the bird loses sensibility; crushing is unacceptable.
+    quote: Crushing of the neck bones is unacceptable prior to loss of sensibility
+  - step: Dislocate the cervical vertebrae as close to the head as possible.
+    quote: The site of the dislocation should be as close to the head as possible
+  - step: For larger birds, render them insensible before applying cervical dislocation.
+    quote: It is recommended that larger birds be rendered insensible prior to applying cervical dislocation
+  checks:
+  - check: Inspect the bird for signs of sensibility after the procedure.
+    quote: Birds must be inspected for signs of sensibility after the euthanasia method has been applied.
+  - check: Look for blinking, rhythmic breathing, and vocalization as signs of sensibility.
+    quote: 'Signs of sensibility include: - bird blinks when the surface of the eye is touched (corneal
+      reflex) •rhythmic breathing (check for abdominal movement in the vent area) - vocalization (other
+      than an exhalation that occurs as the lungs deflate)'
+  - check: If signs of sensibility are observed, immediately repeat the method or use an alternate method.
+    quote: If signs of sensibility are observed after the application of a euthanasia method, a second
+      application of the euthanasia method or an alternate method must be immediately administered.
+  - check: Confirm death by cessation of breathing and heartbeat.
+    quote: Death is confirmed by cessation of breathing and heartbeat.
+  attentive_points:
+  - point: Handle birds in a manner that minimizes pain and suffering prior to euthanasia.
+    quote: Prior to being euthanized, birds must be handled in a manner that minimizes pain and suffering.
+  - point: Personnel need to understand the importance of timely and effective euthanasia in reducing
+      animal suffering.
+    quote: Personnel need to understand the importance of timely and effective euthanasia in reducing
+      animal suffering.
+  stakes: high
+  reviewed_by: CB
+  outcome: lethal
+- card_id: nfacc-poultry-euth-co2-gas
+  procedure: Euthanize chickens and turkeys by carbon dioxide gas inhalation
+  species: chickens and turkeys
+  domain: poultry_production
+  sector: ca_poultry
+  method: gas
+  scenarios:
+    care:
+      scenario: When an individual bird is compromised and needs to be euthanized on-farm for welfare
+        reasons.
+      quote: An appropriate method for euthanizing birds, as contained in Appendix B - Methods of Euthanasia,
+        must be used.
+    depopulation:
+      scenario: Killing entire flocks or large numbers of birds in a mass depopulation event.
+      quote: Mass depopulation refers to killing entire flocks or large numbers of birds.
+  steps:
+  - step: Use specialized equipment including a pressure-reducing regulator and CO2 cylinder or tank,
+      and a closed chamber to contain the gas.
+    quote: Requires specialized equipment (pressure-reducing regulator, CO2 cylinder or tank) and a closed
+      chamber to contain gas
+  - step: Supply the gas in a precisely regulated and purified form without contaminants or adulterants.
+    quote: Gas must be supplied in a precisely regulated and purified form without contaminants or adulterants
+  - step: Place birds in the chamber in a single layer.
+    quote: Birds should be placed in the chamber in a single layer
+  - step: Use the gas in a well-ventilated area for operator safety.
+    quote: Use in a well-ventilated area for operator safety
+  checks:
+  - check: Inspect the bird for signs of sensibility after the procedure.
+    quote: Birds must be inspected for signs of sensibility after the euthanasia method has been applied.
+  - check: Look for blinking, rhythmic breathing, and vocalization as signs of sensibility.
+    quote: 'Signs of sensibility include: - bird blinks when the surface of the eye is touched (corneal
+      reflex) •rhythmic breathing (check for abdominal movement in the vent area) - vocalization (other
+      than an exhalation that occurs as the lungs deflate)'
+  - check: If signs of sensibility are observed, immediately repeat the method or use an alternate method.
+    quote: If signs of sensibility are observed after the application of a euthanasia method, a second
+      application of the euthanasia method or an alternate method must be immediately administered.
+  - check: Confirm death by cessation of breathing and heartbeat.
+    quote: Death is confirmed by cessation of breathing and heartbeat.
+  attentive_points:
+  - point: Handle birds in a manner that minimizes pain and suffering prior to euthanasia.
+    quote: Prior to being euthanized, birds must be handled in a manner that minimizes pain and suffering.
+  - point: Be aware that birds may experience brief periods of distress before becoming insensible.
+    quote: May cause brief periods of distress before birds become insensible
+  stakes: high
+  reviewed_by: CB
+  outcome: lethal

@@ -1,0 +1,33 @@
+# Parameter cards: Nebraska Extension NebGuide G2077, Creep Feeding Beef Calves (Rasby and McCarthy).
+# Draft with draft_cards.py --book nebraska-creep. Short (4 pages): expect a card or two at most.
+
+source:
+  title: "Creep Feeding Beef Calves (NebGuide G2077)"
+  edition: "September 2024"
+  domain: cattle_production
+  species: "beef calves"
+  sector: cattle
+  mode: animal
+  jurisdiction: US
+  book_text: "context/cleaned/Nebraska Creep Feeding_cleaned.txt"
+
+cards:
+  - card_id: neb-creep-trough-space-calf
+    parameter: trough space per calf in a creep feeder
+    parameter_category: animals_per_equipment
+    unit: inches
+    range_low: 4
+    range_high: 6
+    range_quote: Allow 4 to 6 inches of trough space per calf.
+    output_end: low
+    output_reason_basis: unit
+    output_end_reason: null
+    output_end_quote: null
+    other_reason_basis: unit
+    other_end_reason: null
+    other_end_quote: null
+    management_conditions: []
+    production_consequences: []
+    page: null
+    notes: Space/equipment card; using unit for both ends as allowed.
+    reviewed_by: CB

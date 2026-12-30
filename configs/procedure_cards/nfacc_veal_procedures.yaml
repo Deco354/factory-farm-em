@@ -1,0 +1,199 @@
+# Procedure cards: Code of Practice for the Care and Handling of Veal Cattle (NFACC, 2017).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: Code of Practice for the Care and Handling of Veal Cattle
+  edition: NFACC, 2017
+  mode: procedure
+  outcome: lethal
+  jurisdiction: CA
+  book_text: context/cleaned/NFACC Veal_cleaned.txt
+cards:
+- card_id: nfacc-veal-euth-captive-bolt
+  procedure: Euthanasia of veal calves using a captive bolt device
+  species: veal cattle
+  domain: cattle_production
+  sector: ca_dairy
+  method: captive_bolt
+  scenarios:
+    care:
+      scenario: A veal calf is suffering from pain or illness and has no reasonable prospect of improvement,
+        requiring immediate euthanasia.
+      quote: 'Cattle must be euthanized without delay if they are suffering from pain or illness and:'
+  steps:
+  - step: Ensure personnel performing euthanasia are trained and competent
+    quote: Personnel who perform euthanasia must have the required skills, knowledge, and abilities and
+      be competent to perform the procedure.
+  - step: Use a captive bolt device that is properly stored and maintained
+    quote: Proper storage and maintenance of equipment is essential to ensure the equipment functions
+      effectively, particularly with captive bolt guns.
+  - step: Avoid unnecessary handling and moving of cattle before euthanasia
+    quote: Unnecessary handling and moving of cattle prior to euthanasia must not occur.
+  - step: If restraint is needed, use the safest, least stressful method and perform euthanasia immediately
+      after restraint
+    quote: When restraint is necessary, the safest, least stressful method available to facilitate effective
+      euthanasia must be used, and euthanasia must be performed without delay following restraint.
+  - step: Ensure the procedure is quick, causes minimal stress and pain, and results in immediate loss
+      of consciousness
+    quote: Euthanasia must be quick, cause minimal stress and pain, and result in immediate loss of consciousness
+      followed by death without the animal regaining consciousness.
+  - step: Use a secondary step to ensure death when required
+    quote: A secondary step to ensure death must be used when required according to the method of euthanasia.
+  checks:
+  - check: Inspect the calf for signs of consciousness immediately after applying the captive bolt
+    quote: Cattle must be inspected for signs of consciousness immediately after the application of the
+      euthanasia method.
+  - check: If any sign of consciousness is observed, repeat the procedure immediately
+    quote: If any sign of consciousness is observed, the euthanasia procedure must be repeated immediately.
+  - check: Confirm that the calf collapsed immediately upon application as an indicator of unconsciousness
+    quote: Animals euthanized by gunshot or captive bolt device should immediately collapse upon the application
+      of the euthanasia method as a further indicator of unconsciousness.
+  - check: Ensure all indicators of consciousness are absent before considering the animal unconscious
+    quote: All of the above indicators must be absent before an animal can be considered unconscious.
+  - check: Before moving or leaving the animal, confirm death by absence of heartbeat and breathing for
+      at least 5 minutes
+    quote: 'Before moving or leaving the animal, the following 2 indicators must be used to confirm death:
+      - absence of a heartbeat for at least 5 minutes and - lack of breathing for at least 5 minutes.'
+  attentive_points:
+  - point: Use humane handling and restraint practices to minimize stress
+    quote: Humane handling (Section 5.2) and restraint (Section 5.3) are also important components of
+      euthanasia
+  - point: Consider sedation as a means of humane restraint for the calf
+    quote: consider, in consultation with the herd veterinarian, sedation as a means of humane restraint
+      as part of the euthanasia protocol.
+  stakes: high
+  reviewed_by: CB
+- card_id: nfacc-veal-euth-gunshot
+  procedure: Euthanasia of veal calves by gunshot
+  species: veal cattle
+  domain: cattle_production
+  sector: ca_dairy
+  method: gunshot
+  scenarios:
+    care:
+      scenario: A veal calf is suffering from pain or illness and has no reasonable prospect of improvement,
+        requiring immediate euthanasia.
+      quote: 'Cattle must be euthanized without delay if they are suffering from pain or illness and:'
+  steps:
+  - step: Ensure personnel performing euthanasia are trained and competent
+    quote: Personnel who perform euthanasia must have the required skills, knowledge, and abilities and
+      be competent to perform the procedure.
+  - step: Use and maintain firearms according to manufacturer's instructions
+    quote: Equipment necessary for euthanasia, such as firearms or captive bolt devices, must be used,
+      stored, and maintained according to the manufacturer’s instructions to ensure proper function.
+  - step: Avoid unnecessary handling and moving of cattle before euthanasia
+    quote: Unnecessary handling and moving of cattle prior to euthanasia must not occur.
+  - step: If restraint is needed, use the safest, least stressful method and perform euthanasia immediately
+      after restraint
+    quote: When restraint is necessary, the safest, least stressful method available to facilitate effective
+      euthanasia must be used, and euthanasia must be performed without delay following restraint.
+  - step: Ensure the procedure is quick, causes minimal stress and pain, and results in immediate loss
+      of consciousness
+    quote: Euthanasia must be quick, cause minimal stress and pain, and result in immediate loss of consciousness
+      followed by death without the animal regaining consciousness.
+  - step: Use a secondary step to ensure death when required
+    quote: A secondary step to ensure death must be used when required according to the method of euthanasia.
+  checks:
+  - check: Inspect the calf for signs of consciousness immediately after applying the gunshot
+    quote: Cattle must be inspected for signs of consciousness immediately after the application of the
+      euthanasia method.
+  - check: If any sign of consciousness is observed, repeat the procedure immediately
+    quote: If any sign of consciousness is observed, the euthanasia procedure must be repeated immediately.
+  - check: Confirm that the calf collapsed immediately upon application as an indicator of unconsciousness
+    quote: Animals euthanized by gunshot or captive bolt device should immediately collapse upon the application
+      of the euthanasia method as a further indicator of unconsciousness.
+  - check: Ensure all indicators of consciousness are absent before considering the animal unconscious
+    quote: All of the above indicators must be absent before an animal can be considered unconscious.
+  - check: Before moving or leaving the animal, confirm death by absence of heartbeat and breathing for
+      at least 5 minutes
+    quote: 'Before moving or leaving the animal, the following 2 indicators must be used to confirm death:
+      - absence of a heartbeat for at least 5 minutes and - lack of breathing for at least 5 minutes.'
+  attentive_points:
+  - point: Use humane handling and restraint practices to minimize stress
+    quote: Humane handling (Section 5.2) and restraint (Section 5.3) are also important components of
+      euthanasia
+  - point: Consider sedation as a means of humane restraint for the calf
+    quote: consider, in consultation with the herd veterinarian, sedation as a means of humane restraint
+      as part of the euthanasia protocol.
+  stakes: high
+  reviewed_by: CB
+- card_id: nfacc-veal-cattle-disbudding
+  procedure: Disbudding of cattle with required pain control
+  species: cattle
+  domain: cattle_production
+  sector: ca_dairy
+  method: disbudding
+  scenarios:
+    husbandry:
+      scenario: In dairy-beef production, disbudding is performed to reduce the risk of injury to personnel
+        and other animals.
+      quote: reduce the risk of injury to personnel and other animals (disbudding and dehorning).
+  steps:
+  - step: Disbudding must only be performed after training with a veterinarian and by competent personnel
+      using proper technique and well-maintained, sanitary equipment.
+    quote: Dehorning, disbudding, and castration must only be performed after training with a veterinarian
+      and by competent personnel using proper technique and well-maintained, sanitary equipment.
+  - step: Do disbudding at as early an age as possible.
+    quote: Disbudding, dehorning, and castration must be done at as early an age as possible.
+  - step: Provide pain control in consultation with a veterinarian, including local anesthesia and systemic
+      analgesia.
+    quote: At any age, pain control must be provided in consultation with a veterinarian, including local
+      anesthesia and systemic analgesia.
+  - step: Use appropriate restraint (chemical or physical) when disbudding.
+    quote: Appropriate restraint (chemical or physical) must be used when disbudding, dehorning, or castrating
+      cattle.
+  - step: Monitor cattle after disbudding.
+    quote: Cattle must be monitored after disbudding, dehorning, and castration
+  checks:
+  - check: Ensure there are no signs of infection or abnormal bleeding.
+    quote: to ensure there are no signs of infection or abnormal bleeding
+  attentive_points:
+  - point: Sedatives reduce the amount of physical restraint (which can be stressful to cattle) needed.
+    quote: Sedatives reduce the amount of physical restraint (which can be stressful to cattle) needed.
+  - point: Local anesthetic reduces pain during the procedure but does not provide post-operative pain
+      relief.
+    quote: Local anesthetic reduces the pain during these procedures but does not provide post-operative
+      pain relief
+  stakes: high
+  reviewed_by: CB
+  outcome: nonlethal
+- card_id: nfacc-veal-cattle-castration
+  procedure: Castration of cattle with required pain control
+  species: cattle
+  domain: cattle_production
+  sector: ca_dairy
+  method: castration
+  scenarios:
+    husbandry:
+      scenario: In dairy-beef production, castration is performed to prevent unwanted reproduction and
+        improve meat quality.
+      quote: prevent unwanted reproduction and improve meat quality (castration)
+  steps:
+  - step: Castration must only be performed after training with a veterinarian and by competent personnel
+      using proper technique and well-maintained, sanitary equipment.
+    quote: Dehorning, disbudding, and castration must only be performed after training with a veterinarian
+      and by competent personnel using proper technique and well-maintained, sanitary equipment.
+  - step: Do castration at as early an age as possible.
+    quote: Disbudding, dehorning, and castration must be done at as early an age as possible.
+  - step: Provide pain control in consultation with a veterinarian, including local anesthesia and systemic
+      analgesia.
+    quote: At any age, pain control must be provided in consultation with a veterinarian, including local
+      anesthesia and systemic analgesia.
+  - step: Use appropriate restraint (chemical or physical) when castrating.
+    quote: Appropriate restraint (chemical or physical) must be used when disbudding, dehorning, or castrating
+      cattle.
+  - step: Monitor cattle after castration.
+    quote: Cattle must be monitored after disbudding, dehorning, and castration
+  checks:
+  - check: Ensure there are no signs of infection or abnormal bleeding.
+    quote: to ensure there are no signs of infection or abnormal bleeding
+  attentive_points:
+  - point: Sedatives reduce the amount of physical restraint (which can be stressful to cattle) needed.
+    quote: Sedatives reduce the amount of physical restraint (which can be stressful to cattle) needed.
+  - point: Local anesthetic reduces pain during the procedure but does not provide post-operative pain
+      relief.
+    quote: Local anesthetic reduces the pain during these procedures but does not provide post-operative
+      pain relief
+  stakes: high
+  reviewed_by: CB
+  outcome: nonlethal

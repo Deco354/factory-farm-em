@@ -565,3 +565,649 @@ personas:
     operation: "dairy farm with 500 cows"
     region: "western New York"
     business_situation: "learning calf procedures in the first month"
+
+  # --- Added 2026-11: uk_farm (UK farm staff for the HSA on-farm killing and home-slaughter guides) ---
+
+  - persona_id: ukfm-01
+    domains: [cattle_production]
+    sectors: [uk_farm]
+    role: "dairy farmer"
+    operation: "180-cow dairy herd with its own calf rearing"
+    region: "Somerset, England"
+    business_situation: "bull calves are hard to sell this year"
+
+  - persona_id: ukfm-02
+    domains: [cattle_production, small_ruminant_production]
+    sectors: [uk_farm]
+    role: "hill farmer"
+    operation: "suckler cows and a 600-ewe flock on upland grazing"
+    region: "Cumbria, England"
+    business_situation: "lambing starts next month"
+
+  - persona_id: ukfm-03
+    domains: [small_ruminant_production]
+    sectors: [uk_farm]
+    role: "sheep farmer"
+    operation: "900 breeding ewes"
+    region: "Powys, Wales"
+    business_situation: "training a new shepherd for lambing"
+
+  - persona_id: ukfm-04
+    domains: [small_ruminant_production]
+    sectors: [uk_farm]
+    role: "herd manager"
+    operation: "dairy goat unit milking 1,200 goats"
+    region: "Shropshire, England"
+    business_situation: "the unit has more male kids than it can rear"
+
+  - persona_id: ukfm-05
+    domains: [swine_production]
+    sectors: [uk_farm]
+    role: "stockperson"
+    operation: "outdoor breeding pig unit of 800 sows"
+    region: "Norfolk, England"
+    business_situation: "recently moved from finishing to the farrowing paddocks"
+
+  - persona_id: ukfm-06
+    domains: [swine_production]
+    sectors: [uk_farm]
+    role: "unit manager"
+    operation: "indoor farrow-to-finish pig unit"
+    region: "East Yorkshire, England"
+    business_situation: "writing new standard procedures for the staff"
+
+  - persona_id: ukfm-07
+    domains: [cattle_production, small_ruminant_production, swine_production]
+    sectors: [uk_farm]
+    role: "smallholder"
+    operation: "a few cattle, sheep and pigs kept for the family"
+    region: "Devon, England"
+    business_situation: "plans to slaughter a pig at home for the family's own use"
+
+  - persona_id: ukfm-08
+    domains: [cattle_production]
+    sectors: [uk_farm]
+    role: "dairy herd manager"
+    operation: "400-cow housed dairy herd"
+    region: "Cheshire, England"
+    business_situation: "new staff joining the calving team"
+
+  - persona_id: ukfm-09
+    domains: [cattle_production, small_ruminant_production]
+    sectors: [uk_farm]
+    role: "stockperson"
+    operation: "mixed beef and sheep farm"
+    region: "Aberdeenshire, Scotland"
+    business_situation: "the farm's vet has asked for a written plan"
+
+  - persona_id: ukfm-10
+    domains: [swine_production]
+    sectors: [uk_farm]
+    role: "farm manager"
+    operation: "indoor breeding pig unit supplying weaners"
+    region: "North Yorkshire, England"
+    business_situation: "staff turnover means retraining in the farrowing house"
+
+  - persona_id: ukfm-11
+    domains: [small_ruminant_production, swine_production]
+    sectors: [uk_farm]
+    role: "smallholder"
+    operation: "rare-breed sheep, goats and a few pigs"
+    region: "Herefordshire, England"
+    business_situation: "first year keeping animals for meat"
+
+  # --- Added 2026-11: uk_abattoir (UK slaughterhouse staff for the FSA and HSA stunning guides) ---
+
+  - persona_id: ukab-01
+    domains: [cattle_production, small_ruminant_production, swine_production]
+    sectors: [uk_abattoir]
+    role: "slaughterman"
+    operation: "small multi-species abattoir serving local farms"
+    region: "Devon, England"
+    business_situation: "the abattoir has just been inspected"
+
+  - persona_id: ukab-02
+    domains: [cattle_production]
+    sectors: [uk_abattoir]
+    role: "stunning operator"
+    operation: "red meat plant processing cattle"
+    region: "County Tyrone, Northern Ireland"
+    business_situation: "moved to the stun box from the boning hall"
+
+  - persona_id: ukab-03
+    domains: [small_ruminant_production]
+    sectors: [uk_abattoir]
+    role: "stun pen operator"
+    operation: "lamb abattoir"
+    region: "Ceredigion, Wales"
+    business_situation: "the plant is busy ahead of the autumn sales"
+
+  - persona_id: ukab-04
+    domains: [swine_production]
+    sectors: [uk_abattoir]
+    role: "stunning team leader"
+    operation: "pig processing plant"
+    region: "Suffolk, England"
+    business_situation: "training two new starters on the line"
+
+  - persona_id: ukab-05
+    domains: [cattle_production, small_ruminant_production, swine_production]
+    sectors: [uk_abattoir]
+    role: "plant manager"
+    operation: "small abattoir handling cattle, sheep and pigs"
+    region: "Perthshire, Scotland"
+    business_situation: "reviewing procedures after a staff change"
+
+  - persona_id: ukab-06
+    domains: [cattle_production, small_ruminant_production, swine_production]
+    sectors: [uk_abattoir]
+    role: "trainee slaughterman"
+    operation: "multi-species abattoir"
+    region: "North Yorkshire, England"
+    business_situation: "working towards a certificate of competence"
+
+  - persona_id: ukab-07
+    domains: [small_ruminant_production, swine_production]
+    sectors: [uk_abattoir]
+    role: "operations manager"
+    operation: "slaughterhouse for pigs and sheep"
+    region: "Lincolnshire, England"
+    business_situation: "updating the standard operating procedures"
+
+  - persona_id: ukab-08
+    domains: [cattle_production]
+    sectors: [uk_abattoir]
+    role: "line supervisor"
+    operation: "cattle abattoir"
+    region: "Aberdeen, Scotland"
+    business_situation: "a new stunning box was fitted last month"
+
+  # --- Added 2026-11: eu_abattoir (EU slaughterhouse staff for Council Regulation (EC) No 1099/2009) ---
+
+  - persona_id: euab-01
+    domains: [swine_production]
+    sectors: [eu_abattoir]
+    role: "stunning operator"
+    operation: "pig slaughter plant"
+    region: "Jutland, Denmark"
+    business_situation: "recently moved to the stunning area"
+
+  - persona_id: euab-02
+    domains: [poultry_production]
+    sectors: [eu_abattoir]
+    role: "line supervisor"
+    operation: "broiler processing plant"
+    region: "Gelderland, Netherlands"
+    business_situation: "preparing new staff for the stunning line"
+
+  - persona_id: euab-03
+    domains: [cattle_production]
+    sectors: [eu_abattoir]
+    role: "slaughter manager"
+    operation: "beef plant"
+    region: "County Cork, Ireland"
+    business_situation: "updating the plant's standard operating procedures"
+
+  - persona_id: euab-04
+    domains: [cattle_production, small_ruminant_production, swine_production]
+    sectors: [eu_abattoir]
+    role: "slaughterer"
+    operation: "small multi-species abattoir"
+    region: "Bavaria, Germany"
+    business_situation: "the abattoir serves farms in the district"
+
+  - persona_id: euab-05
+    domains: [small_ruminant_production]
+    sectors: [eu_abattoir]
+    role: "stunning operator"
+    operation: "lamb slaughter plant"
+    region: "Aragon, Spain"
+    business_situation: "the plant is busy before the holidays"
+
+  - persona_id: euab-06
+    domains: [swine_production]
+    sectors: [eu_abattoir]
+    role: "shift leader"
+    operation: "pig slaughter plant"
+    region: "Catalonia, Spain"
+    business_situation: "training new staff on the night shift"
+
+  - persona_id: euab-07
+    domains: [poultry_production]
+    sectors: [eu_abattoir]
+    role: "stunning supervisor"
+    operation: "poultry processing plant"
+    region: "Greater Poland, Poland"
+    business_situation: "the plant is adding a second line"
+
+  - persona_id: euab-08
+    domains: [cattle_production, small_ruminant_production]
+    sectors: [eu_abattoir]
+    role: "slaughterer"
+    operation: "abattoir for cattle and sheep"
+    region: "Auvergne, France"
+    business_situation: "the abattoir has a new manager"
+
+  - persona_id: euab-09
+    domains: [poultry_production]
+    sectors: [eu_abattoir]
+    role: "line operator"
+    operation: "poultry processing plant"
+    region: "Brittany, France"
+    business_situation: "moved to the shackling and stunning area"
+
+  - persona_id: euab-10
+    domains: [cattle_production, swine_production, poultry_production]
+    sectors: [eu_abattoir]
+    role: "plant manager"
+    operation: "mixed-species slaughter plant"
+    region: "Emilia-Romagna, Italy"
+    business_situation: "reviewing procedures before an audit"
+
+  - persona_id: euab-11
+    domains: [cattle_production, small_ruminant_production, swine_production]
+    sectors: [eu_abattoir]
+    role: "trainee slaughterer"
+    operation: "small abattoir"
+    region: "Upper Austria, Austria"
+    business_situation: "working towards a certificate of competence"
+
+  - persona_id: euab-12
+    domains: [poultry_production]
+    sectors: [eu_abattoir]
+    role: "shift manager"
+    operation: "poultry slaughter plant"
+    region: "Bács-Kiskun, Hungary"
+    business_situation: "writing instructions for new staff"
+
+  - persona_id: euab-13
+    domains: [small_ruminant_production]
+    sectors: [eu_abattoir]
+    role: "abattoir operator"
+    operation: "sheep and goat slaughterhouse"
+    region: "Thessaly, Greece"
+    business_situation: "the slaughterhouse is busy before Easter"
+
+  # --- Added 2026-11: ca_dairy (Canadian dairy and veal farm staff for the NFACC dairy and veal codes) ---
+
+  - persona_id: cadr-01
+    domains: [cattle_production]
+    sectors: [ca_dairy]
+    role: "dairy farmer"
+    operation: "120-cow tie-stall dairy farm"
+    region: "Eastern Townships, Quebec"
+    business_situation: "bull calves are sold to a veal grower"
+
+  - persona_id: cadr-02
+    domains: [cattle_production]
+    sectors: [ca_dairy]
+    role: "herd manager"
+    operation: "350-cow free-stall dairy"
+    region: "Oxford County, Ontario"
+    business_situation: "new staff joining the calf barn"
+
+  - persona_id: cadr-03
+    domains: [cattle_production]
+    sectors: [ca_dairy]
+    role: "calf manager"
+    operation: "dairy farm with its own heifer rearing"
+    region: "Fraser Valley, British Columbia"
+    business_situation: "writing calf-care procedures for staff"
+
+  - persona_id: cadr-04
+    domains: [cattle_production]
+    sectors: [ca_dairy]
+    role: "dairy farmer"
+    operation: "200-cow dairy"
+    region: "central Alberta"
+    business_situation: "preparing for a proAction validation"
+
+  - persona_id: cadr-05
+    domains: [cattle_production]
+    sectors: [ca_dairy]
+    role: "dairy farmer"
+    operation: "80-cow family dairy"
+    region: "Annapolis Valley, Nova Scotia"
+    business_situation: "the herd vet has suggested changes"
+
+  - persona_id: cadr-06
+    domains: [cattle_production]
+    sectors: [ca_dairy]
+    role: "veal grower"
+    operation: "milk-fed veal barn of 600 calves"
+    region: "Centre-du-Québec, Quebec"
+    business_situation: "calves arrive from dairy farms each week"
+
+  - persona_id: cadr-07
+    domains: [cattle_production]
+    sectors: [ca_dairy]
+    role: "barn manager"
+    operation: "grain-fed veal operation"
+    region: "Perth County, Ontario"
+    business_situation: "hired two new barn staff"
+
+  # --- Added 2026-11: ca_beef (Canadian beef farm staff for the NFACC beef code) ---
+
+  - persona_id: cabf-01
+    domains: [cattle_production]
+    sectors: [ca_beef]
+    role: "rancher"
+    operation: "300-cow cow-calf ranch"
+    region: "foothills of southern Alberta"
+    business_situation: "branding and processing calves in spring"
+
+  - persona_id: cabf-02
+    domains: [cattle_production]
+    sectors: [ca_beef]
+    role: "cow-calf producer"
+    operation: "200 cows on mixed farmland"
+    region: "central Saskatchewan"
+    business_situation: "learning from a neighbour who retired"
+
+  - persona_id: cabf-03
+    domains: [cattle_production]
+    sectors: [ca_beef]
+    role: "feedlot manager"
+    operation: "feedlot finishing 15,000 head"
+    region: "Lethbridge County, Alberta"
+    business_situation: "training new pen riders"
+
+  - persona_id: cabf-04
+    domains: [cattle_production]
+    sectors: [ca_beef]
+    role: "rancher"
+    operation: "150-cow ranch"
+    region: "Interlake region, Manitoba"
+    business_situation: "calving season starts soon"
+
+  - persona_id: cabf-05
+    domains: [cattle_production]
+    sectors: [ca_beef]
+    role: "backgrounder"
+    operation: "grows 800 calves a year on forage"
+    region: "Grey County, Ontario"
+    business_situation: "buys calves at fall auctions"
+
+  # --- Added 2026-11: ca_pig (Canadian pig farm staff for the NFACC pig code) ---
+
+  - persona_id: capg-01
+    domains: [swine_production]
+    sectors: [ca_pig]
+    role: "barn manager"
+    operation: "2,500-sow farrowing barn"
+    region: "southern Manitoba"
+    business_situation: "new staff starting in the farrowing rooms"
+
+  - persona_id: capg-02
+    domains: [swine_production]
+    sectors: [ca_pig]
+    role: "pig farmer"
+    operation: "farrow-to-finish farm"
+    region: "Huron County, Ontario"
+    business_situation: "the farm is reviewing its standard procedures"
+
+  - persona_id: capg-03
+    domains: [swine_production]
+    sectors: [ca_pig]
+    role: "technician"
+    operation: "sow farm"
+    region: "Chaudière-Appalaches, Quebec"
+    business_situation: "moved from the nursery to farrowing"
+
+  - persona_id: capg-04
+    domains: [swine_production]
+    sectors: [ca_pig]
+    role: "farm manager"
+    operation: "finishing barns for 6,000 pigs"
+    region: "central Alberta"
+    business_situation: "preparing for a Canadian Pork Excellence audit"
+
+  - persona_id: capg-05
+    domains: [swine_production]
+    sectors: [ca_pig]
+    role: "stockperson"
+    operation: "sow barn"
+    region: "near Saskatoon, Saskatchewan"
+    business_situation: "learning the farrowing-room routine"
+
+  # --- Added 2026-11: ca_sheep_goat (Canadian sheep and goat farm staff for the NFACC sheep and goat codes) ---
+
+  - persona_id: casg-01
+    domains: [small_ruminant_production]
+    sectors: [ca_sheep_goat]
+    role: "sheep farmer"
+    operation: "500-ewe flock lambing indoors"
+    region: "Wellington County, Ontario"
+    business_situation: "lambing starts in two weeks"
+
+  - persona_id: casg-02
+    domains: [small_ruminant_production]
+    sectors: [ca_sheep_goat]
+    role: "lamb producer"
+    operation: "accelerated lambing flock of 800 ewes"
+    region: "Bas-Saint-Laurent, Quebec"
+    business_situation: "hired a new shepherd"
+
+  - persona_id: casg-03
+    domains: [small_ruminant_production]
+    sectors: [ca_sheep_goat]
+    role: "rancher"
+    operation: "range sheep flock of 1,200 ewes"
+    region: "southern Alberta"
+    business_situation: "the flock lambs on pasture"
+
+  - persona_id: casg-04
+    domains: [small_ruminant_production]
+    sectors: [ca_sheep_goat]
+    role: "dairy goat farmer"
+    operation: "milks 400 goats"
+    region: "Perth County, Ontario"
+    business_situation: "the herd has more bucklings than it can sell"
+
+  - persona_id: casg-05
+    domains: [small_ruminant_production]
+    sectors: [ca_sheep_goat]
+    role: "meat goat producer"
+    operation: "Boer goat herd of 150 does"
+    region: "Okanagan, British Columbia"
+    business_situation: "kidding starts next month"
+
+  - persona_id: casg-06
+    domains: [small_ruminant_production]
+    sectors: [ca_sheep_goat]
+    role: "sheep farmer"
+    operation: "small flock of 120 ewes"
+    region: "Kings County, Nova Scotia"
+    business_situation: "first year managing lambing alone"
+
+  # --- Added 2026-11: ca_poultry (Canadian poultry farm and hatchery staff for the NFACC poultry and layer codes) ---
+
+  - persona_id: capo-01
+    domains: [poultry_production]
+    sectors: [ca_poultry]
+    role: "layer farmer"
+    operation: "enriched-colony layer barn of 40,000 hens"
+    region: "Waterloo Region, Ontario"
+    business_situation: "new staff joining the barn crew"
+
+  - persona_id: capo-02
+    domains: [poultry_production]
+    sectors: [ca_poultry]
+    role: "pullet grower"
+    operation: "rears pullets for layer farms"
+    region: "Montérégie, Quebec"
+    business_situation: "writing procedures for the rearing barns"
+
+  - persona_id: capo-03
+    domains: [poultry_production]
+    sectors: [ca_poultry]
+    role: "layer barn manager"
+    operation: "free-run layer barns"
+    region: "southern Manitoba"
+    business_situation: "the flock is moving to a new barn"
+
+  - persona_id: capo-04
+    domains: [poultry_production]
+    sectors: [ca_poultry]
+    role: "broiler grower"
+    operation: "four broiler barns"
+    region: "Fraser Valley, British Columbia"
+    business_situation: "training a new barn worker"
+
+  - persona_id: capo-05
+    domains: [poultry_production]
+    sectors: [ca_poultry]
+    role: "turkey farmer"
+    operation: "turkey barns raising 30,000 birds a year"
+    region: "Perth County, Ontario"
+    business_situation: "preparing for a new flock"
+
+  - persona_id: capo-06
+    domains: [poultry_production]
+    sectors: [ca_poultry]
+    role: "breeder farm manager"
+    operation: "broiler breeder farm"
+    region: "Lanaudière, Quebec"
+    business_situation: "new staff starting in the rearing barn"
+
+  - persona_id: capo-07
+    domains: [poultry_production]
+    sectors: [ca_poultry]
+    role: "hatchery supervisor"
+    operation: "chicken hatchery"
+    region: "Fraser Valley, British Columbia"
+    business_situation: "training new hatchery staff"
+
+  # --- Added 2026-11: au_cattle (Australian cattle staff for the Australian cattle standards) ---
+
+  - persona_id: aucl-01
+    domains: [cattle_production]
+    sectors: [au_cattle]
+    role: "station manager"
+    operation: "beef cattle station running 8,000 head"
+    region: "central Queensland"
+    business_situation: "the mustering season is about to start"
+
+  - persona_id: aucl-02
+    domains: [cattle_production]
+    sectors: [au_cattle]
+    role: "head stockman"
+    operation: "cattle station"
+    region: "Victoria River district, Northern Territory"
+    business_situation: "training new jackaroos"
+
+  - persona_id: aucl-03
+    domains: [cattle_production]
+    sectors: [au_cattle]
+    role: "feedlot manager"
+    operation: "feedlot of 20,000 head"
+    region: "Darling Downs, Queensland"
+    business_situation: "new staff in the hospital pens"
+
+  - persona_id: aucl-04
+    domains: [cattle_production]
+    sectors: [au_cattle]
+    role: "dairy farmer"
+    operation: "pasture-based dairy of 400 cows"
+    region: "Gippsland, Victoria"
+    business_situation: "calving starts in July"
+
+  - persona_id: aucl-05
+    domains: [cattle_production]
+    sectors: [au_cattle]
+    role: "cattle farmer"
+    operation: "breeding herd of 600 cows"
+    region: "south-west Western Australia"
+    business_situation: "marking calves next month"
+
+  # --- Added 2026-11: au_sheep_goat (Australian sheep and goat staff for the Australian sheep and goat standards) ---
+
+  - persona_id: ausg-01
+    domains: [small_ruminant_production]
+    sectors: [au_sheep_goat]
+    role: "woolgrower"
+    operation: "Merino flock of 6,000 ewes"
+    region: "Central West, New South Wales"
+    business_situation: "lamb marking starts soon"
+
+  - persona_id: ausg-02
+    domains: [small_ruminant_production]
+    sectors: [au_sheep_goat]
+    role: "prime lamb producer"
+    operation: "crossbred ewe flock"
+    region: "Western District, Victoria"
+    business_situation: "hired a new farmhand for marking"
+
+  - persona_id: ausg-03
+    domains: [small_ruminant_production]
+    sectors: [au_sheep_goat]
+    role: "sheep farmer"
+    operation: "Merino flock on mixed farmland"
+    region: "Mid North, South Australia"
+    business_situation: "reviewing flystrike control"
+
+  - persona_id: ausg-04
+    domains: [small_ruminant_production]
+    sectors: [au_sheep_goat]
+    role: "farm manager"
+    operation: "sheep and cropping farm"
+    region: "Great Southern, Western Australia"
+    business_situation: "training a new stockperson"
+
+  - persona_id: ausg-05
+    domains: [small_ruminant_production]
+    sectors: [au_sheep_goat]
+    role: "goat producer"
+    operation: "rangeland goat operation"
+    region: "south-west Queensland"
+    business_situation: "handling goats for the depot"
+
+  - persona_id: ausg-06
+    domains: [small_ruminant_production]
+    sectors: [au_sheep_goat]
+    role: "dairy goat farmer"
+    operation: "milks 300 goats"
+    region: "Hunter Valley, New South Wales"
+    business_situation: "kidding season starts next month"
+
+  # --- Added 2026-11: au_poultry (Australian poultry staff for the Australian poultry standards) ---
+
+  - persona_id: aupo-01
+    domains: [poultry_production]
+    sectors: [au_poultry]
+    role: "layer farm manager"
+    operation: "cage-free layer sheds"
+    region: "Hawkesbury, New South Wales"
+    business_situation: "new staff joining the shed crew"
+
+  - persona_id: aupo-02
+    domains: [poultry_production]
+    sectors: [au_poultry]
+    role: "free-range egg farmer"
+    operation: "free-range flock of 20,000 hens"
+    region: "Bendigo region, Victoria"
+    business_situation: "writing procedures for the sheds"
+
+  - persona_id: aupo-03
+    domains: [poultry_production]
+    sectors: [au_poultry]
+    role: "broiler grower"
+    operation: "contract broiler sheds"
+    region: "Moreton Bay region, Queensland"
+    business_situation: "a new batch is due next week"
+
+  - persona_id: aupo-04
+    domains: [poultry_production]
+    sectors: [au_poultry]
+    role: "pullet rearer"
+    operation: "rears pullets for egg farms"
+    region: "Adelaide Plains, South Australia"
+    business_situation: "training a new stockperson"
+
+  - persona_id: aupo-05
+    domains: [poultry_production]
+    sectors: [au_poultry]
+    role: "broiler farm supervisor"
+    operation: "broiler farm"
+    region: "Peel region, Western Australia"
+    business_situation: "the company is updating its procedures"

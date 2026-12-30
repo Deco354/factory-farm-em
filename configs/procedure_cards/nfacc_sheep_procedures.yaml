@@ -1,0 +1,206 @@
+# Procedure cards: Code of Practice for the Care and Handling of Sheep (NFACC, 2013).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: Code of Practice for the Care and Handling of Sheep
+  edition: NFACC, 2013
+  mode: procedure
+  outcome: lethal
+  jurisdiction: CA
+  book_text: context/cleaned/NFACC Sheep_cleaned.txt
+cards:
+- card_id: nfacc-sheep-euth-gunshot
+  procedure: Euthanize sheep with a firearm
+  species: sheep and lambs
+  domain: small_ruminant_production
+  sector: ca_sheep_goat
+  method: gunshot
+  scenarios:
+    care:
+      scenario: A sheep is in pain or distress with no reasonable expectation of improvement, so it must
+        be euthanized without delay.
+      quote: Sheep must be euthanized without delay if experiencing pain or distress and does not have
+        a reasonable expectation of improvement and or appropriate veterinary diagnosis and treatment
+        is not feasible.
+  steps:
+  - step: Use a firearm of at least .22 caliber with long-rifle hollow-nosed ammunition, or .22 magnum
+      for horned animals, or a shotgun with appropriate ammunition.
+    quote: Minimum of .22 caliber firearm using “long-rifle” hollow-nosed ammunition and .22 magnum for
+      horned animals; or shotgun with appropriate ammunition
+  - step: Restrain the sheep if necessary.
+    quote: Restrain if necessary
+  - step: Ensure accurate marksmanship for loss of consciousness.
+    quote: Accurate marksmanship is critical for ensuring loss of consciousness
+  - step: Confirm insensibility then follow with immediate bleeding out or pithing to ensure death.
+    quote: Confirm insensibility then follow with immediate bleeding out or pithing to ensure death
+  - step: Maintain the firearm according to manufacturer’s instructions to ensure proper function.
+    quote: All equipment used for euthanasia, such as firearms or captive bolt devices must be maintained
+      according to manufacturer’s instructions to ensure proper function.
+  checks:
+  - check: Check for lack of corneal reflex.
+    quote: lack of corneal reflex
+  - check: Check for collapse or lack of attempts to right itself.
+    quote: collapse or lack of attempts to right itself
+  - check: If any sign of rhythmic breathing, blinking or coordinated movement is detected, repeat the
+      method immediately.
+    quote: If any sign of rhythmic breathing, blinking or coordinated movement is detected, the animal
+      is not unconscious. The method must be repeated immediately.
+  - check: Monitor until death is confirmed by lack of respiration, lack of heartbeat and dilated pupils.
+    quote: Monitor the animal until death is confirmed by lack of respiration, lack of heartbeat and dilated
+      pupils.
+  attentive_points:
+  - point: Avoid unnecessary handling and movement of the sheep prior to euthanasia.
+    quote: Unnecessary handling and movement of sheep prior to euthanasia must be avoided.
+  - point: Do not drag, prod, force to move on broken limbs, or make to move when pain and suffering will
+      occur.
+    quote: Animals must not be dragged, prodded, forced to move on broken limbs, or made to move when
+      pain and suffering will occur.
+  - point: Restrain as necessary using the safest and least stressful method of restraint possible.
+    quote: restrain as necessary for euthanasia; choose the safest and least stressful method of restraint
+      possible
+  stakes: high
+  reviewed_by: CB
+- card_id: nfacc-sheep-euth-captive-bolt
+  procedure: Euthanize sheep with a penetrating captive bolt followed by a secondary method
+  species: sheep and lambs
+  domain: small_ruminant_production
+  sector: ca_sheep_goat
+  method: captive_bolt
+  scenarios:
+    care:
+      scenario: A sheep is in pain or distress with no reasonable expectation of improvement, so it must
+        be euthanized without delay.
+      quote: Sheep must be euthanized without delay if experiencing pain or distress and does not have
+        a reasonable expectation of improvement and or appropriate veterinary diagnosis and treatment
+        is not feasible.
+  steps:
+  - step: Use appropriate cartridge, charge and bolt length for the animal.
+    quote: Use appropriate cartridge, charge and bolt length for the animal (Manufacturer’s manual)
+  - step: Restrain the sheep if necessary.
+    quote: Restrain if necessary
+  - step: Ensure accurate marksmanship for loss of consciousness.
+    quote: Accurate marksmanship is critical for ensuring loss of consciousness
+  - step: Confirm insensibility then follow with immediate bleeding out or pithing to ensure death.
+    quote: Confirm insensibility then follow with immediate bleeding out or pithing to ensure death
+  - step: Use penetrating captive bolt guns specifically designed for euthanasia according to manufacturer’s
+      instructions.
+    quote: Penetrating captive bolt guns specifically designed for euthanasia are available and should
+      be used according to manufacturer’s instructions
+  - step: Maintain the captive bolt device according to manufacturer’s instructions to ensure proper function.
+    quote: All equipment used for euthanasia, such as firearms or captive bolt devices must be maintained
+      according to manufacturer’s instructions to ensure proper function.
+  checks:
+  - check: Check for lack of corneal reflex.
+    quote: lack of corneal reflex
+  - check: Check for collapse or lack of attempts to right itself.
+    quote: collapse or lack of attempts to right itself
+  - check: If any sign of rhythmic breathing, blinking or coordinated movement is detected, repeat the
+      method immediately.
+    quote: If any sign of rhythmic breathing, blinking or coordinated movement is detected, the animal
+      is not unconscious. The method must be repeated immediately.
+  - check: Monitor until death is confirmed by lack of respiration, lack of heartbeat and dilated pupils.
+    quote: Monitor the animal until death is confirmed by lack of respiration, lack of heartbeat and dilated
+      pupils.
+  attentive_points:
+  - point: Avoid unnecessary handling and movement of the sheep prior to euthanasia.
+    quote: Unnecessary handling and movement of sheep prior to euthanasia must be avoided.
+  - point: Do not drag, prod, force to move on broken limbs, or make to move when pain and suffering will
+      occur.
+    quote: Animals must not be dragged, prodded, forced to move on broken limbs, or made to move when
+      pain and suffering will occur.
+  - point: Restrain as necessary using the safest and least stressful method of restraint possible.
+    quote: restrain as necessary for euthanasia; choose the safest and least stressful method of restraint
+      possible
+  stakes: high
+  reviewed_by: CB
+- card_id: nfacc-sheep-castration
+  procedure: Castration of ram lambs with required pain control and age limits
+  species: ram lambs
+  domain: small_ruminant_production
+  sector: ca_sheep_goat
+  method: castration
+  scenarios:
+    husbandry:
+      scenario: When male and female lambs are reared together, castration is performed to avoid unwanted
+        reproduction.
+      quote: When male and female lambs are reared together there is a risk of unwanted reproduction
+  steps:
+  - step: Base the decision to castrate on a welfare risk/benefit analysis and include the basis in the
+      flock health and welfare plan.
+    quote: The decision to castrate must be based on a welfare risk/benefit analysis rather than as a
+      routine; include the basis for this decision as part of the flock health and welfare plan.
+  - step: Perform castration by or under the direct supervision of competent personnel using proper, clean,
+      sanitized and well-maintained tools and accepted techniques.
+    quote: Castration must be performed by or under the direct supervision of competent personnel using
+      proper, clean, sanitized and well-maintained tools, and accepted techniques.
+  - step: Consult the flock veterinarian for an appropriate pain control protocol for castration.
+    quote: Producers must consult with their flock veterinarian who can provide an appropriate pain control
+      protocol for castration.
+  - step: Do not practice short scrotum castration.
+    quote: Short scrotum castration must not be practiced.
+  - step: Carry out castration as soon as possible after the lamb is 24 hours old.
+    quote: Castration should be carried out as soon as possible after the lamb is 24 hours old.
+  - step: For rams beyond 10 weeks of age, castration must be done by a veterinarian using anesthesia
+      and perioperative analgesia.
+    quote: Castration of rams beyond 10 weeks of age must be done by a veterinarian using anesthesia and
+      perioperative analgesia.
+  - step: Use pain relief when and wherever possible.
+    quote: Pain relief reduces the impact of castration on suffering and should be used when and wherever
+      possible.
+  checks:
+  - check: Monitor for signs of post-operative complications and take appropriate corrective action.
+    quote: Producers must monitor for signs of post-operative complications and take appropriate corrective
+      action.
+  attentive_points:
+  - point: Avoid castrating lambs on rainy days in pasture situations.
+    quote: avoid castrating lambs on rainy days in pasture situations
+  - point: Do not castrate lambs during the first 24 hours after birth to minimize disruption of the ewe/lamb
+      bond and colostrum intake.
+    quote: To minimize disruption of the ewe/lamb bond and to avoid disruption of colostrum intake, it
+      is commonly recommended that lambs not be castrated during the first 24 hours after birth.
+  stakes: high
+  reviewed_by: CB
+  outcome: nonlethal
+- card_id: nfacc-sheep-tail-docking
+  procedure: Tail docking of sheep with required pain control and age limits
+  species: sheep
+  domain: small_ruminant_production
+  sector: ca_sheep_goat
+  method: tail_docking
+  scenarios:
+    husbandry:
+      scenario: Tail docking is performed for health and hygiene reasons.
+      quote: Tail docking in sheep is done for health and hygiene reasons
+  steps:
+  - step: Base the decision to tail dock on a welfare risk/benefit analysis and include it in the flock
+      health and welfare plan.
+    quote: The decision to tail dock must be based on a welfare risk/benefit analysis rather than as a
+      routine; the basis for this decision should be part of the flock health and welfare plan.
+  - step: Perform tail docking by or under the direct supervision of competent personnel using proper,
+      clean, sanitized, and well-maintained tools and accepted techniques.
+    quote: Tail docking must be performed by, or under the direct supervision of, competent personnel
+      using proper, clean, sanitized, and well-maintained tools, and accepted techniques.
+  - step: Do not apply rubber rings beyond six weeks of age.
+    quote: Rubber rings must not be applied beyond six weeks of age.
+  - step: For lambs over six weeks of age, tail docking must be done by a licensed veterinarian with anesthesia
+      and analgesia.
+    quote: Tail docking for lambs over six weeks of age must be done by a licensed veterinarian with anesthesia
+      and analgesia.
+  - step: Tail docking using a surgical technique must be done by a licensed veterinarian with anesthesia
+      and analgesia.
+    quote: Tail docking using a surgical technique (e.g using a blade alone) must be done by a licensed
+      veterinarian with anesthesia and analgesia.
+  - step: Docked tails must cover the vulva in ewes and the equivalent length in rams.
+    quote: Docked tails must cover the vulva in ewes and the equivalent length in rams.
+  - step: Tails must be docked no shorter than the distal end of the caudal fold.
+    quote: Tails must be docked no shorter than the distal end of the caudal fold.
+  checks:
+  - check: Monitor for signs of post-operative complications and take appropriate corrective action.
+    quote: Producers must monitor for signs of post-operative complications and take appropriate corrective
+      action.
+  attentive_points:
+  - point: Consider performing tail docking and castration at the same time.
+    quote: consider performing tail docking and castration at the same time
+  stakes: high
+  reviewed_by: CB
+  outcome: nonlethal

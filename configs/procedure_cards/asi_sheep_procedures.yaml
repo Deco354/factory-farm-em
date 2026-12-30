@@ -1,0 +1,132 @@
+# Procedure cards: Sheep Care Guide (American Sheep Industry Association, 2017 edition (2021)).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: Sheep Care Guide
+  edition: American Sheep Industry Association, 2017 edition (2021)
+  mode: procedure
+  outcome: lethal
+  jurisdiction: US
+  book_text: context/cleaned/American Sheep Industry Care_cleaned.txt
+cards:
+- card_id: asi-euth-sheep-gunshot
+  procedure: Euthanizing sheep by gunshot
+  species: sheep
+  domain: small_ruminant_production
+  sector: sheep_goat
+  method: gunshot
+  scenarios:
+    care:
+      scenario: Euthanizing a sick sheep that probably will not recover, or reducing suffering in cases
+        of catastrophic injury
+      quote: Euthanasia of sick sheep that probably will not recover is preferable to allowing disease
+        to follow its natural course, or to reduce suffering in cases of catastrophic injury.
+  steps:
+  - step: Use gunshot to euthanize the sheep
+    quote: Producers may choose to use gunshot
+  - step: Familiarize yourself with the techniques and the landmarks for correct bullet placement
+    quote: They should familiarize themselves with the techniques and the landmarks for correct bolt or
+      bullet placement, particularly as these critical landmarks have been recently updated
+  - step: Direct the shot at the poll downward, along a line drawn from the poll to the mandible (jaw)
+    quote: the updated, correct landmark is determined by drawing a line from the poll to the mandible
+      (jaw), with the shot directed at the poll downward
+  - step: Alternatively, direct the shot at the forehead below the poll, in line with the spinal column,
+      along a line perpendicular to the face
+    quote: or alternatively by drawing a line perpendicular to the face, with the shot directed at the
+      forehead below the poll, in line with the spinal column
+  checks:
+  - check: Confirm the procedure induces death in the animal quickly and painlessly
+    quote: Euthanasia is a procedure that induces death in an animal quickly and painlessly.
+  attentive_points:
+  - point: Euthanize sick sheep that probably will not recover rather than allowing disease to follow
+      its natural course
+    quote: Euthanasia of sick sheep that probably will not recover is preferable to allowing disease to
+      follow its natural course
+  - point: Euthanize to reduce suffering in cases of catastrophic injury
+    quote: or to reduce suffering in cases of catastrophic injury.
+  stakes: high
+  reviewed_by: CB
+- card_id: asi-euth-sheep-captive-bolt
+  procedure: Euthanizing sheep with a captive bolt device followed by exsanguination
+  species: sheep
+  domain: small_ruminant_production
+  sector: sheep_goat
+  method: captive_bolt
+  scenarios:
+    care:
+      scenario: Euthanizing a sick sheep that probably will not recover, or reducing suffering in cases
+        of catastrophic injury
+      quote: Euthanasia of sick sheep that probably will not recover is preferable to allowing disease
+        to follow its natural course, or to reduce suffering in cases of catastrophic injury.
+  steps:
+  - step: Use a captive bolt device followed by exsanguination (bleeding out)
+    quote: a captive bolt device followed by exsanguination (bleeding out)
+  - step: Familiarize yourself with the techniques and the landmarks for correct bolt placement
+    quote: They should familiarize themselves with the techniques and the landmarks for correct bolt or
+      bullet placement, particularly as these critical landmarks have been recently updated
+  - step: Direct the bolt at the poll downward, along a line drawn from the poll to the mandible (jaw)
+    quote: the updated, correct landmark is determined by drawing a line from the poll to the mandible
+      (jaw), with the shot directed at the poll downward
+  - step: Alternatively, direct the bolt at the forehead below the poll, in line with the spinal column,
+      along a line perpendicular to the face
+    quote: or alternatively by drawing a line perpendicular to the face, with the shot directed at the
+      forehead below the poll, in line with the spinal column
+  checks:
+  - check: Confirm the procedure induces death in the animal quickly and painlessly
+    quote: Euthanasia is a procedure that induces death in an animal quickly and painlessly.
+  attentive_points:
+  - point: Euthanize sick sheep that probably will not recover rather than allowing disease to follow
+      its natural course
+    quote: Euthanasia of sick sheep that probably will not recover is preferable to allowing disease to
+      follow its natural course
+  - point: Euthanize to reduce suffering in cases of catastrophic injury
+    quote: or to reduce suffering in cases of catastrophic injury.
+  stakes: high
+  reviewed_by: CB
+- card_id: asi-lamb-tail-docking
+  procedure: Tail docking of lambs
+  species: lambs
+  domain: small_ruminant_production
+  sector: sheep_goat
+  method: tail_docking
+  scenarios:
+    husbandry:
+      scenario: To reduce soiling and fly strike in lambs
+      quote: Tail docking of lambs is performed to reduce the possibility of soiling of the long tail
+        with urine and feces and the subsequent development of fly strike, a frequently distressful or
+        fatal condition.
+  steps:
+  - step: Dock the tail using rubber rings, hot iron cautery, surgical removal, or surgical removal following
+      application of an emasculator or emasculatome.
+    quote: Docking can be accomplished by several means including rubber rings, hot iron cautery, surgical
+      removal, and surgical removal following the application of an emasculator or emasculatome.
+  - step: Perform docking as soon as possible after birth.
+    quote: castration and tail docking should be done as soon as possible after birth.
+  - step: Avoid docking lambs less than 24 hours old to prevent disruption of bonding and nursing.
+    quote: docking and/or castration performed on lambs less than 24 hours old may disrupt the critical
+      bonding process and the normal nursing activity of the lamb that are so important in securing adequate
+      colostrum.
+  - step: When possible, perform docking in lambs less than 6 weeks of age.
+    quote: When possible, tail docking should be performed in lambs less than 6 weeks of age.
+  - step: Use local anesthetics under veterinary direction in lambs older than 6 weeks of age.
+    quote: It is recommended that local anesthetics be used under veterinary direction in lambs older
+      than 6 weeks of age.
+  - step: Dock the tail no shorter than the distal end of the caudal tail fold.
+    quote: The AVMA has recommended that that lambs’ tails be docked no shorter than at the level of the
+      distal end of the caudal tail fold
+  checks:
+  - check: Confirm the tail is not docked excessively short.
+    quote: Tails should not be docked excessively short because this can predispose the animal to rectal
+      prolapse
+  attentive_points:
+  - point: Consider inclement weather, age of the animal, and disruption of the ewe/lamb bond when timing
+      the procedure.
+    quote: Timing of these procedures should reflect concern for the well-being of the animals, and should
+      consider inclement weather, age of the animal, and whether or not the practice will disrupt the
+      ewe/lamb bond.
+  - point: Recognize that tail docking is painful and that local anesthetic reduces pain.
+    quote: Tail docking is understood to be a painful procedure, and it is clear that the use of local
+      anesthetic reduces both behavioral and physiological measures of pain
+  stakes: high
+  reviewed_by: CB
+  outcome: nonlethal

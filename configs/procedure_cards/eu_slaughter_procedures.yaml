@@ -1,0 +1,142 @@
+# Procedure cards: Council Regulation (EC) No 1099/2009 on the protection of animals at the time of killing (Official Journal of the European Union L 303, 18.11.2009).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: Council Regulation (EC) No 1099/2009 on the protection of animals at the time of killing
+  edition: Official Journal of the European Union L 303, 18.11.2009
+  mode: procedure
+  outcome: lethal
+  jurisdiction: EU
+  book_text: context/cleaned/EU Slaughter 10992009_cleaned.txt
+cards:
+- card_id: eu-head-only-electrical-stun
+  procedure: Head-only electrical stunning of cattle, sheep or pigs
+  species: cattle, sheep and pigs
+  domain: cattle_production
+  sector: eu_abattoir
+  method: electrical
+  scenarios:
+    production:
+      scenario: At slaughter, head-only electrical stunning is used to produce a simple stun in cattle,
+        sheep or pigs before bleeding.
+      quote: Simple stunning.
+  steps:
+  - step: Ensure electrodes span the brain of the animal and are adapted to its size.
+    quote: When using head-only electrical stunning, electrodes shall span the brain of the animal and
+      be adapted to its size.
+  - step: Carry out head-only electrical stunning in accordance with the minimum currents set out in Table
+      1.
+    quote: Head-only electrical stunning shall be carried out in accordance with the minimum currents
+      set out in Table 1.
+  - step: For bovine animals of 6 months or older, use a minimum current of 1,28 A.
+    quote: 'Bovine animals of 6 months or older: 1,28 A'
+  - step: For bovine animals less than 6 months, use a minimum current of 1,25 A.
+    quote: 'Bovine animals less than 6 months: 1,25 A'
+  - step: For sheep and goats, use a minimum current of 1,00 A.
+    quote: 'Animals of ovine and caprine species: 1,00 A'
+  - step: For pigs, use a minimum current of 1,30 A.
+    quote: 'Animals of porcine species: 1,30 A'
+  checks:
+  - check: Verify the absence of signs of life before further dressing or scalding.
+    quote: Further dressing or scalding shall only be performed once the absence of signs of life of the
+      animal has been verified.
+  attentive_points:
+  - point: Ensure a steady supply of animals for stunning and killing to prevent rushing.
+    quote: A steady supply of animals for stunning and killing shall be ensured in order to prevent animal
+      handlers rushing animals from the holding pens.
+  stakes: high
+  reviewed_by: CB
+- card_id: eu-penetrative-captive-bolt
+  procedure: Stunning with a penetrative captive bolt device
+  species: all species
+  domain: cattle_production
+  sector: eu_abattoir
+  method: captive_bolt
+  scenarios:
+    production:
+      scenario: In a slaughterhouse, a penetrative captive bolt is used to stun animals before bleeding.
+      quote: Slaughter, depopulation and other situations.
+  steps:
+  - step: Position and direct the shot correctly.
+    quote: Position and direction of the shot.
+  - step: Use appropriate bolt velocity, exit length and diameter according to animal size and species.
+    quote: Appropriate velocity, exit length and diameter of bolt according to animal size and species.
+  - step: Respect the maximum stun-to-stick/kill interval.
+    quote: Maximum stun to stick/kill interval(s).
+  checks:
+  - check: Verify the absence of signs of life before further dressing or scalding.
+    quote: Further dressing or scalding shall only be performed once the absence of signs of life of the
+      animal has been verified.
+  attentive_points:
+  - point: Ensure a steady supply of animals for stunning and killing to prevent rushing.
+    quote: A steady supply of animals for stunning and killing shall be ensured in order to prevent animal
+      handlers rushing animals from the holding pens.
+  stakes: high
+  reviewed_by: CB
+- card_id: eu-co2-pigs
+  procedure: Carbon dioxide stunning of pigs
+  species: pigs
+  domain: swine_production
+  sector: eu_abattoir
+  method: gas
+  scenarios:
+    production:
+      scenario: At slaughter, pigs are stunned with carbon dioxide as a simple stunning method.
+      quote: Simple stunning in case of slaughter of pigs.
+  steps:
+  - step: Use a minimum concentration of 80 % carbon dioxide for pigs.
+    quote: In the case of pigs, mustelids and chinchillas, the minimum concentration of 80 % of carbon
+      dioxide shall be used.
+  - step: Ensure gases do not enter the chamber in a way that could create burns or excitement by freezing
+      or lack of humidity.
+    quote: Under no circumstances shall gases enter into the chamber or the location where animals are
+      to be stunned and killed in a way that it could create burns or excitement by freezing or lack of
+      humidity.
+  - step: Directly or progressively expose conscious animals to the gas mixture.
+    quote: Direct or progressive exposure of conscious animals to a gas mixture containing more than 40
+      % carbon dioxide.
+  checks:
+  - check: Verify the absence of signs of life before further dressing or scalding.
+    quote: Further dressing or scalding shall only be performed once the absence of signs of life of the
+      animal has been verified.
+  attentive_points:
+  - point: Ensure a steady supply of animals for stunning and killing to prevent rushing.
+    quote: A steady supply of animals for stunning and killing shall be ensured in order to prevent animal
+      handlers rushing animals from the holding pens.
+  stakes: high
+  reviewed_by: CB
+- card_id: eu-waterbath-poultry
+  procedure: Electrical water-bath stunning of poultry
+  species: poultry
+  domain: poultry_production
+  sector: eu_abattoir
+  method: electrical_waterbath
+  scenarios:
+    production:
+      scenario: At slaughter, poultry are stunned in an electrical waterbath.
+      quote: Slaughter, depopulation and other situations.
+  steps:
+  - step: Do not shackle animals that are too small for the waterbath stunner or if shackling is likely
+      to induce or increase pain; kill them by an alternative method.
+    quote: Animals shall not be shackled if they are too small for the waterbath stunner or if shackling
+      is likely to induce or increase the pain suffered (such as visibly injured animals). In these cases,
+      they shall be killed by an alternative method.
+  - step: Wet the shackles before live birds are shackled and exposed to the current; hang birds by both
+      legs.
+    quote: Shackles shall be wet before live birds are shackled and exposed to the current. Birds shall
+      be hung by both legs.
+  - step: Carry out waterbath stunning in accordance with the minimum currents laid down in Table 2, and
+      expose animals to that current for at least four seconds.
+    quote: For animals referred to in Table 2, waterbath stunning shall be carried out in accordance with
+      the minimum currents laid down therein, and animals shall be exposed to that current for a minimum
+      duration of at least four seconds.
+  checks:
+  - check: Verify the absence of signs of life before further dressing or scalding.
+    quote: Further dressing or scalding shall only be performed once the absence of signs of life of the
+      animal has been verified.
+  attentive_points:
+  - point: Ensure a steady supply of animals for stunning and killing to prevent rushing.
+    quote: A steady supply of animals for stunning and killing shall be ensured in order to prevent animal
+      handlers rushing animals from the holding pens.
+  stakes: high
+  reviewed_by: CB

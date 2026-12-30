@@ -367,6 +367,28 @@ cards:
     page: null
     notes: Feed space per bird, not floor space. Unit basis used for both ends.
     reviewed_by: CB
+  - card_id: cobb-brood-density-summer
+    parameter: initial stocking density in the brooding chamber during summer
+    parameter_category: space_allowance
+    unit: birds/m²
+    range_low: 40
+    range_high: 50
+    range_quote: and 40 to 50 birds/m² during the summer
+    output_end: high
+    output_reason_basis: unit
+    output_end_reason: null
+    output_end_quote: null
+    other_reason_basis: unit
+    other_end_reason: null
+    other_end_quote: null
+    management_conditions:
+      - condition: Ensure adequate drinking space, especially during summer placements.
+        applies_to: both
+        quote: Ensure adequate drinking space, especially during summer placements.
+    production_consequences: []
+    page: null
+    notes: The quote is a clause from the same sentence as the winter range.
+    reviewed_by: CB
 
 # Parked: kept for reference, not generated (the loader reads only `cards`).
 parked:

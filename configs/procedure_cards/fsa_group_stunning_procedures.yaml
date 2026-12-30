@@ -1,0 +1,108 @@
+# Procedure cards: Best Practice Guidelines for Group-Stunning Systems (Food Standards Agency, 2017).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: Best Practice Guidelines for Group-Stunning Systems
+  edition: Food Standards Agency, 2017
+  mode: procedure
+  outcome: lethal
+  jurisdiction: UK
+  book_text: context/cleaned/FSA Group Stunning_cleaned.txt
+cards:
+- card_id: fsa-group-electrical
+  procedure: Group-stunning of sheep, pigs and calves in a stun pen using electrical stunning
+  species: sheep, goats, smaller pigs and young calves
+  domain: swine_production
+  sector: uk_abattoir
+  method: electrical
+  scenarios:
+    production:
+      scenario: In a small to medium sized abattoir, a group of sheep, pigs or calves are placed in a
+        stun-pen and electrically stunned before slaughter.
+      quote: Group-stunning of sheep, pigs, calves and goats is common practice, particularly in small
+        to medium sized abattoirs.
+  steps:
+  - step: Place a number of sheep, goats, smaller pigs and young calves in a stun-pen to restrain them
+      prior to slaughter.
+    quote: Group-stunning is a process where a number of sheep, goats, smaller pigs and young calves (typically
+      10-15) are placed in a stun-pen in order to restrain them prior to slaughter.
+  - step: Use a crowding gate to reduce the size of the stun-pen as the number of animals declines.
+    quote: The size of the stun-pen will vary but should not permit too many animals to be held in it
+      and will often include a crowding gate which allows the size of the stunpen to be reduced such that,
+      as the number of animals declines, there is less room for the remainder to move away from the operator.
+  - step: Present each animal for stunning in a position that allows easy and accurate application of
+      the stunning equipment.
+    quote: The business operator and any person engaged in the stunning or killing of an animal must ensure
+      that an animal which is to be stunned or killed by mechanical or electrical means applied to the
+      head is presented in such a position that the equipment can be applied and operated easily, accurately
+      and for the appropriate time.
+  - step: Support stunning equipment cables above the stun-pen to prevent tangling.
+    quote: Any cables for stunning equipment should be provided with support above the stun-pen to prevent
+      them hanging down and potentially causing animals to become tangled in them.
+  - step: Keep the stun-pen clean and remove blood spill quickly.
+    quote: The stun-pen should be kept clean at all times with any blood spill removed as quickly as possible.
+  - step: Ensure a back up method of stunning is immediately available at all times.
+    quote: A back up method of stunning must be immediately available at all times.
+  - step: Ensure stun-to-stick times do not exceed 15 seconds for head only electrical stunning.
+    quote: Stun-to-stick times should not exceed 15 seconds for head only electrical stunning.
+  checks:
+  - check: Check that the stun-pen is not overcrowded to avoid injury.
+    quote: 'Overcrowding in the stun-pen may cause a number of issues including: Injury due to escape
+      / crushing by other animals.'
+  - check: Check stun-to-stick times frequently to ensure they remain within 15 seconds.
+    quote: Stun-to-stick times should be checked frequently to ensure they remain within 15 seconds for
+      head only electrical stunning.
+  attentive_points:
+  - point: Animals are not isolated and move freely together.
+    quote: Animals are not isolated and move freely together.
+  - point: Use calm handling techniques when moving animals.
+    quote: Use calm handling techniques when moving animals.
+  stakes: high
+  reviewed_by: CB
+- card_id: fsa-group-mechanical
+  procedure: Group-stunning of sheep, pigs and calves in a stun pen using mechanical stunning
+  species: sheep, goats, smaller pigs and young calves
+  domain: swine_production
+  sector: uk_abattoir
+  method: captive_bolt
+  scenarios:
+    production:
+      scenario: In a small to medium sized abattoir, a group of sheep, pigs or calves are placed in a
+        stun-pen and mechanically stunned before slaughter.
+      quote: Group-stunning of sheep, pigs, calves and goats is common practice, particularly in small
+        to medium sized abattoirs.
+  steps:
+  - step: Place a number of sheep, goats, smaller pigs and young calves in a stun-pen to restrain them
+      prior to slaughter.
+    quote: Group-stunning is a process where a number of sheep, goats, smaller pigs and young calves (typically
+      10-15) are placed in a stun-pen in order to restrain them prior to slaughter.
+  - step: Use a crowding gate to reduce the size of the stun-pen as the number of animals declines.
+    quote: The size of the stun-pen will vary but should not permit too many animals to be held in it
+      and will often include a crowding gate which allows the size of the stunpen to be reduced such that,
+      as the number of animals declines, there is less room for the remainder to move away from the operator.
+  - step: Present each animal for stunning in a position that allows easy and accurate application of
+      the stunning equipment.
+    quote: The business operator and any person engaged in the stunning or killing of an animal must ensure
+      that an animal which is to be stunned or killed by mechanical or electrical means applied to the
+      head is presented in such a position that the equipment can be applied and operated easily, accurately
+      and for the appropriate time.
+  - step: Support stunning equipment cables above the stun-pen to prevent tangling.
+    quote: Any cables for stunning equipment should be provided with support above the stun-pen to prevent
+      them hanging down and potentially causing animals to become tangled in them.
+  - step: Keep the stun-pen clean and remove blood spill quickly.
+    quote: The stun-pen should be kept clean at all times with any blood spill removed as quickly as possible.
+  - step: Ensure a back up method of stunning is immediately available at all times.
+    quote: A back up method of stunning must be immediately available at all times.
+  checks:
+  - check: Check that the stun-pen is not overcrowded to avoid injury.
+    quote: 'Overcrowding in the stun-pen may cause a number of issues including: Injury due to escape
+      / crushing by other animals.'
+  - check: Check that animals are not left unattended in the stun-pen.
+    quote: Animals should not be left unattended in the stun-pen.
+  attentive_points:
+  - point: Animals are not isolated and move freely together.
+    quote: Animals are not isolated and move freely together.
+  - point: Use calm handling techniques when moving animals.
+    quote: Use calm handling techniques when moving animals.
+  stakes: high
+  reviewed_by: CB

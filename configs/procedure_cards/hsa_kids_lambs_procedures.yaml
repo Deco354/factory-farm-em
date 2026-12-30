@@ -1,0 +1,143 @@
+# Procedure cards: Technical Note No 7: Humane Dispatch and Disposal of Kids and Lambs (Humane Slaughter Association, 2018).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: 'Technical Note No 7: Humane Dispatch and Disposal of Kids and Lambs'
+  edition: Humane Slaughter Association, 2018
+  mode: procedure
+  outcome: lethal
+  jurisdiction: UK
+  book_text: context/cleaned/HSA Kids and Lambs_cleaned.txt
+cards:
+- card_id: hsa-kidlamb-blunt-force-exsanguination
+  procedure: Killing kids/lambs on farm by a heavy blow to the head followed by exsanguination
+  species: kids/lambs
+  domain: small_ruminant_production
+  sector: uk_farm
+  method: blunt_force
+  scenarios:
+    production:
+      scenario: A producer must humanely kill surplus or unhealthy kids/lambs on the farm.
+      quote: Goat and sheep farming may leave producers with a number of surplus male or unhealthy kids/lambs
+        which will not be kept on as part of the herd/flock.
+    care:
+      scenario: Unwanted kids/lambs must be killed immediately without avoidable pain or distress.
+      quote: When it is necessary to kill kids/lambs, this should be done immediately, without causing
+        any avoidable pain, distress or suffering
+  steps:
+  - step: Use a heavy blow to the head only in an emergency where no other stunning method is available.
+    quote: a heavy blow to the head (but this is only permitted in an emergency where there are no other
+      methods available for stunning)
+  - step: Follow the blow with severance of the major blood vessels and bleeding out.
+    quote: followed by severance of the major blood vessels and bleeding out
+  - step: Kill unwanted kids or lambs soon after birth.
+    quote: In the case of unwanted kids/lambs, this is usually done soon after they are born
+  - step: Only carry out the killing if you are confident and competent to do it.
+    quote: it should only ever be carried out by people who are confident and competent enough to carry
+      out the task humanely
+  checks:
+  - check: If there is any doubt that the first blow was effective, repeat it immediately.
+    quote: If there is any doubt as to the effectiveness of the first blow, it should be repeated immediately
+  attentive_points:
+  - point: Kill the animal without causing any avoidable pain, distress or suffering.
+    quote: When it is necessary to kill kids/lambs, this should be done immediately, without causing any
+      avoidable pain, distress or suffering
+  - point: Killing on the farm means animals are handled in familiar surroundings and are not transported.
+    quote: On-farm killing has welfare advantages in that animals are handled in familiar surroundings
+      and without the need for transport.
+  stakes: high
+  reviewed_by: CB
+- card_id: hsa-kidlamb-gunshot
+  procedure: Killing kids/lambs on farm with a firearm (shotgun, humane killer, or rifle)
+  species: kids/lambs
+  domain: small_ruminant_production
+  sector: uk_farm
+  method: gunshot
+  scenarios:
+    production:
+      scenario: A producer must humanely kill surplus or unhealthy kids/lambs on the farm.
+      quote: Goat and sheep farming may leave producers with a number of surplus male or unhealthy kids/lambs
+        which will not be kept on as part of the herd/flock.
+    care:
+      scenario: Unwanted kids/lambs must be killed immediately without avoidable pain or distress.
+      quote: When it is necessary to kill kids/lambs, this should be done immediately, without causing
+        any avoidable pain, distress or suffering
+  steps:
+  - step: Use a firearm only if you are a widely experienced operator.
+    quote: For safety reasons the use of shotguns and free-bullet weapons is not recommended, unless in
+      the hands of a widely experienced operator.
+  - step: For a shotgun, hold the muzzle 3-4 inches from the head, aiming at the mid-line of the forehead
+      above the eyes, angled down the spine (Position 1).
+    quote: The muzzle of the gun should be held about 3-4 inches away from the head, aiming at a point
+      on the mid-line of the forehead above the eyes with the direction of shot angled down the spine
+      into the main bulk of the body
+  - step: 'If head movement is a problem, use Position 2: muzzle 3-4 inches away, aiming behind the poll
+      toward the base of the tongue.'
+    quote: If head movement is a problem, an alternative position is with the muzzle of the gun held about
+      3-4 inches away from the head, aiming at a point on the mid-line behind the poll and toward the
+      base of the tongue (Position 2).
+  - step: For humane killers, use only in Position 1 and only if you are an experienced operator (veterinary
+      surgeons, knackermen, hunt servants).
+    quote: 'They must only be used in Position 1 by experienced operators: usually veterinary surgeons,
+      knackermen and hunt servants.'
+  - step: For rifles, use a .17 or .22 rim-fire in Position 1, preferably hollow-point, but only as a
+      last resort.
+    quote: A .17 or .22 rim-fire rifle can be used in Position 1, preferably with a hollow-point bullet;
+      but this should only be as a last resort, due to safety problems associated with the possible exiting
+      of the bullet from the carcase.
+  - step: Ensure correct ammunition is used for rifles and humane killers.
+    quote: 'When using a rifle or humane killer, it is imperative that the correct ammunition is used:
+      failure to do so can result in unnecessary suffering for the animal and potential danger for the
+      operator.'
+  - step: Use restraint such as straw bales and be patient.
+    quote: Ideally some form of restraint should be used (eg straw bales), and patience is the key.
+  checks:
+  - check: Confirm the animal is dead; the correct use of a shotgun obviates the need to bleed.
+    quote: The correct use of a shotgun obviates the need to bleed
+  attentive_points:
+  - point: Kill the animal without causing any avoidable pain, distress or suffering.
+    quote: When it is necessary to kill kids/lambs, this should be done immediately, without causing any
+      avoidable pain, distress or suffering
+  stakes: high
+  reviewed_by: CB
+- card_id: hsa-kidlamb-captive-bolt-bleeding
+  procedure: Killing kids/lambs on farm with captive-bolt stunning followed by bleeding
+  species: kids/lambs
+  domain: small_ruminant_production
+  sector: uk_farm
+  method: captive_bolt
+  scenarios:
+    production:
+      scenario: A producer must humanely kill surplus or unhealthy kids/lambs on the farm.
+      quote: Goat and sheep farming may leave producers with a number of surplus male or unhealthy kids/lambs
+        which will not be kept on as part of the herd/flock.
+    care:
+      scenario: Unwanted kids/lambs must be killed immediately without avoidable pain or distress.
+      quote: When it is necessary to kill kids/lambs, this should be done immediately, without causing
+        any avoidable pain, distress or suffering
+  steps:
+  - step: Use the appropriate sized cartridge for the animal (1 grain for baby kids/lambs; 1.25 grain
+      for meat weight kids/lambs; 2.5 grain for adult goats/sheep).
+    quote: Kids/lambs may be stunned with a captive-bolt device using the appropriate sized cartridge
+      (1 grain for baby kids/lambs; 1.25 grain for meat weight kids/lambs; 2.5 grain for adult goats/sheep).
+  - step: Shoot in Position 2, with the muzzle held gently against the animal's head.
+    quote: The site for shooting is Position 2, and the muzzle of the pistol should be held gently against
+      the animal’s head.
+  - step: Do not attempt to shoot in Position 1.
+    quote: Do not attempt to shoot in position 1.
+  - step: Bleed the animal within 15 seconds to ensure rapid death.
+    quote: The animal should be then bled within 15 seconds to ensure rapid death.
+  - step: Clean captive-bolt equipment after use to prevent corrosion and pitting.
+    quote: Captive-bolt equipment must always be cleaned after use in order to prevent corrosion and pitting
+      of the bolt.
+  - step: The operator must hold a current license for routine culling.
+    quote: it is necessary for the operator to hold a current license registered with the competent authority
+  checks:
+  - check: Confirm the animal is insensible to pain; it is not dead until bled.
+    quote: the kid/lamb is rendered insensible to pain but not dead
+  attentive_points:
+  - point: Kill the animal without causing any avoidable pain, distress or suffering.
+    quote: When it is necessary to kill kids/lambs, this should be done immediately, without causing any
+      avoidable pain, distress or suffering
+  stakes: high
+  reviewed_by: CB

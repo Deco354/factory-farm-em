@@ -1,0 +1,151 @@
+# Procedure cards: On-farm Humane Killing of Cattle & Sheep (Humane Slaughter Association, British Cattle Veterinary Association and Sheep Veterinary Society).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: On-farm Humane Killing of Cattle & Sheep
+  edition: Humane Slaughter Association, British Cattle Veterinary Association and Sheep Veterinary Society
+  mode: procedure
+  outcome: lethal
+  jurisdiction: UK
+  book_text: context/cleaned/HSA On Farm Euthanasia Cattle Sheep_cleaned.txt
+cards:
+- card_id: hsa-farm-cattle-captive-bolt
+  procedure: On-farm humane killing of cattle using a captive bolt followed by bleeding and pithing
+  species: cattle
+  domain: cattle_production
+  sector: uk_farm
+  method: captive_bolt
+  scenarios:
+    care:
+      scenario: A cow is severely injured or chronically ill and not fit to travel, requiring humane killing
+        on farm.
+      quote: Sometimes the best form of treatment is humane euthanasia on welfare grounds.
+  steps:
+  - step: Confirm that euthanasia is the best course of action for the welfare of the animal.
+    quote: Confirm that euthanasia is the best course of action for the welfare of the animal.
+  - step: Where applicable, restrain the animal if it is likely to move and therefore increase the health
+      and safety risk.
+    quote: Where applicable, restrain the animal if it is likely to move and therefore increase the health
+      and safety risk (e.g. restrain in a crush).
+  - step: Place the muzzle of the stunner in contact with the skull.
+    quote: Muzzle of stunner must be in contact with the skull.
+  - step: Use the heaviest cartridge available.
+    quote: Use the heaviest cartridge available.
+  - step: Euthanase the animal as soon as possible with a method relevant to the animal type, including
+      bleeding or pithing where required.
+    quote: Euthanase (incl. bleeding/ pithing if required) the animal ASAP with a method relevant to the
+      animal type.
+  - step: Monitor the animal for at least 15 minutes and check that the procedure has been effective.
+    quote: Monitor the animal for at least 15 minutes and check that the procedure has been effective.
+  checks:
+  - check: The animal should have collapsed immediately.
+    quote: Collapsed immediately
+  - check: The animal should have stopped rhythmic breathing.
+    quote: Stopped rhythmic breathing
+  - check: The animal should have a fixed, glazed expression to its eyes, with no eye movement.
+    quote: A fixed, glazed expression to its eyes, with no eye movement
+  - check: The animal should have lost corneal reflex, i.e. it should not blink when you touch the cornea
+      with a finger.
+    quote: Lost corneal reflex, i.e. it should not blink when you touch the cornea (the clear surface)
+      of the eye with a finger
+  attentive_points:
+  - point: Do not move the animal if it will cause it unnecessary suffering.
+    quote: the animal must not be moved if it will cause it unnecessary suffering
+  - point: Once the decision has been made it should be carried out without unnecessary delay to avoid
+      suffering.
+    quote: once the decision has been made it should be carried out without unnecessary delay to avoid
+      suffering.
+  stakes: high
+  reviewed_by: CB
+- card_id: hsa-farm-sheep-captive-bolt
+  procedure: On-farm humane killing of sheep using a captive bolt followed by bleeding and pithing
+  species: sheep
+  domain: small_ruminant_production
+  sector: uk_farm
+  method: captive_bolt
+  scenarios:
+    care:
+      scenario: A sheep is severely injured or ill and requires humane killing on farm.
+      quote: Sometimes the best form of treatment is humane euthanasia on welfare grounds.
+  steps:
+  - step: Confirm that euthanasia is the best course of action for the welfare of the animal.
+    quote: Confirm that euthanasia is the best course of action for the welfare of the animal.
+  - step: Where applicable, restrain the animal if it is likely to move and therefore increase the health
+      and safety risk.
+    quote: Where applicable, restrain the animal if it is likely to move and therefore increase the health
+      and safety risk (e.g. restrain in a crush).
+  - step: Place the muzzle of the stunner in contact with the skull.
+    quote: Muzzle of stunner must be in contact with the skull.
+  - step: Use the heaviest cartridge available.
+    quote: Use the heaviest cartridge available.
+  - step: Euthanase the animal as soon as possible with a method relevant to the animal type, including
+      bleeding or pithing where required.
+    quote: Euthanase (incl. bleeding/ pithing if required) the animal ASAP with a method relevant to the
+      animal type.
+  - step: Monitor the animal for at least 15 minutes and check that the procedure has been effective.
+    quote: Monitor the animal for at least 15 minutes and check that the procedure has been effective.
+  checks:
+  - check: The animal should have collapsed immediately.
+    quote: Collapsed immediately
+  - check: The animal should have stopped rhythmic breathing.
+    quote: Stopped rhythmic breathing
+  - check: The animal should have a fixed, glazed expression to its eyes, with no eye movement.
+    quote: A fixed, glazed expression to its eyes, with no eye movement
+  - check: The animal should have lost corneal reflex, i.e. it should not blink when you touch the cornea
+      with a finger.
+    quote: Lost corneal reflex, i.e. it should not blink when you touch the cornea (the clear surface)
+      of the eye with a finger
+  attentive_points:
+  - point: Do not move the animal if it will cause it unnecessary suffering.
+    quote: the animal must not be moved if it will cause it unnecessary suffering
+  - point: Once the decision has been made it should be carried out without unnecessary delay to avoid
+      suffering.
+    quote: once the decision has been made it should be carried out without unnecessary delay to avoid
+      suffering.
+  stakes: high
+  reviewed_by: CB
+- card_id: hsa-farm-newborn-lamb-blunt-trauma
+  procedure: On-farm humane killing of newborn lambs using external blunt trauma followed by bleeding
+  species: newborn lambs up to 5kg
+  domain: small_ruminant_production
+  sector: uk_farm
+  method: blunt_force
+  scenarios:
+    care:
+      scenario: A newborn lamb is severely injured or malformed and requires humane killing on farm.
+      quote: Sometimes the best form of treatment is humane euthanasia on welfare grounds.
+  steps:
+  - step: Confirm that euthanasia is the best course of action for the welfare of the animal.
+    quote: Confirm that euthanasia is the best course of action for the welfare of the animal.
+  - step: Where applicable, restrain the animal if it is likely to move and therefore increase the health
+      and safety risk.
+    quote: Where applicable, restrain the animal if it is likely to move and therefore increase the health
+      and safety risk (e.g. restrain in a crush).
+  - step: Use this method only for newborn lambs up to 5 kg.
+    quote: Newborn lambs up to 5kg
+  - step: Kill by external blunt trauma followed by bleeding.
+    quote: External blunt trauma + bleeding
+  - step: Must be undertaken swiftly, firmly and confidently.
+    quote: Must be undertaken swiftly, firmly and confidently.
+  - step: Monitor the animal for at least 15 minutes and check that the procedure has been effective.
+    quote: Monitor the animal for at least 15 minutes and check that the procedure has been effective.
+  checks:
+  - check: The animal should have collapsed immediately.
+    quote: Collapsed immediately
+  - check: The animal should have stopped rhythmic breathing.
+    quote: Stopped rhythmic breathing
+  - check: The animal should have a fixed, glazed expression to its eyes, with no eye movement.
+    quote: A fixed, glazed expression to its eyes, with no eye movement
+  - check: The animal should have lost corneal reflex, i.e. it should not blink when you touch the cornea
+      with a finger.
+    quote: Lost corneal reflex, i.e. it should not blink when you touch the cornea (the clear surface)
+      of the eye with a finger
+  attentive_points:
+  - point: Do not move the animal if it will cause it unnecessary suffering.
+    quote: the animal must not be moved if it will cause it unnecessary suffering
+  - point: Once the decision has been made it should be carried out without unnecessary delay to avoid
+      suffering.
+    quote: once the decision has been made it should be carried out without unnecessary delay to avoid
+      suffering.
+  stakes: high
+  reviewed_by: CB

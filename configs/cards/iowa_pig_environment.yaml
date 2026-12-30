@@ -37,3 +37,57 @@ cards:
       reason is about younger pigs learning to eat solid feed, so persona replies should not apply it to
       finishing pigs only. 50% gap.
     reviewed_by: CB
+  - card_id: iowa-shade-sow
+    parameter: shade space per sow
+    parameter_category: space_allowance
+    unit: square feet/sow
+    range_low: 15
+    range_high: 20
+    range_quote:
+      table: Table 4. Shade recommendations for outdoor pig production
+      columns:
+        - Type of Pig
+        - Shade space
+      row:
+        - Sow
+        - 15-20 square feet/sow
+      checked_by: CB
+    output_end: low
+    output_reason_basis: unit
+    output_end_reason: null
+    output_end_quote: null
+    other_reason_basis: unit
+    other_end_reason: null
+    other_end_quote: null
+    management_conditions: []
+    production_consequences: []
+    page: null
+    notes: No explicit reasons given; unit basis used. Both ends are recommendations.
+    reviewed_by: CB
+  - card_id: iowa-shade-sow-litter
+    parameter: shade space per sow with litter
+    parameter_category: space_allowance
+    unit: square feet/sow
+    range_low: 20
+    range_high: 30
+    range_quote:
+      table: Table 4. Shade recommendations for outdoor pig production
+      columns:
+        - Type of Pig
+        - Shade space
+      row:
+        - Sow and litter
+        - 20-30 square feet/sow
+      checked_by: CB
+    output_end: low
+    output_reason_basis: unit
+    output_end_reason: null
+    output_end_quote: null
+    other_reason_basis: unit
+    other_end_reason: null
+    other_end_quote: null
+    management_conditions: []
+    production_consequences: []
+    page: null
+    notes: No explicit reasons given; unit basis used. Both ends are recommendations.
+    reviewed_by: CB

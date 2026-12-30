@@ -1,0 +1,15 @@
+# IDF/FAO Guide to Good Dairy Farming Practice; saved as 'Growel Dairy Farming Practice Guide.md'.
+# Screened 2026-11 and dropped without drafting (see configs/books.yaml). Kept so the registry
+# has a card file for every entry.
+
+source:
+  title: "Guide to Good Dairy Farming Practice"
+  edition: "2nd edition"
+  domain: cattle_production
+  species: "dairy animals"
+  sector: cattle
+  mode: animal
+  jurisdiction: International
+  book_text: "context/cleaned/Growel Dairy Farming Practice Guide_cleaned.txt"
+
+cards: []

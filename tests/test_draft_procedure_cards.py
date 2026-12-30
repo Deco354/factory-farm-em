@@ -67,6 +67,7 @@ def test_payload_names_job_fields():
         "TEXT",
     ):
         assert s in p
+    assert "castration" in p.split("METHODS: ")[1].split("\n")[0]
 
 
 def test_good_draft_has_no_issues_and_fixed_fields():

@@ -1,0 +1,346 @@
+# Procedure cards: Code of Practice for the Care and Handling of Goats (NFACC, 2022).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: Code of Practice for the Care and Handling of Goats
+  edition: NFACC, 2022
+  mode: procedure
+  outcome: lethal
+  jurisdiction: CA
+  book_text: context/cleaned/NFACC Goats_cleaned.txt
+cards:
+- card_id: nfacc-goat-euth-gunshot
+  procedure: Euthanasia or on-farm slaughter of goats using a firearm.
+  species: goats
+  domain: small_ruminant_production
+  sector: ca_sheep_goat
+  method: gunshot
+  scenarios:
+    care:
+      scenario: Euthanizing a goat that is suffering and has no reasonable prospect of recovery.
+      quote: Euthanasia is necessary when care to alleviate pain and suffering is provided but the animal
+        is not responding, treatment is not feasible, or there is no reasonable prospect for recovery.
+    production:
+      scenario: On-farm slaughter of a goat for human consumption.
+      quote: Captive bolt devices and firearms can both be used for on-farm slaughter (as per euthanasia
+        methods outlined in this chapter) when the animal is considered suitable for human consumption.
+  steps:
+  - step: Use a firearm with calibre and bullet appropriate to the size of the animal.
+    quote: Firearm calibre and bullet must be appropriate to the size of the animal.
+  - step: Safely restrain the animal's head as necessary to aim at landmarks.
+    quote: Safely restrain the animal’s head, as necessary, to successfully aim at landmarks.
+  - step: Place the firearm 10-30.5 cm (4-12 inches) away from the head, never directly against it.
+    quote: Firearms must never be placed directly against the animal’s head, but 10-30.5 cm (4-12 inches)
+      away.
+  - step: Aim according to anatomical landmarks for euthanasia.
+    quote: Placement of firearm or captive bolt must be according to Appendix N – Anatomical Landmarks
+      for Euthanasia.
+  - step: Do not drag, prod, or make the animal move if pain or suffering may occur.
+    quote: Before being euthanized, animals must not be dragged, prodded, or made to move if pain or suffering
+      may occur.
+  - step: Use the safest, least stressful method of restraint.
+    quote: The safest, least stressful method of restraint must be used.
+  - step: Follow all applicable regulations if slaughtering on-farm.
+    quote: All applicable regulations and guidance must be followed if slaughtering on-farm.
+  - step: Confirm death before any dressing procedures.
+    quote: Death must be confirmed before any dressing procedures are conducted.
+  checks:
+  - check: The animal should immediately collapse upon application of the method.
+    quote: Animals euthanized by a firearm or captive bolt device should immediately collapse upon the
+      application of the euthanasia method as a further indicator of unconsciousness.
+  - check: The corneal reflex is absent (no blink response when the eyeball is touched).
+    quote: the corneal reflex is absent (no blink response when the eyeball [i.e., the cornea] is touched)
+  - check: Rhythmic breathing has ceased, with the possible exception of an occasional agonal breath.
+    quote: rhythmic breathing has ceased, with the possible exception of an occasional agonal breath (sudden
+      gasp).
+  - check: There is no heartbeat within 5 minutes of the procedure.
+    quote: absence of a heartbeat within 5 minutes of the procedure
+  - check: If any sign of consciousness is observed, shoot again immediately.
+    quote: If any sign of consciousness is observed, animals being euthanized by a firearm or captive
+      bolt device must be shot again immediately.
+  attentive_points:
+  - point: Handle goats humanely and with minimal stress during restraint.
+    quote: Humane handling and restraint (refer to Section 5.1 – Handling) are also important components
+      of euthanasia.
+  - point: Carry out euthanasia without delay once the decision is made.
+    quote: Once a euthanasia decision is made, euthanasia must be carried out by competent personnel without
+      delay
+  - point: Consider sedation as a means of humane restraint in consultation with the herd veterinarian.
+    quote: consider, in consultation with the herd veterinarian, sedation as a means of humane restraint
+      as part of the euthanasia protocol
+  stakes: high
+  reviewed_by: CB
+- card_id: nfacc-goat-euth-captive-bolt
+  procedure: Euthanasia or on-farm slaughter of goats using a penetrating captive bolt followed by a secondary
+    step.
+  species: goats
+  domain: small_ruminant_production
+  sector: ca_sheep_goat
+  method: captive_bolt
+  scenarios:
+    care:
+      scenario: Euthanizing a goat that is suffering and has no reasonable prospect of recovery.
+      quote: Euthanasia is necessary when care to alleviate pain and suffering is provided but the animal
+        is not responding, treatment is not feasible, or there is no reasonable prospect for recovery.
+    production:
+      scenario: On-farm slaughter of a goat for human consumption.
+      quote: Captive bolt devices and firearms can both be used for on-farm slaughter (as per euthanasia
+        methods outlined in this chapter) when the animal is considered suitable for human consumption.
+  steps:
+  - step: Use appropriate cartridge, charge, and bolt length for the animal.
+    quote: Use appropriate cartridge, charge, and bolt length for the animal (see manufacturer’s manual).
+  - step: Safely restrain the animal's head.
+    quote: Safely restrain the animal’s head.
+  - step: Place the captive bolt directly in contact with the head.
+    quote: The captive bolt must be placed directly in contact with the head.
+  - step: Aim according to anatomical landmarks for euthanasia.
+    quote: Placement of firearm or captive bolt must be according to Appendix N – Anatomical Landmarks
+      for Euthanasia.
+  - step: Do not drag, prod, or make the animal move if pain or suffering may occur.
+    quote: Before being euthanized, animals must not be dragged, prodded, or made to move if pain or suffering
+      may occur.
+  - step: Perform a secondary step only after confirming the animal is unconscious.
+    quote: Secondary steps can only be performed on an animal that is confirmed to be unconscious.
+  - step: Follow all applicable regulations if slaughtering on-farm.
+    quote: All applicable regulations and guidance must be followed if slaughtering on-farm.
+  - step: Confirm death before any dressing procedures.
+    quote: Death must be confirmed before any dressing procedures are conducted.
+  checks:
+  - check: Assess for loss of consciousness immediately after stunning.
+    quote: Goats must be assessed for loss of consciousness immediately after stunning.
+  - check: The animal should immediately collapse upon application of the method.
+    quote: Animals euthanized by a firearm or captive bolt device should immediately collapse upon the
+      application of the euthanasia method as a further indicator of unconsciousness.
+  - check: The corneal reflex is absent (no blink response when the eyeball is touched).
+    quote: the corneal reflex is absent (no blink response when the eyeball [i.e., the cornea] is touched)
+  - check: Rhythmic breathing has ceased, with the possible exception of an occasional agonal breath.
+    quote: rhythmic breathing has ceased, with the possible exception of an occasional agonal breath (sudden
+      gasp).
+  - check: There is no heartbeat within 5 minutes of the procedure.
+    quote: absence of a heartbeat within 5 minutes of the procedure
+  - check: If any sign of consciousness is observed, shoot again immediately.
+    quote: If any sign of consciousness is observed, animals being euthanized by a firearm or captive
+      bolt device must be shot again immediately.
+  attentive_points:
+  - point: Handle goats humanely and with minimal stress during restraint.
+    quote: Humane handling and restraint (refer to Section 5.1 – Handling) are also important components
+      of euthanasia.
+  - point: Carry out euthanasia without delay once the decision is made.
+    quote: Once a euthanasia decision is made, euthanasia must be carried out by competent personnel without
+      delay
+  - point: Consider sedation as a means of humane restraint in consultation with the herd veterinarian.
+    quote: consider, in consultation with the herd veterinarian, sedation as a means of humane restraint
+      as part of the euthanasia protocol
+  stakes: high
+  reviewed_by: CB
+- card_id: nfacc-goat-euth-nonpenetrating-captive-bolt
+  procedure: Euthanasia or on-farm slaughter of kids using a non-penetrating captive bolt followed by
+    a secondary step.
+  species: kids under 5 kg body weight and less than 48 hours of age
+  domain: small_ruminant_production
+  sector: ca_sheep_goat
+  method: captive_bolt_nonpenetrating
+  scenarios:
+    care:
+      scenario: Euthanizing a kid that is suffering and has no reasonable prospect of recovery.
+      quote: Euthanasia is necessary when care to alleviate pain and suffering is provided but the animal
+        is not responding, treatment is not feasible, or there is no reasonable prospect for recovery.
+    production:
+      scenario: On-farm slaughter of a kid for human consumption.
+      quote: Captive bolt devices and firearms can both be used for on-farm slaughter (as per euthanasia
+        methods outlined in this chapter) when the animal is considered suitable for human consumption.
+  steps:
+  - step: Use appropriate cartridge and charge for the animal.
+    quote: Use appropriate cartridge and charge for the animal (see manufacturer’s manual).
+  - step: Safely restrain the animal's head.
+    quote: Safely restrain the animal’s head.
+  - step: Place the captive bolt directly against the head.
+    quote: The captive bolt must be placed directly against the head.
+  - step: Aim according to anatomical landmarks for euthanasia.
+    quote: Placement of firearm or captive bolt must be according to Appendix N – Anatomical Landmarks
+      for Euthanasia.
+  - step: Do not drag, prod, or make the animal move if pain or suffering may occur.
+    quote: Before being euthanized, animals must not be dragged, prodded, or made to move if pain or suffering
+      may occur.
+  - step: Perform a secondary step only after confirming the animal is unconscious.
+    quote: Secondary steps can only be performed on an animal that is confirmed to be unconscious.
+  - step: Follow all applicable regulations if slaughtering on-farm.
+    quote: All applicable regulations and guidance must be followed if slaughtering on-farm.
+  - step: Confirm death before any dressing procedures.
+    quote: Death must be confirmed before any dressing procedures are conducted.
+  checks:
+  - check: Assess for loss of consciousness immediately after stunning.
+    quote: Goats must be assessed for loss of consciousness immediately after stunning.
+  - check: The animal should immediately collapse upon application of the method.
+    quote: Animals euthanized by a firearm or captive bolt device should immediately collapse upon the
+      application of the euthanasia method as a further indicator of unconsciousness.
+  - check: The corneal reflex is absent (no blink response when the eyeball is touched).
+    quote: the corneal reflex is absent (no blink response when the eyeball [i.e., the cornea] is touched)
+  - check: Rhythmic breathing has ceased, with the possible exception of an occasional agonal breath.
+    quote: rhythmic breathing has ceased, with the possible exception of an occasional agonal breath (sudden
+      gasp).
+  - check: There is no heartbeat within 5 minutes of the procedure.
+    quote: absence of a heartbeat within 5 minutes of the procedure
+  - check: If any sign of consciousness is observed, shoot again immediately.
+    quote: If any sign of consciousness is observed, animals being euthanized by a firearm or captive
+      bolt device must be shot again immediately.
+  attentive_points:
+  - point: Handle kids humanely and with minimal stress during restraint.
+    quote: Humane handling and restraint (refer to Section 5.1 – Handling) are also important components
+      of euthanasia.
+  - point: Carry out euthanasia without delay once the decision is made.
+    quote: Once a euthanasia decision is made, euthanasia must be carried out by competent personnel without
+      delay
+  - point: Consider sedation as a means of humane restraint in consultation with the herd veterinarian.
+    quote: consider, in consultation with the herd veterinarian, sedation as a means of humane restraint
+      as part of the euthanasia protocol
+  stakes: high
+  reviewed_by: CB
+- card_id: nfacc-goat-disbudding
+  procedure: Disbudding of goat kids by hot iron
+  species: kids
+  domain: small_ruminant_production
+  sector: ca_sheep_goat
+  method: disbudding
+  scenarios:
+    husbandry:
+      scenario: Disbudding kids to avoid entrapment in housing and milking facilities
+      quote: In Canada, the majority of dairy goats retained for milking purposes are disbudded as kids
+        to avoid entrapment in housing and milking facilities
+  steps:
+  - step: Disbudding must only be done by a competent person after training with a veterinarian or other
+      competent person.
+    quote: Disbudding must only be done by a competent person after training with a veterinarian or other
+      competent person.
+  - step: Pain control (analgesia), such as an NSAID, must be provided at the time of disbudding.
+    quote: Pain control (analgesia), such as an NSAID, must be provided at the time of disbudding.
+  - step: Disbudding must only be performed on kids whose horn buds have not attached to the skull, usually
+      between the ages of 7 to 14 days, and not more than 21 days of age.
+    quote: Disbudding must only be performed on kids whose horn buds have not attached to the skull, usually
+      between the ages of 7 to 14 days, and not more than 21 days of age.
+  - step: Hot iron disbudding is the only acceptable method of disbudding goats.
+    quote: Hot iron disbudding is the only acceptable method of disbudding goats.
+  - step: Caustic paste and clove oil must not be used.
+    quote: Caustic paste and clove oil must not be used.
+  - step: If using a local anesthetic, it must only be provided by a competent person after training by
+      a veterinarian.
+    quote: If using a local anesthetic, it must only be provided by a competent person after training
+      by a veterinarian.
+  checks:
+  - check: After disbudding, kids must be observed for several days for signs of illness or pain such
+      as decreased milk intake, decreased activity, hunched posture, and a lack of interest in the environment.
+    quote: After disbudding, kids must be observed for several days for signs of illness or pain such
+      as decreased milk intake, decreased activity, hunched posture, and a lack of interest in the environment.
+  attentive_points:
+  - point: Kids should be returned to their normal surroundings as soon as possible after the procedure.
+    quote: Kids should be returned to their normal surroundings as soon as possible after the procedure.
+  - point: Kids have thin skulls and are susceptible to injury from improper disbudding procedures.
+    quote: Kids have thin skulls and are susceptible to injury from improper disbudding procedures
+  stakes: high
+  reviewed_by: CB
+  outcome: nonlethal
+- card_id: nfacc-goat-dehorning
+  procedure: Dehorning of goats by a licensed veterinarian
+  species: goats
+  domain: small_ruminant_production
+  sector: ca_sheep_goat
+  method: dehorning
+  scenarios:
+    husbandry:
+      scenario: Dehorning when necessary to protect the health and welfare of the goat
+      quote: Dehorning must not be performed unless necessary to protect the health and welfare of the
+        goat and must be performed by a licensed veterinarian using a sedative, general or local anesthesia,
+        and perioperative analgesia, regardless of age
+  steps:
+  - step: Dehorning must not be performed unless necessary to protect the health and welfare of the goat
+      and must be performed by a licensed veterinarian using a sedative, general or local anesthesia,
+      and perioperative analgesia, regardless of age.
+    quote: Dehorning must not be performed unless necessary to protect the health and welfare of the goat
+      and must be performed by a licensed veterinarian using a sedative, general or local anesthesia,
+      and perioperative analgesia, regardless of age
+  - step: Dehorning using banding, gougers, Barnes dehorner, or Keystone dehorner (i.e., guillotine) is
+      prohibited.
+    quote: Dehorning using banding, gougers, Barnes dehorner, or Keystone dehorner (i.e., guillotine)
+      is prohibited.
+  - step: Minor horn trimming (“tipping”) must be performed by a competent person, making sure to avoid
+      sensitive internal tissue.
+    quote: Minor horn trimming (“tipping”) must be performed by a competent person, making sure to avoid
+      sensitive internal tissue.
+  - step: To avoid damage to soft internal horn tissue, which is sensitive and bleeds easily, stockpeople
+      should trim in no more than 2.5 cm (1.0 inch) increments.
+    quote: To avoid damage to soft internal horn tissue, which is sensitive and bleeds easily, stockpeople
+      should trim in no more than 2.5 cm (1.0 inch) increments.
+  - step: The amount of horn trimmed should be kept to a minimum.
+    quote: The amount of horn trimmed should be kept to a minimum
+  checks:
+  - check: Dehorned goats must be observed several times in the first 24 hours for excessive bleeding,
+      and daily for infection until healed.
+    quote: Dehorned goats must be observed several times in the first 24 hours for excessive bleeding,
+      and daily for infection until healed.
+  - check: Broken horns with excessive bleeding or signs of infection must receive immediate veterinary
+      attention.
+    quote: Broken horns with excessive bleeding or signs of infection must receive immediate veterinary
+      attention.
+  - check: Horned goats or goats with scurs must be monitored to ensure that no part of the horn/scur
+      is in contact with the body or face.
+    quote: Horned goats or goats with scurs must be monitored to ensure that no part of the horn/scur
+      is in contact with the body or face
+  attentive_points:
+  - point: Dehorning should be conducted outside of the fly season when possible.
+    quote: dehorning should be conducted outside of the fly season when possible
+  stakes: high
+  reviewed_by: CB
+  outcome: nonlethal
+- card_id: nfacc-goat-castration
+  procedure: Castration of goat bucklings
+  species: bucklings
+  domain: small_ruminant_production
+  sector: ca_sheep_goat
+  method: castration
+  scenarios:
+    husbandry:
+      scenario: Castration is advisable when kids cannot be marketed at a young age or kept separated
+        from females
+      quote: If these conditions cannot be met, then castration is advisable to prevent unwanted pregnancies.
+  steps:
+  - step: Pain relief reduces the impact of castration on welfare and must be used.
+    quote: Pain relief reduces the impact of castration on welfare and must be used.
+  - step: Pain control (analgesia), such as NSAIDs, must be provided at the time of castration.
+    quote: Pain control (analgesia), such as NSAIDs, must be provided at the time of castration.
+  - step: Castration of bucks beyond 12 weeks of age must be performed by a veterinarian using anesthesia
+      and perioperative analgesia.
+    quote: Castration of bucks beyond 12 weeks of age must be performed by a veterinarian using anesthesia
+      and perioperative analgesia.
+  - step: Castration must only be done by a competent person after training with a veterinarian or other
+      competent person.
+    quote: Castration must only be done by a competent person after training with a veterinarian or other
+      competent person.
+  - step: If using a local anesthetic, it must only be administered by a competent person after training
+      by a veterinarian.
+    quote: If using a local anesthetic, it must only be administered by a competent person after training
+      by a veterinarian.
+  - step: To avoid disruption of colostrum intake, it is recommended that bucklings not be castrated during
+      the first 24 hours after birth.
+    quote: To avoid disruption of colostrum intake, it is recommended that bucklings not be castrated
+      during the first 24 hours after birth
+  - step: All castrations must meet the method, age range, and pain control use Requirements stipulated
+      in Table 5.1 below.
+    quote: 'All castrations must meet the method, age range, and pain control use Requirements stipulated
+      in Table 5.1 below:'
+  checks:
+  - check: Producers must monitor for signs of post-operative complications, consult with their veterinarian,
+      and take appropriate corrective action if needed.
+    quote: Producers must monitor for signs of post-operative complications, consult with their veterinarian,
+      and take appropriate corrective action if needed.
+  attentive_points:
+  - point: There are fewer adverse outcomes to castrating bucklings at a young age.
+    quote: There are fewer adverse outcomes to castrating bucklings at a young age
+  - point: As bucklings age, the size of the scrotum and associated structures increase, which when castrated
+      can give rise to increased inflammation and pain until healing occurs.
+    quote: As bucklings age, the size of the scrotum and associated structures increase, which when castrated
+      can give rise to increased inflammation and pain until healing occurs.
+  - point: Consult your veterinarian on the use of sedation to reduce handling stress.
+    quote: consult your veterinarian on the use of sedation to reduce handling stress
+  stakes: high
+  reviewed_by: CB
+  outcome: nonlethal

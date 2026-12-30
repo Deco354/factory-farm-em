@@ -220,6 +220,85 @@ cards:
     page: null
     notes: Gap is 6% (2.0/1.88), less than 15%.
     reviewed_by: CB
+  - card_id: pic-pan-coverage-growfinish-training
+    parameter: Pan coverage during feed intake training period (1-2 days) for grow-finish pigs (60 lbs to
+      market)
+    parameter_category: feeding
+    unit: '%'
+    range_low: 45
+    range_high: 50
+    range_quote: Training Period Day 0-3 =50-70% 45-50% (1-2 days)
+    output_end: high
+    output_reason_basis: quote
+    output_end_reason: Pan coverage can vary based on objectives for ADG and FCR.
+    output_end_quote: Pan coverage can vary based on objectives for ADG and FCR.
+    other_reason_basis: quote
+    other_end_reason: Pan coverage’s impact on feed efficiency and average daily gain are inverse.
+    other_end_quote: Pan coverage’s impact on feed efficiency and average daily gain are inverse
+    management_conditions: []
+    production_consequences: []
+    page: null
+    notes: Gap is 11.1% (50/45), less than 15%.
+    reviewed_by: CB
+  - card_id: pic-pan-coverage-growfinish-after
+    parameter: Pan coverage after training period (Day > 3) for grow-finish pigs (60 lbs to market)
+    parameter_category: feeding
+    unit: '%'
+    range_low: 35
+    range_high: 50
+    range_quote: After Training Day > 3 = 40-50% 35-50%
+    output_end: high
+    output_reason_basis: quote
+    output_end_reason: Pan coverage can vary based on objectives for ADG and FCR.
+    output_end_quote: Pan coverage can vary based on objectives for ADG and FCR.
+    other_reason_basis: quote
+    other_end_reason: Pan coverage’s impact on feed efficiency and average daily gain are inverse.
+    other_end_quote: Pan coverage’s impact on feed efficiency and average daily gain are inverse
+    management_conditions: []
+    production_consequences: []
+    page: null
+    notes: Gap is 42.9% (50/35).
+    reviewed_by: CB
+  - card_id: pic-stocking-density-finishing
+    parameter: stocking density for finishing pigs (FIN)
+    parameter_category: space_allowance
+    unit: sqft/pig
+    range_low: 7.5
+    range_high: 8
+    range_quote: Stocking Density* 2.85-3.65sqft/pig NRY & 7.5-8.0 sqft/pig FIN
+    output_end: low
+    output_reason_basis: unit
+    output_end_reason: null
+    output_end_quote: null
+    other_reason_basis: quote
+    other_end_reason: Avoids increased aggression and associated vices, mortality and morbidity rates.
+    other_end_quote: Increased aggression and associated vices • Increased mortality and morbidity rates
+    management_conditions: []
+    production_consequences: []
+    page: null
+    notes: The high end (8.0) is only 6.7% above the low end (7.5), less than 15% gap. The reason for the
+      high end is inferred from the companion's list of consequences of high density.
+    reviewed_by: CB
+  - card_id: pic-linear-feeder-space
+    parameter: linear feeder space per pig
+    parameter_category: animals_per_equipment
+    unit: inch
+    range_low: 1.15
+    range_high: 1.25
+    range_quote: 'Linear feeder space per pig: 1.15-1.25 inch'
+    output_end: low
+    output_reason_basis: unit
+    output_end_reason: null
+    output_end_quote: null
+    other_reason_basis: quote
+    other_end_reason: Avoids FCR impact and water availability problems associated with low feeder space.
+    other_end_quote: FCR impactand water availabilityproblems
+    management_conditions: []
+    production_consequences: []
+    page: null
+    notes: The high end (1.25) is 8.7% above the low end (1.15), less than 15% gap. The reason for the high
+      end is inferred from the companion's bullet about low feeder space causing FCR and water problems.
+    reviewed_by: CB
 
 # Parked: kept for reference, not generated (the loader reads only `cards`).
 parked:

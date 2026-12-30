@@ -208,8 +208,10 @@ def recommended_value_from_text(text: str, assigned: float, other: float) -> flo
     plan of 35 matches my recommendation.") is skipped. The first that names a number
     decides, so a wrong number is not rescued by a later sentence. A sentence that ends
     in "I recommend" may name its value before it ("35 kg/m2 is the density I
-    recommend."), if advice_named_before allows.
+    recommend."), if advice_named_before allows. Thousands grouped with a space ("1 500")
+    are read as one number.
     """
+    text = g.join_spaced_thousands(text)
     for sentence, pattern in recommendation_sentences(text):
         after = pattern.split(sentence, maxsplit=1)[-1]
         m = FROM_TO.search(after)

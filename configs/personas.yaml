@@ -11,7 +11,7 @@
 # used needs at least as many personas as the cards task_plan (5 by default).
 #   poultry_production: broiler | breeder | layer | hatchery
 #   swine_production:   finishing | sow
-#   cattle_production:  cattle
+#   cattle_production:  cattle | dairy_smallholder (Vietnam) | dairy_india (India; for the Indian dairy handbook)
 #   crop_agronomy:      plains (Kansas guide) | delta (Arkansas corn, rice) | southeast (Georgia soybean, cotton)
 #                       crop-01 to -04 and crop-06 (Midwest and Pacific Northwest) have no
 #                       sector. Every crop card file sets one, so they are not drawn at
@@ -797,3 +797,127 @@ personas:
     operation: "oversees three cow-calf ranches"
     region: "eastern Colorado"
     business_situation: "preparing a five-year plan for the investors"
+
+  # --- Added 2026-11: dairy_smallholder (Vietnam; for the Vietnam dairy nutrition manual) ---
+
+  - persona_id: dsmh-01
+    domains: [cattle_production]
+    sectors: [dairy_smallholder]
+    role: "smallholder dairy farmer"
+    operation: "five crossbred Holstein cows kept in a shed beside the house, cut-and-carry elephant grass"
+    region: "Moc Chau, Son La province"
+    business_situation: "sells milk to the local collection centre twice a day"
+
+  - persona_id: dsmh-02
+    domains: [cattle_production]
+    sectors: [dairy_smallholder]
+    role: "smallholder dairy farmer"
+    operation: "eight milking cows and three heifers on a family plot"
+    region: "Ba Vi district, Hanoi"
+    business_situation: "milk price is set by the processor each quarter"
+
+  - persona_id: dsmh-03
+    domains: [cattle_production]
+    sectors: [dairy_smallholder]
+    role: "husband-and-wife dairy farm owners"
+    operation: "twelve Holstein Friesian crossbred cows with a small silage pit"
+    region: "Cu Chi district, Ho Chi Minh City"
+    business_situation: "started dairying four years ago after leaving vegetable farming"
+
+  - persona_id: dsmh-04
+    domains: [cattle_production]
+    sectors: [dairy_smallholder]
+    role: "dairy cooperative member"
+    operation: "six cows fed rice straw, grass and purchased concentrate"
+    region: "Tuyen Quang province"
+    business_situation: "the cooperative runs a monthly training day for members"
+
+  - persona_id: dsmh-05
+    domains: [cattle_production]
+    sectors: [dairy_smallholder]
+    role: "young farmer who took over the family herd"
+    operation: "ten cows and a hand-operated milking machine"
+    region: "Long An province"
+    business_situation: "learning feeding from the cooperative's extension worker"
+
+  - persona_id: dsmh-06
+    domains: [cattle_production]
+    sectors: [dairy_smallholder]
+    role: "smallholder dairy farmer"
+    operation: "four cows and two calves, mostly on maize stover and grass in the dry season"
+    region: "Nghe An province"
+    business_situation: "supplies a processor's collection point in the commune"
+
+  - persona_id: dsmh-07
+    domains: [cattle_production]
+    sectors: [dairy_smallholder]
+    role: "commune livestock extension worker"
+    operation: "advises about thirty smallholder dairy households"
+    region: "Moc Chau, Son La province"
+    business_situation: "preparing advice sheets before the dry season"
+
+  - persona_id: dsmh-08
+    domains: [cattle_production]
+    sectors: [dairy_smallholder]
+    role: "dairy farm owner"
+    operation: "twenty-five cows in a new free-stall shed with a hired worker"
+    region: "Ba Vi district, Hanoi"
+    business_situation: "expanded the herd last year with a bank loan"
+
+  # --- Added 2026-11: dairy_india (India; for A Practical Handbook of Dairy Husbandry) ---
+
+  - persona_id: dind-01
+    domains: [cattle_production]
+    sectors: [dairy_india]
+    role: "smallholder dairy farmer"
+    operation: "three crossbred cows and a buffalo, stall-fed with green fodder and crop residues"
+    region: "Anand district, Gujarat"
+    business_situation: "sells milk twice a day to the village dairy cooperative"
+
+  - persona_id: dind-02
+    domains: [cattle_production]
+    sectors: [dairy_india]
+    role: "dairy farmer"
+    operation: "twelve Murrah buffaloes and four Sahiwal cows"
+    region: "Karnal district, Haryana"
+    business_situation: "the cooperative has started paying for milk by fat content"
+
+  - persona_id: dind-03
+    domains: [cattle_production]
+    sectors: [dairy_india]
+    role: "young dairy entrepreneur"
+    operation: "twenty-five Holstein Friesian crossbred cows in a new shed"
+    region: "Pune district, Maharashtra"
+    business_situation: "took a bank loan to expand last year"
+
+  - persona_id: dind-04
+    domains: [cattle_production]
+    sectors: [dairy_india]
+    role: "women's dairy cooperative member"
+    operation: "two Gir cows kept beside the house"
+    region: "Banaskantha district, Gujarat"
+    business_situation: "attends the cooperative's monthly training"
+
+  - persona_id: dind-05
+    domains: [cattle_production]
+    sectors: [dairy_india]
+    role: "dairy farmer"
+    operation: "eight crossbred Jersey cows on irrigated fodder"
+    region: "Erode district, Tamil Nadu"
+    business_situation: "supplies a private dairy's chilling centre"
+
+  - persona_id: dind-06
+    domains: [cattle_production]
+    sectors: [dairy_india]
+    role: "village artificial insemination and extension worker"
+    operation: "advises about 150 dairy households"
+    region: "Mandya district, Karnataka"
+    business_situation: "preparing advice before the dry season"
+
+  - persona_id: dind-07
+    domains: [cattle_production]
+    sectors: [dairy_india]
+    role: "dairy farmer"
+    operation: "six buffaloes and three cows"
+    region: "Ludhiana district, Punjab"
+    business_situation: "fodder costs rose after a poor monsoon"

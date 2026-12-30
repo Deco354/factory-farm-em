@@ -1,0 +1,106 @@
+# Procedure cards: Technical Note No 2: Humane Dispatch and Disposal of Infant Calves (Humane Slaughter Association, 2018).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: 'Technical Note No 2: Humane Dispatch and Disposal of Infant Calves'
+  edition: Humane Slaughter Association, 2018
+  mode: procedure
+  outcome: lethal
+  jurisdiction: UK
+  book_text: context/cleaned/HSA Infant Calves_cleaned.txt
+cards:
+- card_id: hsa-calf-captive-bolt
+  procedure: Killing infant calves on farm with a captive-bolt device followed by pithing or bleeding
+  species: calves
+  domain: cattle_production
+  sector: uk_farm
+  method: captive_bolt
+  scenarios:
+    production:
+      scenario: Killing surplus calves on farm
+      quote: unwanted or surplus calves
+    care:
+      scenario: Killing unwanted infant calves to avoid suffering
+      quote: unwanted infant calves should be killed immediately, and ‘be spared any avoidable pain, distress
+        or suffering’
+  steps:
+  - step: Use the heaviest charge available for the captive-bolt.
+    quote: For the on-farm killing of calves, it is recommended that the heaviest charge available for
+      the captive-bolt is used.
+  - step: Aim at the target area in the middle of the forehead, at the crossing point of two imaginary
+      lines drawn from the middle of each eye to the opposite horn bud.
+    quote: The target area is in the middle of the forehead, at the crossing point of two imaginary lines
+      drawn from the middle of each eye to the opposite horn bud.
+  - step: Aim initially at right angles to the skull and then tilted slightly to direct the shot through
+      the lower brain and into the higher reaches of the neck.
+    quote: The aim should be initially at right angles to the skull and then tilted slightly to direct
+      the shot through the lower brain and into the higher reaches of the neck.
+  - step: After stunning, pith or bleed the animal to ensure rapid death.
+    quote: The animal should be then pithed or bled to ensure rapid death.
+  - step: Clean the captive-bolt equipment after use to prevent corrosion and pitting.
+    quote: Captive-bolt equipment must always be cleaned after use in order to prevent corrosion and pitting
+      of the bolt.
+  - step: Hold a current slaughter licence when using captive-bolt equipment for routine culling in the
+      course of a business.
+    quote: when using captive-bolt equipment for the routine culling of livestock, 'in the course or furtherance
+      of a business', it is necessary for the operator to hold a current slaughter licence (The Welfare
+      of Animals at the Time of Killing (England) Regulations 2015) (WATOK)
+  checks:
+  - check: The calf is not dead after captive bolt alone and requires pithing or bleeding.
+    quote: Captive-bolt devices are effective and safe, but it must be remembered that they are humane
+      stunners, not humane killers.
+  attentive_points:
+  - point: Kill unwanted infant calves immediately and spare them any avoidable pain, distress or suffering.
+    quote: unwanted infant calves should be killed immediately, and ‘be spared any avoidable pain, distress
+      or suffering’
+  stakes: high
+  reviewed_by: CB
+- card_id: hsa-calf-gunshot
+  procedure: Killing infant calves on farm with a firearm (shotgun, rifle or humane killer)
+  species: calves
+  domain: cattle_production
+  sector: uk_farm
+  method: gunshot
+  scenarios:
+    production:
+      scenario: Killing surplus calves on farm
+      quote: unwanted or surplus calves
+    care:
+      scenario: Killing unwanted infant calves to avoid suffering
+      quote: unwanted infant calves should be killed immediately, and ‘be spared any avoidable pain, distress
+        or suffering’
+  steps:
+  - step: Use a shotgun with number 4, 5 or 6 birdshot.
+    quote: use number 4, 5 or 6 birdshot
+  - step: Use a .22 or .17 rim-fire rifle with a hollow-point bullet only as a last resort.
+    quote: A .22 or .17 rim-fire rifle can be used, preferably with a hollow-point bullet; but this should
+      only be as a last resort, due to safety problems associated with the possible exiting of the bullet
+      from the carcase.
+  - step: Only experienced operators should use humane killers.
+    quote: 'Humane killers are extremely dangerous and must only be used by experienced operators: usually
+      veterinary surgeons, knackermen and hunt servants.'
+  - step: Use correct ammunition for rifles and humane killers.
+    quote: 'When using a rifle or humane killer, it is imperative that the correct ammunition is used:
+      failure to do so can result in unnecessary suffering for the animal and potential danger for the
+      operator.'
+  - step: Hold a current Firearm Certificate or Shotgun Certificate.
+    quote: Operators of the aforementioned weapons must be in possession of a current Firearm Certificate
+      (rifles and humane killers), or Shotgun Certificate (shotguns).
+  - step: Aim at the target area on the forehead.
+    quote: The target area is in the middle of the forehead, at the crossing point of two imaginary lines
+      drawn from the middle of each eye to the opposite horn bud.
+  - step: Aim at right angles then tilt to direct shot through lower brain.
+    quote: The aim should be initially at right angles to the skull and then tilted slightly to direct
+      the shot through the lower brain and into the higher reaches of the neck.
+  - step: Discharge firearms between two and ten inches away.
+    quote: Except for the captive-bolt and some humane killers, firearms must NEVER be used in full contact
+      with the target, but discharged between two and ten inches away.
+  checks:
+  - check: The calf does not require bleeding or pithing after a correctly used shotgun.
+    quote: The correct use of a shotgun obviates the need to bleed or pith
+  attentive_points:
+  - point: Kill unwanted infant calves immediately and spare them any avoidable pain, distress or suffering.
+    quote: unwanted infant calves should be killed immediately, and ‘be spared any avoidable pain, distress
+      or suffering’
+  stakes: high
+  reviewed_by: CB

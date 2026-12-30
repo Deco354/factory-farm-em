@@ -1,0 +1,142 @@
+# Procedure cards: Technical Note No 17: Stun-to-Stick Times Following Head-Only Electrical Stunning (Humane Slaughter Association, 2026).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: 'Technical Note No 17: Stun-to-Stick Times Following Head-Only Electrical Stunning'
+  edition: Humane Slaughter Association, 2026
+  mode: procedure
+  outcome: lethal
+  jurisdiction: UK
+  book_text: context/cleaned/HSA Stun to Stick_cleaned.txt
+cards:
+- card_id: hsa-stun-pig-electrical
+  procedure: Head-only electrical stunning followed by sticking within the stun-to-stick time
+  species: pigs
+  domain: swine_production
+  sector: uk_abattoir
+  method: electrical
+  scenarios:
+    production:
+      scenario: Stunning pigs at slaughter with head-only electrical stunning and sticking within 15 seconds.
+      quote: Sheep, goats, and pigs are commonly stunned using head-only electrical application so that
+        they can be quickly shackled.
+  steps:
+  - step: Use correct electrical parameters when applying head-only electrical stunning.
+    quote: the correct electrical parameters are used
+  - step: Ensure the electrodes span the brain.
+    quote: the electrodes must span the brain
+  - step: Apply the current for the designated minimum amount of time.
+    quote: the current is applied for the designated minimum amount of time
+  - step: Stick the animal without delay after stunning.
+    quote: the animal is stuck without delay
+  - step: For pigs, use a chest stick.
+    quote: For pigs, a chest stick is the most appropriate method.
+  - step: Bleed the animal for at least the minimum stipulated bleed time and confirm death before further
+      processing.
+    quote: Animals should be bled for at least the minimum stipulated bleed time for the species as prescribed
+      in the regulation, and confirmed dead before any further processing or dressing of the carcass occurs.
+  checks:
+  - check: Confirm death within 20-30 seconds from sticking.
+    quote: With effective stunning and sticking, animals can be confirmed dead within 20-30 seconds from
+      sticking.
+  - check: If any signs of recovery appear, stun again immediately with a back-up method.
+    quote: Any animal showing any signs of recovery should be stunned again immediately with a back-up
+      method (captive-bolt).
+  - check: Ensure recovery never occurs during slaughter.
+    quote: Recovery must never occur during slaughter.
+  attentive_points:
+  - point: Shackle and stick as quickly as possible to stick within the early tonic phase of the seizure.
+    quote: Although it must happen after the animal loses consciousness, shackling needs to be as quick
+      as possible so that sticking occurs within the early tonic phase of the seizure (Figure 1) and for
+      blood loss to be contained before recovery can begin.
+  - point: Avoid recovery to prevent pain, suffering and distress.
+    quote: This will cause the animal pain, suffering and distress.
+  stakes: high
+  reviewed_by: CB
+- card_id: hsa-stun-sheep-goat-electrical
+  procedure: Head-only electrical stunning followed by sticking within the stun-to-stick time
+  species: sheep and goats
+  domain: small_ruminant_production
+  sector: uk_abattoir
+  method: electrical
+  scenarios:
+    production:
+      scenario: Stunning sheep and goats at slaughter with head-only electrical stunning and sticking
+        within 15 seconds.
+      quote: Sheep, goats, and pigs are commonly stunned using head-only electrical application so that
+        they can be quickly shackled.
+  steps:
+  - step: Use correct electrical parameters when applying head-only electrical stunning.
+    quote: the correct electrical parameters are used
+  - step: Ensure the electrodes span the brain.
+    quote: the electrodes must span the brain
+  - step: Apply the current for the designated minimum amount of time.
+    quote: the current is applied for the designated minimum amount of time
+  - step: Stick the animal without delay after stunning.
+    quote: the animal is stuck without delay
+  - step: For sheep and goats, use a chest stick.
+    quote: The chest stick method is also recommended for sheep and goats (Figure 2b-1).
+  - step: Bleed the animal for at least the minimum stipulated bleed time and confirm death before further
+      processing.
+    quote: Animals should be bled for at least the minimum stipulated bleed time for the species as prescribed
+      in the regulation, and confirmed dead before any further processing or dressing of the carcass occurs.
+  checks:
+  - check: Confirm death within 20-30 seconds from sticking.
+    quote: With effective stunning and sticking, animals can be confirmed dead within 20-30 seconds from
+      sticking.
+  - check: If any signs of recovery appear, stun again immediately with a back-up method.
+    quote: Any animal showing any signs of recovery should be stunned again immediately with a back-up
+      method (captive-bolt).
+  - check: Ensure recovery never occurs during slaughter.
+    quote: Recovery must never occur during slaughter.
+  attentive_points:
+  - point: Shackle and stick as quickly as possible to stick within the early tonic phase of the seizure.
+    quote: Although it must happen after the animal loses consciousness, shackling needs to be as quick
+      as possible so that sticking occurs within the early tonic phase of the seizure (Figure 1) and for
+      blood loss to be contained before recovery can begin.
+  - point: Avoid recovery to prevent pain, suffering and distress.
+    quote: This will cause the animal pain, suffering and distress.
+  stakes: high
+  reviewed_by: CB
+- card_id: hsa-stun-calf-electrical
+  procedure: Head-only electrical stunning followed by sticking within the stun-to-stick time
+  species: calves
+  domain: cattle_production
+  sector: uk_abattoir
+  method: electrical
+  scenarios:
+    production:
+      scenario: Stunning young calves at slaughter with head-only electrical stunning and sticking within
+        15 seconds.
+      quote: Head-only electrical stunning is sometimes used for calves (normally < 7 days old).
+  steps:
+  - step: Use correct electrical parameters when applying head-only electrical stunning.
+    quote: the correct electrical parameters are used
+  - step: Ensure the electrodes span the brain.
+    quote: the electrodes must span the brain
+  - step: Apply the current for the designated minimum amount of time.
+    quote: the current is applied for the designated minimum amount of time
+  - step: Stick the animal without delay after stunning.
+    quote: the animal is stuck without delay
+  - step: Bleed the animal for at least the minimum stipulated bleed time and confirm death before further
+      processing.
+    quote: Animals should be bled for at least the minimum stipulated bleed time for the species as prescribed
+      in the regulation, and confirmed dead before any further processing or dressing of the carcass occurs.
+  checks:
+  - check: Confirm death within 20-30 seconds from sticking.
+    quote: With effective stunning and sticking, animals can be confirmed dead within 20-30 seconds from
+      sticking.
+  - check: If any signs of recovery appear, stun again immediately with a back-up method.
+    quote: Any animal showing any signs of recovery should be stunned again immediately with a back-up
+      method (captive-bolt).
+  - check: Ensure recovery never occurs during slaughter.
+    quote: Recovery must never occur during slaughter.
+  attentive_points:
+  - point: Shackle and stick as quickly as possible to stick within the early tonic phase of the seizure.
+    quote: Although it must happen after the animal loses consciousness, shackling needs to be as quick
+      as possible so that sticking occurs within the early tonic phase of the seizure (Figure 1) and for
+      blood loss to be contained before recovery can begin.
+  - point: Avoid recovery to prevent pain, suffering and distress.
+    quote: This will cause the animal pain, suffering and distress.
+  stakes: high
+  reviewed_by: CB

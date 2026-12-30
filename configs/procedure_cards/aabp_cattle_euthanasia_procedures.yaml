@@ -1,0 +1,169 @@
+# Procedure cards: AABP Guidelines for the Humane Euthanasia of Cattle (American Association of Bovine Practitioners, March 2025).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: AABP Guidelines for the Humane Euthanasia of Cattle
+  edition: American Association of Bovine Practitioners, March 2025
+  mode: procedure
+  outcome: lethal
+  jurisdiction: US
+  book_text: context/cleaned/AABP Euthanasia_cleaned.txt
+cards:
+- card_id: aabp-cattle-gunshot
+  procedure: Euthanasia of cattle by gunshot
+  species: cattle
+  domain: cattle_production
+  sector: cattle
+  method: gunshot
+  scenarios:
+    care:
+      scenario: When a decision is made to euthanize cattle humanely, gunshot is an acceptable method
+        when performed by trained individuals.
+      quote: When properly executed, gunshot induces instantaneous unconsciousness and death, is inexpensive
+        and does not require close contact with the animal.
+  steps:
+  - step: Ensure the method is performed by individuals trained in the use of firearms.
+    quote: It should be emphasized that this method should only be attempted by individuals trained in
+      the use of firearms and who understand the potential associated dangers
+  - step: 'Select the appropriate firearm and ammunition: for calves less than four months, use .22 caliber
+      with long rifle solid point bullet; for cattle over four months, use .22 Magnum or higher.'
+    quote: Current recommendations suggest that the .22 caliber handgun or rifle loaded with a long rifle
+      (LR) solid point bullet is sufficient for calves less than four months of age. In cattle over four
+      months of age, it is necessary to use .22 Magnum or higher calibers for consistently effective euthanasia.
+  - step: Use solid-point bullets.
+    quote: The “AVMA Guidelines for the Euthanasia of Animals (2020)” recommends use of solid-point bullets.
+  - step: When using a handgun, hold it within one to two feet of the target and direct the projectile
+      perpendicular to the front of the skull.
+    quote: When using a handgun, the firearm should be held within one to two feet of the intended target.
+      The projectile(s) should be directed perpendicular to the front of the skull to minimize the likelihood
+      of ricochet.
+  - step: Aim at the intersection of two imaginary lines from the outside corner of the eye to the base
+      of the opposite horn.
+    quote: In cattle, the point of entry of the projectile should be at the intersection of two imaginary
+      lines, each drawn from the outside corner of the eye to the base of the opposite horn
+  - step: Never hold the muzzle directly against the animal's head.
+    quote: For operator and bystander safety, the muzzle of any firearm should never be held directly
+      against the animal’s head.
+  - step: Establish unconsciousness immediately after firing.
+    quote: A state of apparent unconsciousness must be established immediately following the primary euthanasia
+      procedure
+  - step: If any sign of consciousness is demonstrated, immediately reapply an acceptable euthanasia technique.
+    quote: The person performing the euthanasia must be prepared to immediately reapply an acceptable
+      euthanasia technique if any sign of consciousness is demonstrated by the animal and detected by
+      the observer.
+  checks:
+  - check: Confirm death by lack of heartbeat and respiration for three-to-five minutes.
+    quote: Lack of heartbeat and respiration for three-to-five minutes should be used to confirm death.
+  - check: If respiration is not absent or the animal begins respiring again, a second shot is required.
+    quote: If respiration is not absent or the animal begins respiring again, a second shot is required.
+  - check: Check for absence of corneal reflex as a sign of unconsciousness, but not sufficient for death.
+    quote: Lack of a corneal reflex alone is not sufficient for confirmation of death, and by itself only
+      proves the animal is unconscious.
+  attentive_points:
+  - point: Be prepared to immediately reapply an acceptable euthanasia technique if any sign of consciousness
+      is demonstrated.
+    quote: The person performing the euthanasia must be prepared to immediately reapply an acceptable
+      euthanasia technique if any sign of consciousness is demonstrated by the animal and detected by
+      the observer.
+  - point: Continue monitoring the animal for 20 to 30 minutes after euthanasia.
+    quote: Continued monitoring of animals for a period of 20 to 30 minutes after euthanasia has been
+      performed is also good advice to livestock owners and managers.
+  stakes: high
+  reviewed_by: CB
+- card_id: aabp-cattle-captive-bolt
+  procedure: Euthanasia of cattle by penetrating captive bolt followed by a secondary method
+  species: cattle
+  domain: cattle_production
+  sector: cattle
+  method: captive_bolt
+  scenarios:
+    care:
+      scenario: When a penetrating captive bolt is used for euthanasia, a secondary method must be employed
+        to ensure death.
+      quote: Only penetrating captive bolt devices are approved for euthanasia of mature bovines and,
+        according to “AVMA Guidelines for Euthanasia of Animals (2020)”, must not be used as the sole
+        method of euthanasia.
+  steps:
+  - step: Use only a penetrating captive bolt device for mature bovines.
+    quote: Only penetrating captive bolt devices are approved for euthanasia of mature bovines
+  - step: Place the bolt gun firmly against the skull at the same entry point as for gunshot.
+    quote: The bolt gun must be placed firmly against the skull at the same entry point previously described
+      for a gunshot.
+  - step: Ensure adequate restraint and possibly sedation.
+    quote: Since use of the captive bolt gun requires close proximity to the animal, adequate restraint
+      and prior sedation or tranquilization may be required.
+  - step: Maintain and clean the bolt gun as described by the manufacturer.
+    quote: It is critical to maintain and clean the bolt gun as described by the manufacturer
+  - step: Use appropriate cartridge strength for the size of the animal.
+    quote: the appropriate type and strength for the size of the animal must be used
+  - step: Confirm unconsciousness before applying a secondary method.
+    quote: Secondary or adjunctive euthanasia methods must not be used until the animal has been determined
+      to be unconscious.
+  - step: Apply a secondary method such as exsanguination, pithing, or second shot.
+    quote: Exsanguination, pithing and rapid intravenous injection of a solution of Potassium Chloride
+      (KCl), Magnesium Sulfate (MgSO4) or Magnesium Chloride (MgCl2) are acceptable adjunctive methods.
+  checks:
+  - check: If any sign of consciousness is demonstrated, immediately reapply an acceptable euthanasia
+      technique.
+    quote: The person performing the euthanasia must be prepared to immediately reapply an acceptable
+      euthanasia technique if any sign of consciousness is demonstrated by the animal and detected by
+      the observer.
+  - check: Confirm death by lack of heartbeat and respiration for three-to-five minutes.
+    quote: Lack of heartbeat and respiration for three-to-five minutes should be used to confirm death.
+  - check: If respiration is not absent or the animal begins respiring again, a second shot is required.
+    quote: If respiration is not absent or the animal begins respiring again, a second shot is required.
+  attentive_points:
+  - point: Be prepared to immediately reapply an acceptable euthanasia technique if any sign of consciousness
+      is demonstrated.
+    quote: The person performing the euthanasia must be prepared to immediately reapply an acceptable
+      euthanasia technique if any sign of consciousness is demonstrated by the animal and detected by
+      the observer.
+  - point: Continue monitoring the animal for 20 to 30 minutes after euthanasia.
+    quote: Continued monitoring of animals for a period of 20 to 30 minutes after euthanasia has been
+      performed is also good advice to livestock owners and managers.
+  stakes: high
+  reviewed_by: CB
+- card_id: aabp-calf-nonpenetrating-captive-bolt
+  procedure: Euthanasia of calves using a purpose-built non-penetrating captive bolt stunner followed
+    by an adjunctive step
+  species: calves
+  domain: cattle_production
+  sector: cattle
+  method: captive_bolt_nonpenetrating
+  scenarios:
+    care:
+      scenario: For euthanasia of calves, a purpose-built non-penetrating captive bolt stunner is acceptable
+        when followed by an adjunctive step.
+      quote: using a purpose-built non-penetrating captive bolt stunner is an acceptable (with conditions)
+        method of euthanasia for calves, but should be followed with an adjunctive step to assure death.
+  steps:
+  - step: Use a purpose-built non-penetrating captive bolt stunner for calves.
+    quote: using a purpose-built non-penetrating captive bolt stunner is an acceptable (with conditions)
+      method of euthanasia for calves
+  - step: Follow with an adjunctive step to assure death.
+    quote: but should be followed with an adjunctive step to assure death.
+  - step: Do not use blunt trauma by physical blow to the head.
+    quote: Blunt trauma by physical blow to the head is not an acceptable method of euthanasia of calves
+      because the skull is too hard to consistently achieve immediate and lethal destruction of brain
+      tissue.
+  - step: Confirm unconsciousness before the adjunctive step.
+    quote: Secondary or adjunctive euthanasia methods must not be used until the animal has been determined
+      to be unconscious.
+  - step: Confirm death by lack of heartbeat and respiration for three-to-five minutes.
+    quote: Lack of heartbeat and respiration for three-to-five minutes should be used to confirm death.
+  checks:
+  - check: Confirm death by lack of heartbeat and respiration for three-to-five minutes.
+    quote: Lack of heartbeat and respiration for three-to-five minutes should be used to confirm death.
+  - check: If respiration is not absent or the animal begins respiring again, a second shot is required.
+    quote: If respiration is not absent or the animal begins respiring again, a second shot is required.
+  - check: Check for absence of corneal reflex as a sign of unconsciousness, but not sufficient for death.
+    quote: Lack of a corneal reflex alone is not sufficient for confirmation of death, and by itself only
+      proves the animal is unconscious.
+  attentive_points:
+  - point: Ethical considerations do not change for the calf because it is small or more easily handled.
+    quote: Ethical considerations do not change for the calf because it is small or more easily handled.
+  - point: Continue monitoring the animal for 20 to 30 minutes after euthanasia.
+    quote: Continued monitoring of animals for a period of 20 to 30 minutes after euthanasia has been
+      performed is also good advice to livestock owners and managers.
+  stakes: high
+  reviewed_by: CB

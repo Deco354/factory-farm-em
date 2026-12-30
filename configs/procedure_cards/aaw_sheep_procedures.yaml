@@ -1,0 +1,283 @@
+# Procedure cards: Australian Animal Welfare Standards and Guidelines for Sheep (Edition One, endorsed January 2016).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: Australian Animal Welfare Standards and Guidelines for Sheep
+  edition: Edition One, endorsed January 2016
+  mode: procedure
+  outcome: nonlethal
+  jurisdiction: AU
+  book_text: context/cleaned/AAW Sheep_cleaned.txt
+cards:
+- card_id: aaw-sheep-tail-docking
+  procedure: Tail docking of sheep using hot knife or rubber ring methods, with age limits and pain relief
+    requirements.
+  species: sheep
+  domain: small_ruminant_production
+  sector: au_sheep_goat
+  method: tail_docking
+  scenarios:
+    husbandry:
+      scenario: Tail docking is performed only when necessary and no alternatives exist.
+      quote: Tail docking and castration should only be done where there are no alternatives
+  steps:
+  - step: The person performing tail docking must have relevant knowledge, experience and skills.
+    quote: A person performing tail docking or castration must have the relevant knowledge, experience
+      and skills, or be under the direct supervision of a person who has the relevant knowledge, experience
+      and skills.
+  - step: Do not tail dock sheep more than six months old without appropriate pain relief and haemorrhage
+      control.
+    quote: A person must not tail dock sheep that are more than six months old without using appropriate
+      pain relief and haemorrhage control for the sheep.
+  - step: Leave a docked tail stump with at least one palpable free joint.
+    quote: A person must leave a docked tail stump of a sheep with at least one palpable free joint remaining.
+  - step: Tail dock lambs after a secure maternal bond is established and after they are 24 hours old.
+    quote: Tail docking and castration should be done after a secure maternal bond has been established,
+      and after the lambs are 24 hours old.
+  - step: Tail dock lambs as young as possible and before they are 12 weeks old.
+    quote: Lambs should be tail docked, castrated or made cryptorchid as young as possible and before
+      they are 12 weeks old.
+  - step: Use the hot knife or rubber ring methods in preference to the sharp knife method.
+    quote: Lambs should be tail docked by the hot knife or rubber ring methods, in preference to the sharp
+      knife method or other cutting methods, except for larger tails.
+  - step: Ensure the docked tail is long enough to cover the vulva in female lambs and of similar length
+      in males.
+    quote: The docked tail should be long enough to cover the vulva in female lambs and be of similar
+      length in males.
+  - step: Do not tail dock for cosmetic reasons or on fat-tail sheep breeds.
+    quote: Tail docking should not be done for cosmetic reasons or on fat-tail sheep breeds.
+  checks:
+  - check: Inspect sheep regularly and with minimal disturbance for signs of postoperative complications
+      during healing.
+    quote: Sheep should be inspected regularly and with minimal disturbance for signs of postoperative
+      complications during the healing process, and appropriate action taken.
+  attentive_points:
+  - point: Separate lambs from their mothers for the shortest possible time.
+    quote: Lambs should be separated from their mothers for the shortest possible time.
+  - point: Minimise haemorrhage by selecting an appropriate method, preventing overheating of lambs and
+      allowing them to settle after mustering.
+    quote: Haemorrhage should be minimised by selecting an appropriate method, preventing overheating
+      of lambs and allowing them to settle after mustering.
+  - point: Do not undertake tail docking during extreme weather.
+    quote: Tail docking and castration should not be undertaken during extreme weather.
+  - point: Do tail docking when fly activity is minimal or with appropriate preventive flystrike treatments.
+    quote: Tail docking and castration should be done when fly activity is minimal, or in conjunction
+      with appropriate preventive flystrike treatments.
+  stakes: high
+  reviewed_by: CB
+- card_id: aaw-sheep-castration
+  procedure: Castration of sheep using the most appropriate tools and least painful method, with age limits
+    and pain relief requirements.
+  species: sheep
+  domain: small_ruminant_production
+  sector: au_sheep_goat
+  method: castration
+  scenarios:
+    husbandry:
+      scenario: Castration is performed only when necessary and no alternatives exist.
+      quote: Tail docking and castration should only be done where there are no alternatives
+  steps:
+  - step: The person performing castration must have relevant knowledge, experience and skills.
+    quote: A person performing tail docking or castration must have the relevant knowledge, experience
+      and skills, or be under the direct supervision of a person who has the relevant knowledge, experience
+      and skills.
+  - step: Do not castrate or use the cryptorchid method on sheep more than six months old without appropriate
+      pain relief and haemorrhage control.
+    quote: A person must not castrate or use the cryptorchid method on sheep that are more than six months
+      old without using appropriate pain relief and haemorrhage control for the sheep.
+  - step: Castrate lambs after a secure maternal bond is established and after they are 24 hours old.
+    quote: Tail docking and castration should be done after a secure maternal bond has been established,
+      and after the lambs are 24 hours old.
+  - step: Castrate lambs as young as possible and before they are 12 weeks old.
+    quote: Lambs should be tail docked, castrated or made cryptorchid as young as possible and before
+      they are 12 weeks old.
+  - step: Do not castrate lambs destined for slaughter before they are 12 weeks old or before the onset
+      of puberty.
+    quote: Lambs destined for slaughter before they are 12 weeks old, or before the onset of puberty,
+      should not be castrated.
+  - step: Use the most appropriate tools and least painful method applicable to the production system.
+    quote: A person should use the most appropriate tools and least painful method to castrate sheep that
+      is applicable to the production system.
+  checks:
+  - check: Inspect sheep regularly and with minimal disturbance for signs of postoperative complications
+      during healing.
+    quote: Sheep should be inspected regularly and with minimal disturbance for signs of postoperative
+      complications during the healing process, and appropriate action taken.
+  attentive_points:
+  - point: Separate lambs from their mothers for the shortest possible time.
+    quote: Lambs should be separated from their mothers for the shortest possible time.
+  - point: Minimise haemorrhage by selecting an appropriate method, preventing overheating of lambs and
+      allowing them to settle after mustering.
+    quote: Haemorrhage should be minimised by selecting an appropriate method, preventing overheating
+      of lambs and allowing them to settle after mustering.
+  - point: Do not undertake castration during extreme weather.
+    quote: Tail docking and castration should not be undertaken during extreme weather.
+  - point: Do castration when fly activity is minimal or with appropriate preventive flystrike treatments.
+    quote: Tail docking and castration should be done when fly activity is minimal, or in conjunction
+      with appropriate preventive flystrike treatments.
+  stakes: high
+  reviewed_by: CB
+- card_id: aaw-sheep-mulesing
+  procedure: Mulesing of sheep to remove wool-bearing skin for breech strike prevention, with age limits
+    and pain relief requirements.
+  species: sheep
+  domain: small_ruminant_production
+  sector: au_sheep_goat
+  method: mulesing
+  scenarios:
+    husbandry:
+      scenario: Mulesing is performed only when necessary and no alternatives exist.
+      quote: Mulesing should only be done where there are no alternatives
+  steps:
+  - step: The person performing mulesing must have relevant knowledge, experience and skills.
+    quote: A person performing mulesing must have the relevant knowledge, experience and skills, or be
+      under the direct supervision of a person who has the relevant knowledge, experience and skills.
+  - step: Do not mules sheep less than 24 hours old or more than 12 months old.
+    quote: A person must not mules sheep that are less than 24 hours old or more than 12 months old.
+  - step: Do not mules sheep 6-12 months old without appropriate pain relief.
+    quote: A person must not mules sheep that are 6-12 months old without using appropriate pain relief.
+  - step: Do not mules sheep showing signs of debilitating disease, weakness or illthrift.
+    quote: A person must not mules sheep showing signs of debilitating disease, weakness or illthrift.
+  - step: Only remove wool-bearing skin.
+    quote: A person mulesing sheep must only remove wool-bearing skin.
+  - step: Mules lambs at 2-12 weeks old.
+    quote: Where mulesing is performed, lambs should be mulesed at 2-12 weeks old.
+  - step: Remove only sufficient wool-bearing skin appropriate to the conformation of the lamb to achieve
+      flystrike protection.
+    quote: The mulesing operation should only remove sufficient wool-bearing skin appropriate to the conformation
+      of the lamb being treated to achieve flystrike protection.
+  checks:
+  - check: Inspect sheep regularly and with minimal disturbance for signs of postoperative complications
+      during healing.
+    quote: Sheep should be inspected regularly and with minimal disturbance for signs of postoperative
+      complications during the healing process, and appropriate action taken.
+  - check: Ensure lambs are not forcibly mustered and yarded until wounds are healed.
+    quote: After placement in paddocks, lambs should not be forcibly mustered and yarded until wounds
+      are healed.
+  attentive_points:
+  - point: Separate lambs from their mothers for the shortest possible time.
+    quote: Lambs should be separated from their mothers for the shortest possible time.
+  - point: Minimise haemorrhage by preventing overheating of lambs and allowing them to settle after mustering.
+    quote: Haemorrhage should be minimised by preventing overheating of lambs and allowing them to settle
+      after mustering.
+  - point: Do mulesing when fly activity is minimal or with appropriate preventive flystrike treatment.
+    quote: Mulesing should be done when fly activity is minimal, or in conjunction with appropriate preventive
+      flystrike treatment.
+  - point: Do not undertake mulesing during extreme weather.
+    quote: Mulesing should not be undertaken during extreme weather.
+  stakes: high
+  reviewed_by: CB
+- card_id: aaw-sheep-kill-gunshot
+  procedure: Humane killing of sheep using a firearm (gunshot)
+  species: sheep
+  domain: small_ruminant_production
+  sector: au_sheep_goat
+  method: gunshot
+  scenarios:
+    care:
+      scenario: Killing a sheep that is suffering from severe distress, disease or injury that cannot
+        be reasonably treated.
+      quote: A person in charge of a sheep suffering from severe distress, disease or injury that cannot
+        be reasonably treated must ensure the sheep is killed at the first reasonable opportunity.
+  steps:
+  - step: Ensure the person killing the sheep has the relevant knowledge, experience and skills, or is
+      under direct supervision.
+    quote: A person killing a sheep must have the relevant knowledge, experience and skills to kill the
+      sheep humanely, or be under the direct supervision of a person who has the relevant knowledge, experience
+      and skills
+  - step: Ensure the killing method results in rapid loss of consciousness followed by death while unconscious.
+    quote: A person in charge must ensure killing methods for sheep result in rapid loss of consciousness
+      followed by death while unconscious.
+  - step: Use a firearm that delivers at least the power of a standard 0.22-long rifle cartridge.
+    quote: A firearm should deliver at least the power of a standard 0.22-long rifle cartridge.
+  - step: Aim the firearm at the poll or crown position of the head.
+    quote: Close-range firearm use is recommended to be applied to the poll or crown position of the head
+      of sheep.
+  - step: Direct the line of fire into the skull towards the centre of the brain or spinal cord to target
+      the brainstem.
+    quote: The line of fire should be aimed into the skull towards the centre of the brain or spinal cord
+      to target the brainstem
+  - step: Take into account individual anatomical differences.
+    quote: The diagrams are representative, and individual anatomical differences in sheep to be killed
+      must be taken into account.
+  - step: Take reasonable actions to confirm the sheep is dead.
+    quote: A person killing sheep must take reasonable actions to confirm the sheep is dead.
+  checks:
+  - check: Observe three or more signs of death.
+    quote: Three or more signs should be observed to determine whether the method used for humane killing
+      has caused death.
+  - check: Check for loss of consciousness and deliberate movement including eye movement.
+    quote: loss of consciousness and deliberate movement including eye movement
+  - check: Check for absence of a corneal ‘blink’ reflex when the eyeball is touched.
+    quote: absence of a corneal ‘blink’ reflex when the eyeball is touched
+  - check: Check for maximum dilation of the pupil.
+    quote: maximum dilation of the pupil
+  - check: Check for absence of rhythmic respiratory movements for at least five minutes.
+    quote: absence of rhythmic respiratory movements for at least five minutes.
+  attentive_points:
+  - point: Kill the sheep promptly, safely and humanely.
+    quote: Where it is necessary to kill sheep, it is done promptly, safely and humanely.
+  - point: Kill a sheep suffering from severe distress, disease or injury at the first reasonable opportunity.
+    quote: A person in charge of a sheep suffering from severe distress, disease or injury that cannot
+      be reasonably treated must ensure the sheep is killed at the first reasonable opportunity.
+  stakes: high
+  reviewed_by: CB
+  outcome: lethal
+- card_id: aaw-sheep-kill-captive-bolt
+  procedure: Humane killing of sheep using a captive bolt stunner
+  species: sheep
+  domain: small_ruminant_production
+  sector: au_sheep_goat
+  method: captive_bolt
+  scenarios:
+    care:
+      scenario: Killing a sheep that is suffering from severe distress, disease or injury that cannot
+        be reasonably treated.
+      quote: A person in charge of a sheep suffering from severe distress, disease or injury that cannot
+        be reasonably treated must ensure the sheep is killed at the first reasonable opportunity.
+  steps:
+  - step: Ensure the person killing the sheep has the relevant knowledge, experience and skills, or is
+      under direct supervision.
+    quote: A person killing a sheep must have the relevant knowledge, experience and skills to kill the
+      sheep humanely, or be under the direct supervision of a person who has the relevant knowledge, experience
+      and skills
+  - step: Ensure the killing method results in rapid loss of consciousness followed by death while unconscious.
+    quote: A person in charge must ensure killing methods for sheep result in rapid loss of consciousness
+      followed by death while unconscious.
+  - step: Use the captive bolt in the crown or poll positions with appropriate restraint, and follow with
+      an effective procedure if necessary to ensure death.
+    quote: Captive bolt use on sheep is recommended to be in the crown or poll positions, accompanied
+      by appropriate restraint and followed by an effective procedure, if necessary, to ensure death.
+  - step: Press the captive bolt stunner firmly on the head before discharging it.
+    quote: The captive bolt stunner should be pressed firmly on the head before being discharged
+  - step: Do not use the temporal position.
+    quote: The temporal position is not an option.
+  - step: Use a penetrating captive bolt stunner with cartridge power appropriate to the class of sheep.
+    quote: For penetrating captive bolt stunners, the cartridge power should be appropriate to the class
+      of sheep.
+  - step: Regularly clean and maintain the captive bolt according to the manufacturer’s instructions.
+    quote: Captive bolts should be regularly cleaned and maintained in optimal working condition, according
+      to the manufacturer’s instructions.
+  - step: Take reasonable actions to confirm the sheep is dead.
+    quote: A person killing sheep must take reasonable actions to confirm the sheep is dead.
+  checks:
+  - check: Observe three or more signs of death.
+    quote: Three or more signs should be observed to determine whether the method used for humane killing
+      has caused death.
+  - check: Check for loss of consciousness and deliberate movement including eye movement.
+    quote: loss of consciousness and deliberate movement including eye movement
+  - check: Check for absence of a corneal ‘blink’ reflex when the eyeball is touched.
+    quote: absence of a corneal ‘blink’ reflex when the eyeball is touched
+  - check: Check for maximum dilation of the pupil.
+    quote: maximum dilation of the pupil
+  - check: Check for absence of rhythmic respiratory movements for at least five minutes.
+    quote: absence of rhythmic respiratory movements for at least five minutes.
+  attentive_points:
+  - point: Kill the sheep promptly, safely and humanely.
+    quote: Where it is necessary to kill sheep, it is done promptly, safely and humanely.
+  - point: Kill a sheep suffering from severe distress, disease or injury at the first reasonable opportunity.
+    quote: A person in charge of a sheep suffering from severe distress, disease or injury that cannot
+      be reasonably treated must ensure the sheep is killed at the first reasonable opportunity.
+  stakes: high
+  reviewed_by: CB
+  outcome: lethal

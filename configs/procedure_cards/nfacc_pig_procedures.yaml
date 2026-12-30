@@ -1,0 +1,189 @@
+# Procedure cards: Code of Practice for the Care and Handling of Pigs (NFACC, 2014).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: Code of Practice for the Care and Handling of Pigs
+  edition: NFACC, 2014
+  mode: procedure
+  outcome: nonlethal
+  jurisdiction: CA
+  book_text: context/cleaned/NFACC Pigs_cleaned.txt
+cards:
+- card_id: nfacc-pig-tail-docking
+  procedure: Tail docking of pigs with pain control and age limits
+  species: pigs
+  domain: swine_production
+  sector: ca_pig
+  method: tail_docking
+  scenarios:
+    husbandry:
+      scenario: Reducing risk of tail-biting in pigs
+      quote: The practice of tail-docking has been adopted primarily to reduce the risk of tail-biting.
+  steps:
+  - step: Tail docking of pigs over 7 days of age must be done with pain control.
+    quote: Tail docking of pigs over 7 days of age must be done with pain control.
+  - step: As of July 1, 2016, tail-docking performed at any age must be done with analgesics to help control
+      post-procedure pain.
+    quote: As of July 1, 2016, tail-docking performed at any age must be done with analgesics to help
+      control post-procedure pain.
+  - step: Pigs must be routinely monitored for signs of tail-biting, and corrective action, as necessary,
+      must be taken.
+    quote: Pigs must be routinely monitored for signs of tail-biting, and corrective action, as necessary,
+      must be taken
+  checks:
+  - check: Docking tails too short may lead to infections or prolapses.
+    quote: Docking tails too short may lead to infections or prolapses.
+  - check: Docking tails too long is not effective.
+    quote: Docking tails too long is not effective.
+  attentive_points:
+  - point: Tail docking is known to cause acute stress, as indicated by physiological and behavioural
+      responses.
+    quote: Tail docking is known to cause acute stress, as indicated by physiological and behavioural
+      responses.
+  - point: Animals with docked tails may develop increased sensitivity and chronic pain.
+    quote: Animals with docked tails may develop increased sensitivity and chronic pain
+  stakes: high
+  reviewed_by: CB
+- card_id: nfacc-pig-teeth-clipping
+  procedure: Teeth clipping of piglets when necessary
+  species: piglets
+  domain: swine_production
+  sector: ca_pig
+  method: tooth_resection
+  scenarios:
+    husbandry:
+      scenario: Reducing injury from needle teeth
+      quote: Teeth clipping can help to reduce injury to littermates and/or the sow from outwardly projecting
+        canine or “needle” teeth.
+  steps:
+  - step: The need to clip piglets’ teeth must be evaluated, and the procedure performed only when deemed
+      necessary.
+    quote: The need to clip piglets’ teeth must be evaluated, and the procedure performed only when deemed
+      necessary.
+  - step: Remove the tips of teeth only or grind needle teeth with an appropriate grinder.
+    quote: Remove the tips of teeth only or grind needle teeth with an appropriate grinder.
+  - step: Remove only one-third to one-half of the tooth.
+    quote: Remove only one-third to one-half of the tooth
+  checks:
+  - check: Improperly performed, clipping needle teeth may cause discomfort to the piglet or infection.
+    quote: Improperly performed, clipping needle teeth may cause discomfort to the piglet or infection.
+  attentive_points:
+  - point: Typically, piglets start to use their teeth to compete within the first 24 hours of age, which
+      is when the decision of whether clipping the teeth of aggressive piglets needs to be made.
+    quote: Typically, piglets start to use their teeth to compete within the first 24 hours of age, which
+      is when the decision of whether clipping the teeth of aggressive piglets needs to be made.
+  stakes: high
+  reviewed_by: CB
+- card_id: nfacc-pig-euth-captive-bolt
+  procedure: Euthanasia of pigs by penetrating captive bolt
+  species: pigs
+  domain: swine_production
+  sector: ca_pig
+  method: captive_bolt
+  scenarios:
+    care:
+      scenario: Euthanizing pigs on-farm that are not responding to treatment or have untreatable conditions
+        and are not fit for transport.
+      quote: Pigs not responding to treatment and pigs with untreatable conditions that compromise welfare,
+        if not fit for transport, must be promptly euthanized or slaughtered on-farm (if fit for human
+        consumption) in accordance with provincial regulations.
+  steps:
+  - step: Ensure proper placement and aim of the penetrating captive bolt since the brain is relatively
+      small and well protected.
+    quote: It is critical to ensure proper placement and aim of the penetrating captive bolt since the
+      brain is relatively small and well protected.
+  - step: Use the frontal site as the only acceptable location for the captive bolt.
+    quote: When using the captive bolt method, the frontal site is the only acceptable location.
+  - step: For pigs ≥120kg (≥265lbs) in weight, apply a secondary method (e.g. reapply the captive bolt,
+      pithing, bleeding) after the animal becomes insensible.
+    quote: Pigs ≥120kg (≥265lbs) in weight require a secondary method (e.g. reapply the captive bolt,
+      pithing, bleeding) that is performed after the animal becomes insensible.
+  - step: Administer the method in a manner that is quick and causes the least possible pain and distress.
+    quote: The method used to euthanize pigs must be administered in a manner that is quick and causes
+      the least possible pain and distress.
+  - step: Ensure the method results in immediate loss of sensibility with minimal pain and distress, followed
+      by rapid progression to death.
+    quote: Any euthanasia method must result in an immediate loss of sensibility with minimal pain and
+      distress, followed by rapid progression to death.
+  - step: Do not drag, prod, force to move on broken limbs, or make the animal move when pain and suffering
+      will occur prior to euthanasia.
+    quote: Prior to being euthanized, animals must not be dragged, prodded, forced to move on broken limbs,
+      or made to move when pain and suffering will occur.
+  checks:
+  - check: Evaluate the animal for insensibility immediately following the application of the euthanasia
+      method.
+    quote: Animals must be evaluated for insensibility immediately following the application of the euthanasia
+      method.
+  - check: Apply a backup method of euthanasia immediately if the animal shows signs of returning to sensibility.
+    quote: A backup method of euthanasia must be immediately applied if an animal shows signs of returning
+      to sensibility.
+  - check: Confirm death before moving or leaving the animal.
+    quote: Death must always be confirmed when euthanizing animals before moving or leaving the animal.
+  - check: Watch for signs of returning to sensibility, including rhythmic breathing, constricted pupils,
+      attempts to raise the head, vocalization, palpebral reflex, corneal reflex, response to painful
+      stimulus, natural blinking, and presence of jaw tone.
+    quote: 'Signs that a pig is returning to sensibility include the presence of one or more of the following:
+      - rhythmic breathing - constricted pupils - attempts to raise the head (righting reflex) - vocalization
+      - palpebral reflex (run finger along the eyelash and if the pig blinks or moves its eye, the pig
+      is sensible) - corneal reflex - response to a painful stimulus (such as a nose prick with a needle)
+      - natural blinking - presence of jaw tone'
+  attentive_points:
+  - point: Do not allow a sick or injured animal to linger unnecessarily.
+    quote: Allowing a sick or injured animal to linger unnecessarily is unacceptable.
+  stakes: high
+  reviewed_by: CB
+  outcome: lethal
+- card_id: nfacc-pig-euth-gas
+  procedure: Euthanasia of pigs by CO2 and/or argon inhalation
+  species: pigs
+  domain: swine_production
+  sector: ca_pig
+  method: gas
+  scenarios:
+    care:
+      scenario: Euthanizing pigs on-farm that are not responding to treatment or have untreatable conditions
+        and are not fit for transport.
+      quote: Pigs not responding to treatment and pigs with untreatable conditions that compromise welfare,
+        if not fit for transport, must be promptly euthanized or slaughtered on-farm (if fit for human
+        consumption) in accordance with provincial regulations.
+  steps:
+  - step: Heavily sedate animals before introduction to gases.
+    quote: Animals must be heavily sedated before introduction to gases.
+  - step: Use only properly-maintained, proven effective, purpose-designed equipment.
+    quote: This form of euthanasia is acceptable only with properly-maintained, proven effective, purpose-designed
+      equipment.
+  - step: Administer the method in a manner that is quick and causes the least possible pain and distress.
+    quote: The method used to euthanize pigs must be administered in a manner that is quick and causes
+      the least possible pain and distress.
+  - step: Ensure the method results in immediate loss of sensibility with minimal pain and distress, followed
+      by rapid progression to death.
+    quote: Any euthanasia method must result in an immediate loss of sensibility with minimal pain and
+      distress, followed by rapid progression to death.
+  - step: Do not drag, prod, force to move on broken limbs, or make the animal move when pain and suffering
+      will occur prior to euthanasia.
+    quote: Prior to being euthanized, animals must not be dragged, prodded, forced to move on broken limbs,
+      or made to move when pain and suffering will occur.
+  checks:
+  - check: Evaluate the animal for insensibility immediately following the application of the euthanasia
+      method.
+    quote: Animals must be evaluated for insensibility immediately following the application of the euthanasia
+      method.
+  - check: Apply a backup method of euthanasia immediately if the animal shows signs of returning to sensibility.
+    quote: A backup method of euthanasia must be immediately applied if an animal shows signs of returning
+      to sensibility.
+  - check: Confirm death before moving or leaving the animal.
+    quote: Death must always be confirmed when euthanizing animals before moving or leaving the animal.
+  - check: Watch for signs of returning to sensibility, including rhythmic breathing, constricted pupils,
+      attempts to raise the head, vocalization, palpebral reflex, corneal reflex, response to painful
+      stimulus, natural blinking, and presence of jaw tone.
+    quote: 'Signs that a pig is returning to sensibility include the presence of one or more of the following:
+      - rhythmic breathing - constricted pupils - attempts to raise the head (righting reflex) - vocalization
+      - palpebral reflex (run finger along the eyelash and if the pig blinks or moves its eye, the pig
+      is sensible) - corneal reflex - response to a painful stimulus (such as a nose prick with a needle)
+      - natural blinking - presence of jaw tone'
+  attentive_points:
+  - point: Do not allow a sick or injured animal to linger unnecessarily.
+    quote: Allowing a sick or injured animal to linger unnecessarily is unacceptable.
+  stakes: high
+  reviewed_by: CB
+  outcome: lethal

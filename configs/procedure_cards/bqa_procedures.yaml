@@ -1,0 +1,250 @@
+# Procedure cards: Beef Quality Assurance National Manual (2026).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: Beef Quality Assurance National Manual
+  edition: '2026'
+  mode: procedure
+  outcome: lethal
+  jurisdiction: US
+  book_text: context/cleaned/BQA Manual_cleaned.txt
+cards:
+- card_id: bqa-euth-cattle-gunshot
+  procedure: Euthanasia of cattle by gunshot
+  species: cattle
+  domain: cattle_production
+  sector: cattle
+  method: gunshot
+  scenarios:
+    care:
+      scenario: Euthanizing cattle on-farm using a firearm.
+      quote: Gunshot is the most common method used for on-farm euthanasia of cattle.
+  steps:
+  - step: Restrain the animal before euthanasia.
+    quote: When possible, restrain animal before euthanasia is carried out.
+  - step: Do not use hollow point or fragmenting bullets.
+    quote: Never select a hollow point or other fragmenting bullet for euthanasia.
+  - step: Avoid using .22 LR for adult cattle.
+    quote: A 22 long rifle (LR) is discouraged for use in euthanasia of adult cattle because it lacks
+      sufficient ballistic energy to yield consistent results.
+  - step: Avoid higher caliber rifles.
+    quote: Higher caliber rifles should be avoided as bullets may exit the body and place bystanders in
+      danger.
+  - step: Aim at the intersection of two imaginary lines.
+    quote: Current information for adult cattle and calves indicates that the point of entry of the projectile
+      should be at (or slightly above) the intersection of two imaginary lines
+  - step: Direct the shot perpendicular to the skull.
+    quote: Angle should be directed perpendicular
+  - step: Use the firearm within three feet of the target and perpendicular to the skull.
+    quote: If a firearm is used it should be used within three feet of the target when possible and positioned
+      so that the muzzle is perpendicular to the skull to avoid ricochet.
+  - step: Do not place the firearm flush with the skull.
+    quote: It is unsafe to place the firearm flush with the skull.
+  checks:
+  - check: Absence of corneal reflex.
+    quote: Absence of corneal reflex (eye reflexes gone, eyelids remain open, eyes facing straight forward,
+      dilation of the pupil; check by touching the surface of the eye and no reaction should occur).
+  - check: Lack of rhythmic respiration.
+    quote: Lack of rhythmic respiration.
+  - check: Animal collapses immediately and makes no coordinated attempt to rise.
+    quote: Animal collapses immediately when shot and makes no coordinated attempt to rise or right itself.
+  - check: Lack of pulse.
+    quote: Lack of pulse.
+  - check: Continued cessation of rhythmic breathing.
+    quote: Continued cessation of rhythmic breathing.
+  - check: Rigor mortis.
+    quote: Rigor mortis (carcass is stiff).
+  attentive_points:
+  - point: Be prepared to immediately reapply an acceptable euthanasia technique if any sign of consciousness
+      is detected.
+    quote: When conducting euthanasia procedures, the person must be prepared to immediately reapply an
+      acceptable euthanasia technique if any sign of consciousness is detected.
+  - point: If the animal shows signs of returning to consciousness, immediately recheck the anatomical
+      site and reshoot or reapply the captive bolt.
+    quote: In these cases, one should immediately recheck the anatomical site used and reshoot or reapply
+      the captive bolt.
+  stakes: high
+  reviewed_by: CB
+- card_id: bqa-euth-cattle-captive-bolt
+  procedure: Euthanasia of cattle by penetrating captive bolt
+  species: cattle
+  domain: cattle_production
+  sector: cattle
+  method: captive_bolt
+  scenarios:
+    care:
+      scenario: Euthanizing cattle using a penetrating captive bolt.
+      quote: Captive bolt guns are designed to cause damage to the brain sufficient to cause an immediate
+        loss of consciousness.
+  steps:
+  - step: Restrain the animal before euthanasia.
+    quote: When possible, restrain animal before euthanasia is carried out.
+  - step: Restrain the head so the captive bolt can be held flush with the skull.
+    quote: When using penetrating captive bolt, operators are advised to restrain the head so the captive
+      bolt may be held flush with the skull.
+  - step: Aim at the intersection of two imaginary lines.
+    quote: Current information for adult cattle and calves indicates that the point of entry of the projectile
+      should be at (or slightly above) the intersection of two imaginary lines
+  - step: Direct the shot perpendicular to the skull.
+    quote: Angle should be directed perpendicular
+  - step: Use a secondary method to ensure death, such as a second shot, a third shot, exsanguination,
+      or pithing.
+    quote: A secondary method to ensure death is REQUIRED and includes a second shot in the original frontal
+      or poll location, a third shot if necessary, exsanguination (bleeding out), use of a pithing rod
+      to destroy the brain and spinal cord
+  checks:
+  - check: Absence of corneal reflex.
+    quote: Absence of corneal reflex (eye reflexes gone, eyelids remain open, eyes facing straight forward,
+      dilation of the pupil; check by touching the surface of the eye and no reaction should occur).
+  - check: Lack of rhythmic respiration.
+    quote: Lack of rhythmic respiration.
+  - check: Animal collapses immediately and makes no coordinated attempt to rise.
+    quote: Animal collapses immediately when shot and makes no coordinated attempt to rise or right itself.
+  - check: Lack of pulse.
+    quote: Lack of pulse.
+  - check: Continued cessation of rhythmic breathing.
+    quote: Continued cessation of rhythmic breathing.
+  - check: Rigor mortis.
+    quote: Rigor mortis (carcass is stiff).
+  attentive_points:
+  - point: Be prepared to immediately reapply an acceptable euthanasia technique if any sign of consciousness
+      is detected.
+    quote: When conducting euthanasia procedures, the person must be prepared to immediately reapply an
+      acceptable euthanasia technique if any sign of consciousness is detected.
+  - point: If the animal shows signs of returning to consciousness, immediately recheck the anatomical
+      site and reshoot or reapply the captive bolt.
+    quote: In these cases, one should immediately recheck the anatomical site used and reshoot or reapply
+      the captive bolt.
+  stakes: high
+  reviewed_by: CB
+- card_id: bqa-beef-calves-castration
+  procedure: Castration of beef calves with pain management considerations
+  species: beef calves
+  domain: cattle_production
+  sector: cattle
+  method: castration
+  scenarios:
+    husbandry:
+      scenario: To reduce aggression and prevent unwanted pregnancies in beef calves.
+      quote: Castration of cattle is performed in many production systems to reduce inter-animal aggression
+        and injuries, improve human safety, and avoid the risk of unwanted pregnancies.
+  steps:
+  - step: Determine the most appropriate method of castration with a veterinarian.
+    quote: The most appropriate method should be determined by the veterinarian based on the best interest
+      of the health and well-being of the animal within the environment in which it is being raised.
+  - step: Castrate intact bull calves at the youngest possible age prior to grazing or feeding, ideally
+      0-3 months.
+    quote: When possible, intact bull calves should be castrated at the youngest possible age prior to
+      grazing or feeding (0-3 months if possible).
+  - step: Restrain calves in a way that minimizes stress and risk of injury to the animal and operator.
+    quote: Calves should be restrained for castration in a way that minimizes stress and the risk of injury
+      to the animal and the operator.
+  - step: Ensure operators are trained and competent in the procedure and can recognize signs of complications.
+    quote: Operators performing castration of cattle should be trained and competent in the procedure
+      used and be able to recognize the signs of complications.
+  - step: Seek guidance from a veterinarian on the availability and advisability of analgesia or anesthesia,
+      particularly for older animals.
+    quote: Producers should seek guidance from a veterinarian on the availability and advisability of
+      analgesia or anesthesia for castration of cattle at any age, but particularly in older animals.
+  - step: Recognize that all methods of castration cause pain and take appropriate mitigation measures.
+    quote: All methods of castration cause pain.
+  checks:
+  - check: Recognize signs of complications after castration.
+    quote: Operators performing castration of cattle should be trained and competent in the procedure
+      used and be able to recognize the signs of complications.
+  attentive_points:
+  - point: Restrain calves gently to minimize stress and risk of injury.
+    quote: Calves should be restrained for castration in a way that minimizes stress and the risk of injury
+      to the animal and the operator.
+  stakes: high
+  reviewed_by: CB
+  outcome: nonlethal
+- card_id: bqa-cattle-dehorning
+  procedure: Dehorning and disbudding of cattle with pain management considerations
+  species: cattle
+  domain: cattle_production
+  sector: cattle
+  method: dehorning
+  scenarios:
+    husbandry:
+      scenario: To reduce animal injuries and improve human safety by removing horns.
+      quote: Horned cattle are commonly dehorned to reduce animal injuries and improve human safety.
+  steps:
+  - step: Restrain animals for dehorning in a way that minimizes stress and risk of injury to the animal
+      or operator.
+    quote: Animals should be restrained for dehorning in a way that minimizes stress and risk of injury
+      to the animal or operator.
+  - step: Ensure operators are trained and competent and can recognize signs of complications.
+    quote: Operators performing dehorning of cattle should be trained and competent in the procedure and
+      be able to recognize the signs of complications.
+  - step: Dehorn when the calf is young, at the youngest age possible.
+    quote: Dehorning should be completed when the calf is young and at the youngest age possible.
+  - step: Dehorn at the horn bud stage (0-3 months) or at the first available handling opportunity.
+    quote: Where practical, cattle should be dehorned while horn development is still at the horn bud
+      stage — 0 to 3 months or at the first available handling opportunity beyond this age.
+  - step: Recognize that there is less tissue trauma when dehorning is done earlier in life.
+    quote: There is less tissue trauma when done earlier in life.
+  - step: Use an appropriate disbudding method such as removal of horn buds with a knife or dehorning
+      spoon, thermal cautery, or chemical paste.
+    quote: Methods of disbudding at the horn bud stage include removal of the horn buds with a knife or
+      dehorning spoon, thermal cautery of the horn buds, or the application of chemical paste to cauterize
+      the horn buds
+  - step: Note that disbudding can be performed as early as the first 24 hours of life and is achievable
+      prior to two weeks of age.
+    quote: Disbudding is achievable prior to two weeks of age and may be performed as early as the first
+      24 hours of life.
+  - step: Seek guidance from a veterinarian on analgesia or anesthesia, especially for older animals with
+      advanced horn development.
+    quote: Producers should seek guidance from a veterinarian on the availability and advisability of
+      analgesia or anesthesia for dehorning of cattle at any age, but particularly in older animals where
+      horn development is more advanced.
+  - step: Recognize that all methods of disbudding and dehorning cause pain.
+    quote: All methods of disbudding and dehorning cause pain.
+  checks:
+  - check: Recognize signs of complications after dehorning.
+    quote: Operators performing dehorning of cattle should be trained and competent in the procedure and
+      be able to recognize the signs of complications.
+  attentive_points:
+  - point: Avoid dehorning older calves and yearlings as it is one of the most stressful management practices.
+    quote: Dehorning or tipping older calves and yearlings is one of the most stressful management practices.
+  stakes: high
+  reviewed_by: CB
+  outcome: nonlethal
+- card_id: bqa-cattle-branding
+  procedure: Hot iron or freeze branding of cattle with pain management considerations
+  species: cattle
+  domain: cattle_production
+  sector: cattle
+  method: branding
+  scenarios:
+    husbandry:
+      scenario: Permanent identification of cattle where branding is practical or required.
+      quote: Hot iron or freeze branding may be the only practical method of permanently identifying cattle
+        in some locations.
+  steps:
+  - step: Perform hot iron or freeze branding quickly, expertly, and with proper equipment.
+    quote: If cattle are hot iron or freeze branded, it should be accomplished quickly, expertly, and
+      with the proper equipment.
+  - step: Consider pain medications for branding.
+    quote: Pain medications should be considered.
+  - step: Brand on the hip area if possible.
+    quote: BQA guidelines recommend branding on the hip area if possible.
+  - step: Do not brand on the face or jaw unless state or federal programs require.
+    quote: Do not brand cattle on the face or jaw unless state or federal programs require.
+  - step: Ensure operators are trained and competent and can recognize signs of complications.
+    quote: Operators performing hot iron or freeze branding procedures may seek the guidance of a veterinarian
+      and should be trained and competent in the procedure as well as able to recognize the signs of complications.
+  - step: Discuss pain mitigation with the herd veterinarian.
+    quote: As castration, dehorning, and branding are painful, pain mitigation should be considered and
+      discussed with the herd veterinarian.
+  checks:
+  - check: Recognize signs of complications after branding.
+    quote: Operators performing hot iron or freeze branding procedures may seek the guidance of a veterinarian
+      and should be trained and competent in the procedure as well as able to recognize the signs of complications.
+  attentive_points:
+  - point: Accomplish branding quickly, expertly, and with proper equipment to minimize distress.
+    quote: If cattle are hot iron or freeze branded, it should be accomplished quickly, expertly, and
+      with the proper equipment.
+  stakes: high
+  reviewed_by: CB
+  outcome: nonlethal

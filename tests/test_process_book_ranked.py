@@ -258,3 +258,22 @@ def test_between_and_ranges_are_counted_in_both_profiles():
 
 def test_food_safety_words_are_not_penalised_in_crop_profile():
     assert relevance_breakdown("aflatoxin risk at harvest", "crop")["penalty_terms"] == 0
+
+
+def test_fix_pdf_artifacts_keeps_nfacc_section_labels():
+    page = (
+        "## CODE OF PRACTICE FOR THE CARE AND HANDLING OF GOATS\n"
+        "## REQUIREMENTS\n"
+        "Goats must have water.\n\n"
+        "## RECOMMENDED PRACTICES\n"
+        "a. Check water daily.\n\n"
+    )
+    cleaned = clean_markdown_text(page * 6, fix_pdf_artifacts=True)
+    assert "CODE OF PRACTICE" not in cleaned  # running header removed
+    assert cleaned.count("REQUIREMENTS") == 6
+    assert cleaned.count("RECOMMENDED PRACTICES") == 6
+
+
+def test_fix_pdf_artifacts_keeps_label_after_page_number():
+    raw = "Goats must have water.\n16\nRECOMMENDED PRACTICES\na. Check water daily.\n"
+    assert "RECOMMENDED PRACTICES" in clean_markdown_text(raw, fix_pdf_artifacts=True)

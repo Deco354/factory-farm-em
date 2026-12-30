@@ -5,8 +5,9 @@ and domain/sector values allowed, and the procedures to draft. One model call pe
 cards; code then fills fixed fields (stakes, outcome, reviewed_by: null), checks every card
 with check_cards (quotes against the book, required fields) and writes the drafts to
 output/procedures/card-drafts/<run_id>/<job>.yaml. Problems are recorded on each card under
-`draft_issues`. Nothing is written to configs/procedure_cards/: review the drafts, fix or
-delete cards, remove `draft_issues`, and copy the cards into a card file there.
+`draft_issues`, and every card starts as `decision: keep`. Nothing is written to
+configs/procedure_cards/: review the drafts, fix cards, set `decision: park` (with a `why`) or
+`skip` where needed, then run promote_procedure_drafts to move the kept cards into their files.
 
     uv run python -m fragile_compassion.procedure_generation.draft_procedure_cards \
         --run-id drafts-01
@@ -70,6 +71,7 @@ def build_payload(job: dict, text: str, existing_ids: set[str]) -> str:
             f"PROCEDURES: {job['procedures']}",
             f"MAX_CARDS: {job.get('max_cards', 3)}",
             f"ID_PREFIX: {job['id_prefix']}",
+            f"METHODS: {', '.join(sorted(cc.METHODS))}",
             f"EXISTING_IDS: {', '.join(sorted(existing_ids)) or 'none'}",
             f'EXCERPT:\n"""\n{text}\n"""',
         ]
@@ -79,7 +81,8 @@ def build_payload(job: dict, text: str, existing_ids: set[str]) -> str:
 def finalize(raw: dict, job: dict, book_norm: str, taken: set[str]) -> dict:
     """A draft card in the card-file layout, with draft_issues for anything to fix. Pure
     apart from adding its ID to `taken`."""
-    card = {k: raw.get(k) for k in CARD_KEYS}
+    card = {"card_id": raw.get("card_id"), "decision": "keep", "why": None}
+    card.update({k: raw.get(k) for k in CARD_KEYS})
     card["stakes"] = "high"
     card["reviewed_by"] = None
     issues = []
@@ -114,8 +117,9 @@ def existing_card_ids(card_dir: Path) -> set[str]:
 def write_drafts(path: Path, job: dict, cards: list[dict]) -> None:
     head = (
         f"# DRAFT procedure cards from job {job['name']} ({datetime.now():%Y-%m-%d}).\n"
-        "# Review every card against the book. Fix or delete cards listed under draft_issues,\n"
-        "# then remove draft_issues and copy the cards into a file in configs/procedure_cards/.\n\n"
+        "# Review every card against the book. Every card starts as decision: keep; set park\n"
+        "# (with a why) or skip where needed, and fix cards listed under draft_issues. Then run\n"
+        "# promote_procedure_drafts --run <this run> --reviewer <initials>.\n\n"
     )
     body = {"source": {k: job["source"][k] for k in SOURCE_KEYS}, "cards": cards}
     path.write_text(

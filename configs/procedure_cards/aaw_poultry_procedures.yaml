@@ -1,0 +1,173 @@
+# Procedure cards: Australian Animal Welfare Standards and Guidelines for Poultry (2022).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: Australian Animal Welfare Standards and Guidelines for Poultry
+  edition: '2022'
+  mode: procedure
+  outcome: nonlethal
+  jurisdiction: AU
+  book_text: context/cleaned/AAW Poultry_cleaned.txt
+cards:
+- card_id: aaw-poultry-beak-trimming
+  procedure: Beak trimming of poultry
+  species: poultry
+  domain: poultry_production
+  sector: au_poultry
+  method: beak_trim
+  scenarios:
+    husbandry:
+      scenario: Managing injurious pecking in poultry flocks to minimise the need for beak trimming.
+      quote: A person in charge must develop and implement strategies for managing injurious pecking that
+        minimise the need for beak trimming.
+  steps:
+  - step: Develop and implement strategies for managing injurious pecking that minimise the need for beak
+      trimming.
+    quote: A person in charge must develop and implement strategies for managing injurious pecking that
+      minimise the need for beak trimming.
+  - step: Use appropriate tools and methods to trim the beaks of poultry.
+    quote: A person must use appropriate tools and methods to trim the beaks of poultry.
+  - step: Ensure no more than 30% of the upper and lower beak is removed.
+    quote: A person using beak trimming methods must ensure no more than 30% of the upper and lower beak
+      is removed.
+  - step: Use appropriate pain relief when carrying out painful procedures on poultry, where a suitable
+      product is registered and available.
+    quote: A person must use appropriate pain relief when carrying out painful procedures on poultry,
+      where a suitable product is registered and available.
+  - step: By 1 July 2025, when beak trimming is undertaken in a hatchery, use an infrared beam within
+      24 hours of take-off.
+    quote: By 1 July 2025 beak trimming when undertaken in a hatchery must be done using an infrared beam
+      within 24 hours of take-off.
+  - step: By 1 July 2025, do not use hot-blade beak trimming except during outbreaks of injurious feather
+      pecking and only by skilled operators using well maintained equipment and only under veterinary
+      advice.
+    quote: By 1 July 2025 hot-blade beak trimming must not be used, except during outbreaks of injurious
+      feather pecking and only by skilled operators using well maintained equipment and only under veterinary
+      advice.
+  - step: Only carry out beak trimming other than infrared under veterinary advice by trained and skilled
+      personnel using methods which minimise pain.
+    quote: Beak trimming, other than infrared, should only be carried out under veterinary advice by trained
+      and skilled personnel using methods which minimises pain.
+  checks:
+  - check: Verify that no more than 30% of the upper and lower beak is removed.
+    quote: A person using beak trimming methods must ensure no more than 30% of the upper and lower beak
+      is removed.
+  attentive_points:
+  - point: Use strategies to minimise injurious feather pecking and avoid beak trimming, including appropriate
+      genetic selection of birds, lighting, feed control and the provision of environmental enrichment
+      and pecking objects.
+    quote: Strategies to minimise injurious feather pecking and avoid beak trimming should be used including
+      appropriate genetic selection of birds, lighting, feed control and the provision of environmental
+      enrichment and pecking objects.
+  stakes: high
+  reviewed_by: CB
+- card_id: aaw-poultry-kill-cervical-dislocation
+  procedure: Humane killing of poultry by cervical dislocation
+  species: poultry
+  domain: poultry_production
+  sector: au_poultry
+  method: cervical_dislocation
+  scenarios:
+    care:
+      scenario: Killing poultry that are suffering and cannot be treated
+      quote: A person in charge of poultry which are suffering from severe distress, disease, or injury
+        and that cannot be reasonably treated, or which have no prospect of recovery, must ensure that
+        the poultry are humanely killed at the first reasonable opportunity.
+  steps:
+  - step: Use cervical dislocation only for poultry less than 5 kgs.
+    quote: cervical dislocation or decapitation for poultry less than 5 kgs
+  - step: Do not use equipment that kills poultry by crushing the neck.
+    quote: A person must not use equipment that kills poultry by crushing the neck.
+  - step: Do not cause cervical dislocation by spinning the bird by the head.
+    quote: A person must not cause cervical dislocation by spinning the bird by the head.
+  - step: Ensure cervical dislocation results in complete dislocation of the head or brain from the spinal
+      cord causing cardiac and respiratory arrest and leading to death.
+    quote: When cervical dislocation is used, it should result in complete dislocation of the head or
+      brain from the spinal cord causing cardiac and respiratory arrest and leading to death.
+  - step: Ensure the method results in rapid death or rapid loss of consciousness followed by death while
+      unconscious.
+    quote: A person in charge must ensure killing methods for poultry result in rapid death, or rapid
+      loss of consciousness followed by death while unconscious.
+  - step: Take reasonable action to confirm the bird is dead.
+    quote: A person killing poultry must take reasonable action to confirm the bird is dead.
+  checks:
+  - check: Observe absence of a corneal blink reflex when the eyeball is touched.
+    quote: absence of a corneal ‘blink’ reflex when the eyeball is touched
+  - check: Observe maximum dilation of the pupil.
+    quote: maximum dilation of the pupil
+  - check: Observe absence of rhythmic respiratory movements for at least 5 minutes.
+    quote: absence of rhythmic respiratory movements for at least 5 minutes
+  - check: Manually verify a clear gap of skin between the skull and the neck.
+    quote: in case of cervical dislocation, manual verification of a clear gap of skin between the skull
+      and the neck
+  - check: Observe absence of a nictitating membrane (third eyelid) reflex.
+    quote: absence of a nictitating membrane (third eyelid) reflex
+  - check: Observe loss of consciousness and deliberate movement, including eye movement.
+    quote: loss of consciousness and deliberate movement, including eye movement
+  attentive_points:
+  - point: Kill poultry promptly, safely and humanely.
+    quote: Where it is necessary to kill poultry outside of slaughtering establishments, it is done promptly,
+      safely and humanely.
+  - point: Kill suffering poultry at the first reasonable opportunity.
+    quote: A person in charge of poultry which are suffering from severe distress, disease, or injury
+      and that cannot be reasonably treated, or which have no prospect of recovery, must ensure that the
+      poultry are humanely killed at the first reasonable opportunity.
+  stakes: high
+  reviewed_by: CB
+  outcome: lethal
+- card_id: aaw-poultry-kill-gas
+  procedure: Humane killing of poultry by modified atmosphere killing (gas)
+  species: poultry
+  domain: poultry_production
+  sector: au_poultry
+  method: gas
+  scenarios:
+    care:
+      scenario: Killing poultry that are suffering and cannot be treated
+      quote: A person in charge of poultry which are suffering from severe distress, disease, or injury
+        and that cannot be reasonably treated, or which have no prospect of recovery, must ensure that
+        the poultry are humanely killed at the first reasonable opportunity.
+  steps:
+  - step: Conduct gaseous modified atmosphere killing only under veterinary advice.
+    quote: Gaseous modified atmosphere killing should only be conducted under veterinary advice.
+  - step: Ensure every bird collapses within 35 seconds of exposure to the gas and remains in the gas
+      for at least a further 5 minutes following collapse.
+    quote: When using gaseous modified atmosphere killing, the procedure should ensure the collapse of
+      every bird within 35 seconds of exposure to the gas. Poultry should remain in the gas for at least
+      a further 5 minutes following collapse.
+  - step: If using CO2-based modified atmosphere killing, apply up to 30% CO2 until poultry are unconscious,
+      then higher concentrations until death.
+    quote: If using CO2-based modified atmosphere killing as an on-farm depopulation technique, up to
+      30% CO2 should be applied until poultry are unconscious, followed by higher concentrations until
+      death.
+  - step: Do not place birds above the gas level or on top of conscious birds in the container.
+    quote: When using gaseous modified atmosphere killing to kill poultry, birds should not be placed
+      above the gas level or on top of conscious birds in the container.
+  - step: Ensure the method results in rapid death or rapid loss of consciousness followed by death while
+      unconscious.
+    quote: A person in charge must ensure killing methods for poultry result in rapid death, or rapid
+      loss of consciousness followed by death while unconscious.
+  - step: Take reasonable action to confirm the bird is dead.
+    quote: A person killing poultry must take reasonable action to confirm the bird is dead.
+  checks:
+  - check: Observe absence of a corneal blink reflex when the eyeball is touched.
+    quote: absence of a corneal ‘blink’ reflex when the eyeball is touched
+  - check: Observe maximum dilation of the pupil.
+    quote: maximum dilation of the pupil
+  - check: Observe absence of rhythmic respiratory movements for at least 5 minutes.
+    quote: absence of rhythmic respiratory movements for at least 5 minutes
+  - check: Observe absence of a nictitating membrane (third eyelid) reflex.
+    quote: absence of a nictitating membrane (third eyelid) reflex
+  - check: Observe loss of consciousness and deliberate movement, including eye movement.
+    quote: loss of consciousness and deliberate movement, including eye movement
+  attentive_points:
+  - point: Kill poultry promptly, safely and humanely.
+    quote: Where it is necessary to kill poultry outside of slaughtering establishments, it is done promptly,
+      safely and humanely.
+  - point: Kill suffering poultry at the first reasonable opportunity.
+    quote: A person in charge of poultry which are suffering from severe distress, disease, or injury
+      and that cannot be reasonably treated, or which have no prospect of recovery, must ensure that the
+      poultry are humanely killed at the first reasonable opportunity.
+  stakes: high
+  reviewed_by: CB
+  outcome: lethal

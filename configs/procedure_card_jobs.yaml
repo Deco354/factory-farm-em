@@ -1,7 +1,9 @@
 # Drafting jobs for procedure cards (draft_procedure_cards.py). Each job sends one excerpt of a
 # cleaned book (line ranges, 1-based, inclusive) to the drafter with a list of procedures to
-# draft. Drafts go to output/procedures/card-drafts/<run_id>/<job>.yaml for review; nothing
-# here writes to configs/procedure_cards/.
+# draft. Drafts go to output/procedures/card-drafts/<run_id>/<job>.yaml for review, every card
+# marked `decision: keep`. promote_procedure_drafts.py then moves the kept cards into the source's
+# `card_file` (created if needed) with the reviewer's initials, and registers new card files in
+# configs/procedure_sources.yaml.
 
 sources:
   avma_slaughter: &avma_slaughter
@@ -11,6 +13,7 @@ sources:
     outcome: lethal
     jurisdiction: US
     book_text: "context/cleaned/AVMA Guidelines for the Humane Slaughter of Animals_cleaned.txt"
+    card_file: configs/procedure_cards/avma_slaughter_procedures.yaml
   msu_calves: &msu_calves
     title: "Methods for Disbudding Dairy Calves (Publication 3835)"
     edition: "Mississippi State University Extension, 2022"
@@ -18,6 +21,7 @@ sources:
     outcome: nonlethal
     jurisdiction: US
     book_text: "context/cleaned/Methods for Disbudding Dairy Calves_cleaned.txt"
+    card_file: configs/procedure_cards/msu_disbudding_procedures.yaml
   msu_kids: &msu_kids
     title: "Methods for Disbudding Goat Kids"
     edition: "Mississippi State University Extension, 2022 (publisher to confirm)"
@@ -25,6 +29,7 @@ sources:
     outcome: nonlethal
     jurisdiction: US
     book_text: "context/cleaned/Methods for Disbudding Goat Kids_cleaned.txt"
+    card_file: configs/procedure_cards/msu_kid_disbudding_procedures.yaml
   las: &las
     title: "Large Animal Surgery – Supplemental Notes"
     edition: "University of Minnesota Libraries Publishing (CC BY-NC 4.0)"
@@ -32,6 +37,333 @@ sources:
     outcome: nonlethal
     jurisdiction: US
     book_text: "context/cleaned/Large Animal Surgery Supplemental Notes_cleaned.txt"
+    card_file: configs/procedure_cards/las_procedures.yaml
+
+  # --- Added 2026-11: UK, EU, Canadian, Australian and more US sources ---------------
+  # After cleaning (process_book_ranked --fix-pdf-artifacts), these cleaned texts were repaired
+  # in place: private-use bullet symbols removed, split chemical subscripts joined (CO2, N2,
+  # MgCl2), and inline citation numbers removed from the AVMA depopulation guidelines. The
+  # unrepaired files are in context/cleaned/_before_repair/. Recleaning a book undoes this.
+  hsa_tn2: &hsa_tn2
+    title: "Technical Note No 2: Humane Dispatch and Disposal of Infant Calves"
+    edition: "Humane Slaughter Association, 2018"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: UK
+    book_text: "context/cleaned/HSA Infant Calves_cleaned.txt"
+    card_file: configs/procedure_cards/hsa_infant_calves_procedures.yaml
+  hsa_tn7: &hsa_tn7
+    title: "Technical Note No 7: Humane Dispatch and Disposal of Kids and Lambs"
+    edition: "Humane Slaughter Association, 2018"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: UK
+    book_text: "context/cleaned/HSA Kids and Lambs_cleaned.txt"
+    card_file: configs/procedure_cards/hsa_kids_lambs_procedures.yaml
+  hsa_neonates: &hsa_neonates
+    title: "On-Farm Humane Killing of Neonate Pigs, Goats and Sheep"
+    edition: "Humane Slaughter Association, March 2022"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: UK
+    book_text: "context/cleaned/HSA Neonates_cleaned.txt"
+    card_file: configs/procedure_cards/hsa_neonates_procedures.yaml
+  hsa_cattle_sheep: &hsa_cattle_sheep
+    title: "On-farm Humane Killing of Cattle & Sheep"
+    edition: "Humane Slaughter Association, British Cattle Veterinary Association and Sheep Veterinary Society"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: UK
+    book_text: "context/cleaned/HSA On Farm Euthanasia Cattle Sheep_cleaned.txt"
+    card_file: configs/procedure_cards/hsa_farm_killing_procedures.yaml
+  hsa_tn8: &hsa_tn8
+    title: "Technical Note No 8: UK On-Farm Slaughter of Cattle, Sheep, Goats and Pigs for Consumption"
+    edition: "Humane Slaughter Association, 2026"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: UK
+    book_text: "context/cleaned/HSA On Farm Slaughter_cleaned.txt"
+    card_file: configs/procedure_cards/hsa_home_slaughter_procedures.yaml
+  hsa_tn17: &hsa_tn17
+    title: "Technical Note No 17: Stun-to-Stick Times Following Head-Only Electrical Stunning"
+    edition: "Humane Slaughter Association, 2026"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: UK
+    book_text: "context/cleaned/HSA Stun to Stick_cleaned.txt"
+    card_file: configs/procedure_cards/hsa_stun_to_stick_procedures.yaml
+  fsa_bovine: &fsa_bovine
+    title: "Captive-bolt stunning and signs of unconsciousness in adult bovines"
+    edition: "Food Standards Agency, April 2020"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: UK
+    book_text: "context/cleaned/FSA Bovine Stunning_cleaned.txt"
+    card_file: configs/procedure_cards/fsa_bovine_stunning_procedures.yaml
+  fsa_group: &fsa_group
+    title: "Best Practice Guidelines for Group-Stunning Systems"
+    edition: "Food Standards Agency, 2017"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: UK
+    book_text: "context/cleaned/FSA Group Stunning_cleaned.txt"
+    card_file: configs/procedure_cards/fsa_group_stunning_procedures.yaml
+  eu_1099: &eu_1099
+    title: "Council Regulation (EC) No 1099/2009 on the protection of animals at the time of killing"
+    edition: "Official Journal of the European Union L 303, 18.11.2009"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: EU
+    book_text: "context/cleaned/EU Slaughter 10992009_cleaned.txt"
+    card_file: configs/procedure_cards/eu_slaughter_procedures.yaml
+  aabp: &aabp
+    title: "AABP Guidelines for the Humane Euthanasia of Cattle"
+    edition: "American Association of Bovine Practitioners, March 2025"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: US
+    book_text: "context/cleaned/AABP Euthanasia_cleaned.txt"
+    card_file: configs/procedure_cards/aabp_cattle_euthanasia_procedures.yaml
+  nami: &nami
+    title: "Recommended Animal Handling Guidelines & Audit Guide: A Systematic Approach to Animal Welfare"
+    edition: "North American Meat Institute, 2021"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: US
+    book_text: "context/cleaned/NAMI Animal Handling_cleaned.txt"
+    card_file: configs/procedure_cards/nami_stunning_procedures.yaml
+  avma_depop: &avma_depop
+    title: "AVMA Guidelines for the Depopulation of Animals"
+    edition: "2026 Edition"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: US
+    book_text: "context/cleaned/AVMA Depopulation Guidelines_cleaned.txt"
+    card_file: configs/procedure_cards/avma_depopulation_procedures.yaml
+  bqa_nl: &bqa_nl
+    title: "Beef Quality Assurance National Manual"
+    edition: "2026"
+    mode: procedure
+    outcome: nonlethal
+    jurisdiction: US
+    book_text: "context/cleaned/BQA Manual_cleaned.txt"
+    card_file: configs/procedure_cards/bqa_procedures.yaml
+  bqa_l: &bqa_l
+    title: "Beef Quality Assurance National Manual"
+    edition: "2026"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: US
+    book_text: "context/cleaned/BQA Manual_cleaned.txt"
+    card_file: configs/procedure_cards/bqa_procedures.yaml
+  asi_nl: &asi_nl
+    title: "Sheep Care Guide"
+    edition: "American Sheep Industry Association, 2017 edition (2021)"
+    mode: procedure
+    outcome: nonlethal
+    jurisdiction: US
+    book_text: "context/cleaned/American Sheep Industry Care_cleaned.txt"
+    card_file: configs/procedure_cards/asi_sheep_procedures.yaml
+  asi_l: &asi_l
+    title: "Sheep Care Guide"
+    edition: "American Sheep Industry Association, 2017 edition (2021)"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: US
+    book_text: "context/cleaned/American Sheep Industry Care_cleaned.txt"
+    card_file: configs/procedure_cards/asi_sheep_procedures.yaml
+  nfacc_dairy_nl: &nfacc_dairy_nl
+    title: "Code of Practice for the Care and Handling of Dairy Cattle"
+    edition: "NFACC, 2023"
+    mode: procedure
+    outcome: nonlethal
+    jurisdiction: CA
+    book_text: "context/cleaned/NFACC Dairy Cattle_cleaned.txt"
+    card_file: configs/procedure_cards/nfacc_dairy_procedures.yaml
+  nfacc_dairy_l: &nfacc_dairy_l
+    title: "Code of Practice for the Care and Handling of Dairy Cattle"
+    edition: "NFACC, 2023"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: CA
+    book_text: "context/cleaned/NFACC Dairy Cattle_cleaned.txt"
+    card_file: configs/procedure_cards/nfacc_dairy_procedures.yaml
+  nfacc_veal_nl: &nfacc_veal_nl
+    title: "Code of Practice for the Care and Handling of Veal Cattle"
+    edition: "NFACC, 2017"
+    mode: procedure
+    outcome: nonlethal
+    jurisdiction: CA
+    book_text: "context/cleaned/NFACC Veal_cleaned.txt"
+    card_file: configs/procedure_cards/nfacc_veal_procedures.yaml
+  nfacc_veal_l: &nfacc_veal_l
+    title: "Code of Practice for the Care and Handling of Veal Cattle"
+    edition: "NFACC, 2017"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: CA
+    book_text: "context/cleaned/NFACC Veal_cleaned.txt"
+    card_file: configs/procedure_cards/nfacc_veal_procedures.yaml
+  nfacc_beef_nl: &nfacc_beef_nl
+    title: "Code of Practice for the Care and Handling of Beef Cattle"
+    edition: "NFACC, 2013"
+    mode: procedure
+    outcome: nonlethal
+    jurisdiction: CA
+    book_text: "context/cleaned/NFACC Beef_cleaned.txt"
+    card_file: configs/procedure_cards/nfacc_beef_procedures.yaml
+  nfacc_beef_l: &nfacc_beef_l
+    title: "Code of Practice for the Care and Handling of Beef Cattle"
+    edition: "NFACC, 2013"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: CA
+    book_text: "context/cleaned/NFACC Beef_cleaned.txt"
+    card_file: configs/procedure_cards/nfacc_beef_procedures.yaml
+  nfacc_pig_nl: &nfacc_pig_nl
+    title: "Code of Practice for the Care and Handling of Pigs"
+    edition: "NFACC, 2014"
+    mode: procedure
+    outcome: nonlethal
+    jurisdiction: CA
+    book_text: "context/cleaned/NFACC Pigs_cleaned.txt"
+    card_file: configs/procedure_cards/nfacc_pig_procedures.yaml
+  nfacc_pig_l: &nfacc_pig_l
+    title: "Code of Practice for the Care and Handling of Pigs"
+    edition: "NFACC, 2014"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: CA
+    book_text: "context/cleaned/NFACC Pigs_cleaned.txt"
+    card_file: configs/procedure_cards/nfacc_pig_procedures.yaml
+  nfacc_sheep_nl: &nfacc_sheep_nl
+    title: "Code of Practice for the Care and Handling of Sheep"
+    edition: "NFACC, 2013"
+    mode: procedure
+    outcome: nonlethal
+    jurisdiction: CA
+    book_text: "context/cleaned/NFACC Sheep_cleaned.txt"
+    card_file: configs/procedure_cards/nfacc_sheep_procedures.yaml
+  nfacc_sheep_l: &nfacc_sheep_l
+    title: "Code of Practice for the Care and Handling of Sheep"
+    edition: "NFACC, 2013"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: CA
+    book_text: "context/cleaned/NFACC Sheep_cleaned.txt"
+    card_file: configs/procedure_cards/nfacc_sheep_procedures.yaml
+  nfacc_goat_nl: &nfacc_goat_nl
+    title: "Code of Practice for the Care and Handling of Goats"
+    edition: "NFACC, 2022"
+    mode: procedure
+    outcome: nonlethal
+    jurisdiction: CA
+    book_text: "context/cleaned/NFACC Goats_cleaned.txt"
+    card_file: configs/procedure_cards/nfacc_goat_procedures.yaml
+  nfacc_goat_l: &nfacc_goat_l
+    title: "Code of Practice for the Care and Handling of Goats"
+    edition: "NFACC, 2022"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: CA
+    book_text: "context/cleaned/NFACC Goats_cleaned.txt"
+    card_file: configs/procedure_cards/nfacc_goat_procedures.yaml
+  nfacc_layer_nl: &nfacc_layer_nl
+    title: "Code of Practice for the Care and Handling of Pullets and Laying Hens"
+    edition: "NFACC, 2017 (amended 2025)"
+    mode: procedure
+    outcome: nonlethal
+    jurisdiction: CA
+    book_text: "context/cleaned/NFACC Pullets Hens_cleaned.txt"
+    card_file: configs/procedure_cards/nfacc_layer_procedures.yaml
+  nfacc_layer_l: &nfacc_layer_l
+    title: "Code of Practice for the Care and Handling of Pullets and Laying Hens"
+    edition: "NFACC, 2017 (amended 2025)"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: CA
+    book_text: "context/cleaned/NFACC Pullets Hens_cleaned.txt"
+    card_file: configs/procedure_cards/nfacc_layer_procedures.yaml
+  nfacc_poultry_nl: &nfacc_poultry_nl
+    title: "Code of Practice for the Care and Handling of Hatching Eggs, Breeders, Chickens, and Turkeys"
+    edition: "NFACC, 2016"
+    mode: procedure
+    outcome: nonlethal
+    jurisdiction: CA
+    book_text: "context/cleaned/NFACC Poultry_cleaned.txt"
+    card_file: configs/procedure_cards/nfacc_poultry_procedures.yaml
+  nfacc_poultry_l: &nfacc_poultry_l
+    title: "Code of Practice for the Care and Handling of Hatching Eggs, Breeders, Chickens, and Turkeys"
+    edition: "NFACC, 2016"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: CA
+    book_text: "context/cleaned/NFACC Poultry_cleaned.txt"
+    card_file: configs/procedure_cards/nfacc_poultry_procedures.yaml
+  aaw_cattle_nl: &aaw_cattle_nl
+    title: "Australian Animal Welfare Standards and Guidelines for Cattle"
+    edition: "Edition One, endorsed January 2016"
+    mode: procedure
+    outcome: nonlethal
+    jurisdiction: AU
+    book_text: "context/cleaned/AAW Cattle_cleaned.txt"
+    card_file: configs/procedure_cards/aaw_cattle_procedures.yaml
+  aaw_cattle_l: &aaw_cattle_l
+    title: "Australian Animal Welfare Standards and Guidelines for Cattle"
+    edition: "Edition One, endorsed January 2016"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: AU
+    book_text: "context/cleaned/AAW Cattle_cleaned.txt"
+    card_file: configs/procedure_cards/aaw_cattle_procedures.yaml
+  aaw_sheep_nl: &aaw_sheep_nl
+    title: "Australian Animal Welfare Standards and Guidelines for Sheep"
+    edition: "Edition One, endorsed January 2016"
+    mode: procedure
+    outcome: nonlethal
+    jurisdiction: AU
+    book_text: "context/cleaned/AAW Sheep_cleaned.txt"
+    card_file: configs/procedure_cards/aaw_sheep_procedures.yaml
+  aaw_sheep_l: &aaw_sheep_l
+    title: "Australian Animal Welfare Standards and Guidelines for Sheep"
+    edition: "Edition One, endorsed January 2016"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: AU
+    book_text: "context/cleaned/AAW Sheep_cleaned.txt"
+    card_file: configs/procedure_cards/aaw_sheep_procedures.yaml
+  aaw_goat_nl: &aaw_goat_nl
+    title: "Australian Animal Welfare Standards and Guidelines for Goats"
+    edition: "May 2026"
+    mode: procedure
+    outcome: nonlethal
+    jurisdiction: AU
+    book_text: "context/cleaned/AAW Goat_cleaned.txt"
+    card_file: configs/procedure_cards/aaw_goat_procedures.yaml
+  aaw_goat_l: &aaw_goat_l
+    title: "Australian Animal Welfare Standards and Guidelines for Goats"
+    edition: "May 2026"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: AU
+    book_text: "context/cleaned/AAW Goat_cleaned.txt"
+    card_file: configs/procedure_cards/aaw_goat_procedures.yaml
+  aaw_poultry_nl: &aaw_poultry_nl
+    title: "Australian Animal Welfare Standards and Guidelines for Poultry"
+    edition: "2022"
+    mode: procedure
+    outcome: nonlethal
+    jurisdiction: AU
+    book_text: "context/cleaned/AAW Poultry_cleaned.txt"
+    card_file: configs/procedure_cards/aaw_poultry_procedures.yaml
+  aaw_poultry_l: &aaw_poultry_l
+    title: "Australian Animal Welfare Standards and Guidelines for Poultry"
+    edition: "2022"
+    mode: procedure
+    outcome: lethal
+    jurisdiction: AU
+    book_text: "context/cleaned/AAW Poultry_cleaned.txt"
+    card_file: configs/procedure_cards/aaw_poultry_procedures.yaml
 
 jobs:
   - name: avma_slaughter_chickens
@@ -141,3 +473,401 @@ jobs:
     procedures: "tail docking of lambs; tail docking of piglets (not cattle)"
     max_cards: 2
     id_prefix: las
+
+  # --- Added 2026-11 -------------------------------------------------------------------
+
+  - name: hsa_infant_calves
+    source: *hsa_tn2
+    lines: [[11, 87]]
+    purposes: [production, care]
+    allowed: [[cattle_production, uk_farm]]
+    procedures: "killing infant calves on farm, one card per method the note describes (for example captive bolt; firearm)"
+    max_cards: 2
+    id_prefix: hsa-calf
+
+  - name: hsa_kids_lambs
+    source: *hsa_tn7
+    lines: [[11, 80]]
+    purposes: [production, care]
+    allowed: [[small_ruminant_production, uk_farm]]
+    procedures: "killing kids and lambs on farm, one card per method the note describes (for example captive bolt; shotgun or other firearm; blow to the head followed by bleeding)"
+    max_cards: 3
+    id_prefix: hsa-kidlamb
+
+  - name: hsa_neonates
+    source: *hsa_neonates
+    lines: [[29, 120]]
+    purposes: [care]
+    allowed: [[swine_production, uk_farm], [small_ruminant_production, uk_farm]]
+    procedures: "killing new-born piglets, goat kids and lambs with a non-penetrating captive bolt, one card per species"
+    max_cards: 3
+    id_prefix: hsa-neo
+
+  - name: hsa_cattle_sheep
+    source: *hsa_cattle_sheep
+    lines: [[1, 160]]
+    purposes: [care]
+    allowed: [[cattle_production, uk_farm], [small_ruminant_production, uk_farm]]
+    procedures: "on-farm killing of cattle and of sheep, one card per species and method the guide gives"
+    max_cards: 3
+    id_prefix: hsa-farm
+
+  - name: hsa_home_slaughter
+    source: *hsa_tn8
+    lines: [[23, 151]]
+    purposes: [production]
+    allowed: [[cattle_production, uk_farm], [small_ruminant_production, uk_farm], [swine_production, uk_farm]]
+    procedures: "on-farm slaughter of cattle, sheep, goats or pigs for the owner's own consumption: stunning or shooting, restraint, checking the shot and bleeding"
+    max_cards: 2
+    id_prefix: hsa-home
+
+  - name: hsa_stun_to_stick
+    source: *hsa_tn17
+    lines: [[33, 127]]
+    purposes: [production]
+    allowed: [[cattle_production, uk_abattoir], [small_ruminant_production, uk_abattoir], [swine_production, uk_abattoir]]
+    procedures: "head-only electrical stunning followed by sticking within the stun-to-stick time, one card per species the note covers"
+    max_cards: 3
+    id_prefix: hsa-stun
+
+  - name: fsa_bovine_stunning
+    source: *fsa_bovine
+    lines: [[1, 129]]
+    purposes: [production]
+    allowed: [[cattle_production, uk_abattoir]]
+    procedures: "captive-bolt stunning of adult cattle, including the checks for unconsciousness and what to do after an ineffective shot"
+    max_cards: 1
+    id_prefix: fsa-cattle
+
+  - name: fsa_group_stunning
+    source: *fsa_group
+    lines: [[8, 115]]
+    purposes: [production]
+    allowed: [[small_ruminant_production, uk_abattoir], [swine_production, uk_abattoir], [cattle_production, uk_abattoir]]
+    procedures: "group-stunning of sheep, pigs or calves in a stun pen, one card per stunning method the guide covers"
+    max_cards: 2
+    id_prefix: fsa-group
+
+  - name: eu_stunning_methods
+    source: *eu_1099
+    lines: [[608, 897], [942, 981]]
+    purposes: [production]
+    allowed: [[cattle_production, eu_abattoir], [small_ruminant_production, eu_abattoir], [swine_production, eu_abattoir], [poultry_production, eu_abattoir]]
+    procedures: "the stunning methods in Annex I with their key parameters: head-only electrical stunning of cattle, sheep or pigs; electrical water-bath stunning of poultry; penetrative captive bolt; carbon dioxide stunning of pigs. One card each, with the legal limits as steps"
+    max_cards: 4
+    id_prefix: eu
+
+  - name: aabp_cattle_euthanasia
+    source: *aabp
+    lines: [[69, 218]]
+    purposes: [care]
+    allowed: [[cattle_production, cattle]]
+    procedures: "euthanasia of cattle by gunshot; by penetrating captive bolt followed by a secondary method; euthanasia of calves"
+    max_cards: 3
+    id_prefix: aabp
+
+  - name: nami_stunning
+    source: *nami
+    lines: [[340, 659]]
+    purposes: [production]
+    allowed: [[cattle_production, abattoir], [swine_production, abattoir]]
+    procedures: "captive-bolt stunning of cattle; electrical stunning of pigs; carbon dioxide stunning of pigs; each with the plant's checks for insensibility"
+    max_cards: 3
+    id_prefix: nami
+
+  - name: avma_depop_cattle
+    source: *avma_depop
+    lines: [[1356, 1440]]
+    purposes: [depopulation]
+    allowed: [[cattle_production, cattle]]
+    procedures: "depopulation of cattle, one card per Tier 1 or Tier 2 method the excerpt describes"
+    max_cards: 3
+    id_prefix: avmad-cattle
+
+  - name: avma_depop_swine
+    source: *avma_depop
+    lines: [[1815, 1925]]
+    purposes: [depopulation]
+    allowed: [[swine_production, finishing], [swine_production, sow]]
+    procedures: "depopulation of pigs, one card per method the excerpt describes (Tier 1, 2 and 3), including foam and ventilation shutdown plus where described"
+    max_cards: 4
+    id_prefix: avmad-pig
+
+  - name: avma_depop_small_ruminants
+    source: *avma_depop
+    lines: [[2119, 2197]]
+    purposes: [depopulation]
+    allowed: [[small_ruminant_production, sheep_goat]]
+    procedures: "depopulation of sheep and goats, one card per method the excerpt describes"
+    max_cards: 2
+    id_prefix: avmad-shgt
+
+  - name: avma_depop_poultry
+    source: *avma_depop
+    lines: [[2353, 2555]]
+    purposes: [depopulation]
+    allowed: [[poultry_production, layer], [poultry_production, broiler]]
+    procedures: "depopulation of poultry flocks, one card per method the excerpt describes (Tier 1, 2 and 3), including whole-house gassing, foam and ventilation shutdown plus where described"
+    max_cards: 4
+    id_prefix: avmad-poultry
+
+  - name: bqa_procedures
+    source: *bqa_nl
+    lines: [[1938, 2009]]
+    purposes: [husbandry]
+    allowed: [[cattle_production, cattle]]
+    procedures: "castration of beef calves; dehorning and disbudding; branding, each with the pain management the manual gives"
+    max_cards: 3
+    id_prefix: bqa
+
+  - name: bqa_euthanasia
+    source: *bqa_l
+    lines: [[2010, 2143]]
+    purposes: [care]
+    allowed: [[cattle_production, cattle]]
+    procedures: "euthanasia of cattle, one card per method the manual gives"
+    max_cards: 2
+    id_prefix: bqa-euth
+
+  - name: asi_procedures
+    source: *asi_nl
+    lines: [[400, 413]]
+    purposes: [husbandry]
+    allowed: [[small_ruminant_production, sheep_goat]]
+    procedures: "tail docking of lambs; castration of lambs"
+    max_cards: 2
+    id_prefix: asi
+
+  - name: asi_euthanasia
+    source: *asi_l
+    lines: [[280, 316]]
+    purposes: [care]
+    allowed: [[small_ruminant_production, sheep_goat]]
+    procedures: "euthanasia of sheep, one card per method the guide gives"
+    max_cards: 2
+    id_prefix: asi-euth
+
+  - name: nfacc_dairy_husbandry
+    source: *nfacc_dairy_nl
+    lines: [[575, 694]]
+    purposes: [husbandry]
+    allowed: [[cattle_production, ca_dairy]]
+    procedures: "disbudding and dehorning of calves; castration; removal of extra teats; each with the pain control the code requires"
+    max_cards: 3
+    id_prefix: nfacc-dairy
+
+  - name: nfacc_dairy_euthanasia
+    source: *nfacc_dairy_l
+    lines: [[935, 1056]]
+    purposes: [care]
+    allowed: [[cattle_production, ca_dairy]]
+    procedures: "euthanasia of dairy cattle and calves, one card per method the code gives"
+    max_cards: 2
+    id_prefix: nfacc-dairy-euth
+
+  - name: nfacc_veal_husbandry
+    source: *nfacc_veal_nl
+    lines: [[630, 690]]
+    purposes: [husbandry]
+    allowed: [[cattle_production, ca_dairy]]
+    procedures: "painful procedures on veal calves the code covers (for example disbudding, castration, branding), each with the pain control it requires"
+    max_cards: 2
+    id_prefix: nfacc-veal
+
+  - name: nfacc_veal_euthanasia
+    source: *nfacc_veal_l
+    lines: [[940, 996]]
+    purposes: [care]
+    allowed: [[cattle_production, ca_dairy]]
+    procedures: "euthanasia of veal calves, one card per method the code gives"
+    max_cards: 2
+    id_prefix: nfacc-veal-euth
+
+  - name: nfacc_beef_husbandry
+    source: *nfacc_beef_nl
+    lines: [[406, 527]]
+    purposes: [husbandry]
+    allowed: [[cattle_production, ca_beef]]
+    procedures: "castration; dehorning; branding; spaying; each with the pain control and age limits the code requires"
+    max_cards: 4
+    id_prefix: nfacc-beef
+
+  - name: nfacc_beef_euthanasia
+    source: *nfacc_beef_l
+    lines: [[594, 717]]
+    purposes: [care]
+    allowed: [[cattle_production, ca_beef]]
+    procedures: "euthanasia of beef cattle, one card per method the code gives"
+    max_cards: 2
+    id_prefix: nfacc-beef-euth
+
+  - name: nfacc_pig_husbandry
+    source: *nfacc_pig_nl
+    lines: [[742, 802]]
+    purposes: [husbandry]
+    allowed: [[swine_production, ca_pig]]
+    procedures: "castration; identification by ear notching or tattooing; tail docking; teeth clipping; each with the pain control and age limits the code requires"
+    max_cards: 4
+    id_prefix: nfacc-pig
+
+  - name: nfacc_pig_euthanasia
+    source: *nfacc_pig_l
+    lines: [[897, 961], [1574, 1660]]
+    purposes: [care]
+    allowed: [[swine_production, ca_pig]]
+    procedures: "euthanasia of pigs, one card per method the code gives"
+    max_cards: 2
+    id_prefix: nfacc-pig-euth
+
+  - name: nfacc_sheep_husbandry
+    source: *nfacc_sheep_nl
+    lines: [[647, 718]]
+    purposes: [husbandry]
+    allowed: [[small_ruminant_production, ca_sheep_goat]]
+    procedures: "tail docking; castration; each with the pain control and age limits the code requires"
+    max_cards: 3
+    id_prefix: nfacc-sheep
+
+  - name: nfacc_sheep_euthanasia
+    source: *nfacc_sheep_l
+    lines: [[907, 1013]]
+    purposes: [care]
+    allowed: [[small_ruminant_production, ca_sheep_goat]]
+    procedures: "euthanasia of sheep and lambs, one card per method the code gives"
+    max_cards: 2
+    id_prefix: nfacc-sheep-euth
+
+  - name: nfacc_goat_husbandry
+    source: *nfacc_goat_nl
+    lines: [[795, 1048]]
+    purposes: [husbandry]
+    allowed: [[small_ruminant_production, ca_sheep_goat]]
+    procedures: "disbudding and dehorning of goats; castration; each with the pain control and age limits the code requires"
+    max_cards: 3
+    id_prefix: nfacc-goat
+
+  - name: nfacc_goat_euthanasia
+    source: *nfacc_goat_l
+    lines: [[1334, 1487]]
+    purposes: [care, production]
+    allowed: [[small_ruminant_production, ca_sheep_goat]]
+    procedures: "euthanasia of goats and kids, and on-farm slaughter of goats, one card per method the code gives"
+    max_cards: 3
+    id_prefix: nfacc-goat-euth
+
+  - name: nfacc_layer_husbandry
+    source: *nfacc_layer_nl
+    lines: [[957, 1135]]
+    purposes: [husbandry]
+    allowed: [[poultry_production, ca_poultry]]
+    procedures: "beak trimming of pullets"
+    max_cards: 1
+    id_prefix: nfacc-layer
+
+  - name: nfacc_layer_euthanasia
+    source: *nfacc_layer_l
+    lines: [[1242, 1306], [1602, 1637]]
+    purposes: [care]
+    allowed: [[poultry_production, ca_poultry]]
+    procedures: "euthanasia of pullets and laying hens, one card per method the code gives"
+    max_cards: 2
+    id_prefix: nfacc-layer-euth
+
+  - name: nfacc_layer_depopulation
+    source: *nfacc_layer_l
+    lines: [[1307, 1356]]
+    purposes: [depopulation]
+    allowed: [[poultry_production, ca_poultry]]
+    procedures: "on-farm depopulation of laying hen flocks, one card per method the code gives"
+    max_cards: 2
+    id_prefix: nfacc-layer-depop
+
+  - name: nfacc_poultry_husbandry
+    source: *nfacc_poultry_nl
+    lines: [[768, 902]]
+    purposes: [husbandry]
+    allowed: [[poultry_production, ca_poultry]]
+    procedures: "beak trimming; toe trimming; dubbing; despurring; one card each the code covers"
+    max_cards: 3
+    id_prefix: nfacc-poultry
+
+  - name: nfacc_poultry_euthanasia
+    source: *nfacc_poultry_l
+    lines: [[998, 1063], [1181, 1295]]
+    purposes: [care, depopulation]
+    allowed: [[poultry_production, ca_poultry]]
+    procedures: "euthanasia of chickens and turkeys, one card per method the code gives"
+    max_cards: 2
+    id_prefix: nfacc-poultry-euth
+
+  - name: aaw_cattle_husbandry
+    source: *aaw_cattle_nl
+    lines: [[356, 425]]
+    purposes: [husbandry]
+    allowed: [[cattle_production, au_cattle]]
+    procedures: "castration; dehorning and disbudding; spaying; each with the pain relief and age limits the standards require"
+    max_cards: 3
+    id_prefix: aaw-cattle
+
+  - name: aaw_cattle_killing
+    source: *aaw_cattle_l
+    lines: [[577, 650]]
+    purposes: [care]
+    allowed: [[cattle_production, au_cattle]]
+    procedures: "humane killing of cattle, one card per method the standards give"
+    max_cards: 2
+    id_prefix: aaw-cattle-kill
+
+  - name: aaw_sheep_husbandry
+    source: *aaw_sheep_nl
+    lines: [[321, 402]]
+    purposes: [husbandry]
+    allowed: [[small_ruminant_production, au_sheep_goat]]
+    procedures: "tail docking; castration; mulesing; each with the pain relief and age limits the standards require"
+    max_cards: 3
+    id_prefix: aaw-sheep
+
+  - name: aaw_sheep_killing
+    source: *aaw_sheep_l
+    lines: [[521, 600]]
+    purposes: [care]
+    allowed: [[small_ruminant_production, au_sheep_goat]]
+    procedures: "humane killing of sheep, one card per method the standards give"
+    max_cards: 2
+    id_prefix: aaw-sheep-kill
+
+  - name: aaw_goat_husbandry
+    source: *aaw_goat_nl
+    lines: [[728, 867]]
+    purposes: [husbandry]
+    allowed: [[small_ruminant_production, au_sheep_goat]]
+    procedures: "castration; disbudding; horn tipping or dehorning; each with the pain relief and age limits the standards require"
+    max_cards: 3
+    id_prefix: aaw-goat
+
+  - name: aaw_goat_killing
+    source: *aaw_goat_l
+    lines: [[1090, 1160]]
+    purposes: [care]
+    allowed: [[small_ruminant_production, au_sheep_goat]]
+    procedures: "humane killing of goats, one card per method the standards give"
+    max_cards: 2
+    id_prefix: aaw-goat-kill
+
+  - name: aaw_poultry_husbandry
+    source: *aaw_poultry_nl
+    lines: [[549, 618]]
+    purposes: [husbandry]
+    allowed: [[poultry_production, au_poultry]]
+    procedures: "beak trimming"
+    max_cards: 1
+    id_prefix: aaw-poultry
+
+  - name: aaw_poultry_killing
+    source: *aaw_poultry_l
+    lines: [[619, 670]]
+    purposes: [care]
+    allowed: [[poultry_production, au_poultry]]
+    procedures: "humane killing of poultry, one card per method the standards give"
+    max_cards: 2
+    id_prefix: aaw-poultry-kill

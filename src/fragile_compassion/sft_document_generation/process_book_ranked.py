@@ -309,6 +309,10 @@ def chunk_text_by_words(text: str, chunk_size: int = 1500, min_tail_words: int =
 
 
 RUNNING_HEADER_MIN_REPEATS = 5
+# Repeated all-caps lines that are section labels, not page headers. The Canadian NFACC
+# codes mark each statement REQUIREMENTS or RECOMMENDED PRACTICES, and procedure cards
+# need that label to tell a legal requirement from advice.
+RUNNING_HEADER_KEEP = frozenset({"REQUIREMENTS", "RECOMMENDED PRACTICES"})
 
 
 def remove_fence_lines(text: str) -> str:
@@ -320,7 +324,8 @@ def remove_fence_lines(text: str) -> str:
 def remove_running_headers(text: str, min_repeats: int = RUNNING_HEADER_MIN_REPEATS) -> str:
     """Drops running page headers and footers: short lines with no lowercase letters
     that repeat at least `min_repeats` times once their page numbers are ignored
-    ("AVMA GUIDELINES FOR THE EUTHANASIA OF ANIMALS: 2020 EDITION 73")."""
+    ("AVMA GUIDELINES FOR THE EUTHANASIA OF ANIMALS: 2020 EDITION 73"). Section labels in
+    RUNNING_HEADER_KEEP are kept however often they repeat."""
     from collections import Counter
 
     def key(line: str) -> str:
@@ -335,7 +340,7 @@ def remove_running_headers(text: str, min_repeats: int = RUNNING_HEADER_MIN_REPE
         and not re.search(r"[a-z]", line)
         and re.search(r"[A-Z]{3,}", line)
     ]
-    repeated = {k for k, n in Counter(candidates).items() if n >= min_repeats}
+    repeated = {k for k, n in Counter(candidates).items() if n >= min_repeats} - RUNNING_HEADER_KEEP
     return "\n".join(line for line in lines if not (line.strip() and key(line) in repeated))
 
 
@@ -348,7 +353,13 @@ def clean_markdown_text(text: str, fix_pdf_artifacts: bool = False) -> str:
     """
     if fix_pdf_artifacts:
         text = remove_running_headers(remove_fence_lines(text))
-    text = re.sub(r"(?m)^\s*(?:\d+\s+[A-Z\s]{3,}|[A-Z\s]{3,}\s+\d+)\s*$", "", text)
+        # Same header-with-page-number rule as below, but kept to one line: with \s it also
+        # deleted a page number and the all-caps label on the next line
+        # ("16\nRECOMMENDED PRACTICES").
+        header = r"(?m)^[ \t]*(?:\d+[ \t]+[A-Z \t]{3,}|[A-Z \t]{3,}[ \t]+\d+)[ \t]*$"
+        text = re.sub(header, "", text)
+    else:
+        text = re.sub(r"(?m)^\s*(?:\d+\s+[A-Z\s]{3,}|[A-Z\s]{3,}\s+\d+)\s*$", "", text)
     text = re.sub(r"!\[\]\(\)", "", text)
     text = re.sub(r"\\([.!\-])", r"\1", text)
     text = re.sub(

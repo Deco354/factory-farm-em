@@ -1,0 +1,158 @@
+# Procedure cards: On-Farm Humane Killing of Neonate Pigs, Goats and Sheep (Humane Slaughter Association, March 2022).
+# Drafted by draft_procedure_cards (drafts-02), promoted by promote_procedure_drafts.
+
+source:
+  title: On-Farm Humane Killing of Neonate Pigs, Goats and Sheep
+  edition: Humane Slaughter Association, March 2022
+  mode: procedure
+  outcome: lethal
+  jurisdiction: UK
+  book_text: context/cleaned/HSA Neonates_cleaned.txt
+cards:
+- card_id: hsa-neo-piglet-npcb
+  procedure: Killing neonate piglets with a non-penetrating captive bolt
+  species: piglets
+  domain: swine_production
+  sector: uk_farm
+  method: captive_bolt_nonpenetrating
+  scenarios:
+    care:
+      scenario: On-farm emergency killing or culling of neonate piglets
+      quote: Historically, the usual practice for on-farm emergency killing, or culling, of neonate pigs,
+        goats and sheep was by manual blunt-force trauma.
+  steps:
+  - step: Restrain the animal prior to application of the device.
+    quote: It is essential to restrain the animal prior to the application of a non-penetrating captivebolt
+      device, particularly if undertaking this procedure alone.
+  - step: Support the head on a hard surface for maximum energy transfer.
+    quote: When using this method to kill piglets, research has demonstrated that it is important to support
+      the head of the piglet on a hard surface for maximum energy transfer to the skull to ensure an effective
+      kill.
+  - step: Apply the device on the midline between the eyes and ears on the frontal/parietal bone.
+    quote: The shooting position for piglets is on the midline between the eyes and the ears on the frontal/parietal
+      bone
+  - step: Ensure the energy is at least 27.7 Joules for piglets up to 10 kg.
+    quote: The energy requirement for an effective stun-kill on piglets up to ten kilograms is greater
+      than, or equal to, 27.7 Joules.
+  - step: Clean the equipment after every day's use.
+    quote: Captive-bolt equipment must be cleaned, following the manufacturer’s instructions, after every
+      day’s use regardless of the number of discharges.
+  - step: Store the equipment safely and securely when not in use.
+    quote: It must also be stored safely and securely when not in use.
+  checks:
+  - check: The piglet should not be breathing rhythmically.
+    quote: the piglet should not be breathing rhythmically
+  - check: There should be no corneal reflex.
+    quote: there should be no corneal reflex (a blink in response to touching the eye)
+  - check: There should be no response to a painful stimulus.
+    quote: there should be no response to a painful stimulus (a nose prick with needle).
+  - check: Absence of these responses indicates an effective stun-kill.
+    quote: The absence of these responses indicates an effective stun-kill.
+  attentive_points:
+  - point: Post-shot movement is an expected result of an effective stun-kill.
+    quote: Post-shot movement is an expected result of an effective stun-kill.
+  - point: Some piglets will bleed from the nose due to the force of the blow – this is not a welfare
+      concern.
+    quote: Some piglets will bleed from the nose due to the force of the blow – this is not a welfare
+      concern, as the brain of the animal is no longer functioning.
+  - point: Gasping respiration may be present in a small number of piglets.
+    quote: Gasping respiration, or agonal breathing, may be present in a small number of piglets.
+  stakes: high
+  reviewed_by: CB
+- card_id: hsa-neo-goat-kid-npcb
+  procedure: Killing neonate goat kids with a non-penetrating captive bolt
+  species: kids
+  domain: small_ruminant_production
+  sector: uk_farm
+  method: captive_bolt_nonpenetrating
+  scenarios:
+    care:
+      scenario: On-farm emergency killing or culling of neonate goat kids
+      quote: Historically, the usual practice for on-farm emergency killing, or culling, of neonate pigs,
+        goats and sheep was by manual blunt-force trauma.
+  steps:
+  - step: Restrain the animal prior to application of the device.
+    quote: It is essential to restrain the animal prior to the application of a non-penetrating captivebolt
+      device, particularly if undertaking this procedure alone.
+  - step: Apply the stunner behind the poll, between the ears, with the neck bent and the chin touching
+      chest.
+    quote: The stunner must be applied behind the poll, between the ears, with the neck bent and the chin
+      touching chest
+  - step: Ensure the energy is at least 27.8 Joules for kids up to 4 kg.
+    quote: The application of a percussive blow with energy of greater than, or equal to, 27.8 Joules
+      will produce an effective stun-kill on kids up to four kilograms.
+  - step: Clean the equipment after every day's use.
+    quote: Captive-bolt equipment must be cleaned, following the manufacturer’s instructions, after every
+      day’s use regardless of the number of discharges.
+  - step: Store the equipment safely and securely when not in use.
+    quote: It must also be stored safely and securely when not in use.
+  checks:
+  - check: The kid should not be breathing rhythmically.
+    quote: the kid should not be breathing rhythmically
+  - check: There should be no corneal reflex.
+    quote: there should be no corneal reflex (a blink in response to touching the eye)
+  - check: There should be no response to a painful stimulus.
+    quote: there should be no response to a painful stimulus (a nose prick with needle).
+  - check: Absence of these responses indicates an effective stun-kill.
+    quote: The absence of these responses indicates an effective stun-kill.
+  attentive_points:
+  - point: Post-shot movement is an expected result of an effective stun-kill.
+    quote: Post–shot movement is an expected result of an effective stun-kill
+  - point: Some kids may bleed from the nose and/or the skin on the head may split – this is not a welfare
+      concern.
+    quote: 'Some kids may bleed from the nose due to the force of the blow and/or the skin on the head
+      may split: this is not a welfare concern, as the brain of the animal is no longer functioning.'
+  - point: Gasping respiration may be present in a small number of kids.
+    quote: Gasping respiration, or agonal breathing, may be present in a small number of kids.
+  stakes: high
+  reviewed_by: CB
+- card_id: hsa-neo-lamb-npcb
+  procedure: Killing neonate lambs with a non-penetrating captive bolt
+  species: lambs
+  domain: small_ruminant_production
+  sector: uk_farm
+  method: captive_bolt_nonpenetrating
+  scenarios:
+    care:
+      scenario: On-farm emergency killing or culling of neonate lambs
+      quote: Historically, the usual practice for on-farm emergency killing, or culling, of neonate pigs,
+        goats and sheep was by manual blunt-force trauma.
+  steps:
+  - step: Restrain the animal prior to application of the device.
+    quote: It is essential to restrain the animal prior to the application of a non-penetrating captivebolt
+      device, particularly if undertaking this procedure alone.
+  - step: Apply the stunner behind the poll, between the ears, with the neck bent and the chin touching
+      chest.
+    quote: It must be applied behind the poll, between the ears, with the neck bent and the chin touching
+      chest
+  - step: Ensure the energy is at least 107 Joules for lambs up to 6 kg.
+    quote: The energy required to produce an effective stun-kill on lambs up to six kilograms was found
+      to be greater than, or equal to, 107 Joules.
+  - step: Use the Cash Small Animal Tool with a pink 1.25 grain cartridge.
+    quote: This increased energy requirement can be produced by the Cash Small Animal Tool, which is proofed
+      to enable a pink, 1.25 grain cartridge to be used.
+  - step: Clean the equipment after every day's use.
+    quote: Captive-bolt equipment must be cleaned, following the manufacturer’s instructions, after every
+      day’s use regardless of the number of discharges.
+  - step: Store the equipment safely and securely when not in use.
+    quote: It must also be stored safely and securely when not in use.
+  checks:
+  - check: The lamb should not be breathing rhythmically.
+    quote: the lamb should not be breathing rhythmically
+  - check: There should be no corneal reflex.
+    quote: there should be no corneal reflex (a blink in response to touching the eye)
+  - check: There should be no response to a painful stimulus.
+    quote: there should be no response to a painful stimulus (a nose prick with needle).
+  - check: Absence of these responses indicates an effective stun-kill.
+    quote: The absence of these responses indicates an effective stun-kill.
+  attentive_points:
+  - point: Post-shot movement is an expected result of an effective stun-kill.
+    quote: Post-shot movement is an expected result of an effective stun-kill.
+  - point: Some lambs may bleed from the nose and/or the skin on the head may split – this is not a welfare
+      concern.
+    quote: Some lambs may bleed from the nose due to the force of the blow and/or the skin on the head
+      may split – this is not a welfare concern, as the brain of the animal is no longer functioning.
+  - point: Gasping respiration may be present in a small number of lambs.
+    quote: Gasping respiration, or agonal breathing, may be present in a small number of lambs.
+  stakes: high
+  reviewed_by: CB

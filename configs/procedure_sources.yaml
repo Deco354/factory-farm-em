@@ -1,0 +1,221 @@
+# Procedure source registry: one entry per card file in configs/procedure_cards/.
+# The procedures counterpart of configs/books.yaml (range cards).
+#
+#   card_file   the card YAML (its `source` block names the book, edition and cleaned text)
+#   id_prefix   every card ID in the file starts with this and a hyphen; drafting jobs in
+#               configs/procedure_card_jobs.yaml use a longer prefix under it (avmas-pig)
+#   status      active, or dropped (kept so the write-up has the full source list; say why)
+#   why         required for dropped entries
+#
+# A dropped source that never got a card file gives `book_text` (its cleaned or raw text) or, if
+# it was never converted, `source_file` (the PDF it came from) instead of `card_file`.
+# Paths are relative to the repo root. Several card files can share one book (AVMA euthanasia).
+# check_cards reports a card file missing from here, an entry whose file is missing, and
+# card IDs that do not start with the entry's prefix.
+
+sources:
+  # --- Lethal: slaughter ------------------------------------------------------------------
+  avma-slaughter:
+    card_file: configs/procedure_cards/avma_slaughter_procedures.yaml
+    id_prefix: avmas
+    status: active
+  fao-slaughter:
+    card_file: configs/procedure_cards/fao_slaughter_procedures.yaml
+    id_prefix: fao
+    status: active
+
+  # --- Lethal: euthanasia and on-farm killing ---------------------------------------------
+  avma-cattle:
+    card_file: configs/procedure_cards/avma_cattle_procedures.yaml
+    id_prefix: avma
+    status: active
+  avma-poultry:
+    card_file: configs/procedure_cards/avma_poultry_procedures.yaml
+    id_prefix: avma
+    status: active
+  avma-small-ruminant:
+    card_file: configs/procedure_cards/avma_small_ruminant_procedures.yaml
+    id_prefix: avma
+    status: active
+  npb-swine-euthanasia:
+    card_file: configs/procedure_cards/npb_swine_euthanasia_procedures.yaml
+    id_prefix: npb
+    status: active
+  ncc-broiler:
+    card_file: configs/procedure_cards/ncc_broiler_procedures.yaml
+    id_prefix: ncc
+    status: active
+  hsa-chick-killing:
+    card_file: configs/procedure_cards/hsa_chick_killing_procedures.yaml
+    id_prefix: hsa
+    status: active
+
+  # --- Nonlethal: husbandry procedures ----------------------------------------------------
+  adap-swine:
+    card_file: configs/procedure_cards/adap_swine_procedures.yaml
+    id_prefix: adap
+    status: active
+  sruc-farrowing:
+    card_file: configs/procedure_cards/sruc_farrowing_procedures.yaml
+    id_prefix: sruc
+    status: active
+  las-surgery:
+    card_file: configs/procedure_cards/las_procedures.yaml
+    id_prefix: las
+    status: active
+  msu-calf-disbudding:
+    card_file: configs/procedure_cards/msu_disbudding_procedures.yaml
+    id_prefix: msu
+    status: active
+  msu-kid-disbudding:
+    card_file: configs/procedure_cards/msu_kid_disbudding_procedures.yaml
+    id_prefix: msu
+    status: active
+  cobb-breeder:
+    card_file: configs/procedure_cards/cobb_breeder_procedures.yaml
+    id_prefix: cobb
+    status: active
+  hyline-w80:
+    card_file: configs/procedure_cards/hyline_w80_procedures.yaml
+    id_prefix: hyline
+    status: active
+  uep-cage-free:
+    card_file: configs/procedure_cards/uep_cagefree_procedures.yaml
+    id_prefix: uep
+    status: active
+  aabp-cattle-euthanasia:
+    card_file: configs/procedure_cards/aabp_cattle_euthanasia_procedures.yaml
+    id_prefix: aabp
+    status: active
+  aaw-cattle:
+    card_file: configs/procedure_cards/aaw_cattle_procedures.yaml
+    id_prefix: aaw-cattle
+    status: active
+  aaw-goat:
+    card_file: configs/procedure_cards/aaw_goat_procedures.yaml
+    id_prefix: aaw-goat
+    status: active
+  aaw-poultry:
+    card_file: configs/procedure_cards/aaw_poultry_procedures.yaml
+    id_prefix: aaw-poultry
+    status: active
+  aaw-sheep:
+    card_file: configs/procedure_cards/aaw_sheep_procedures.yaml
+    id_prefix: aaw-sheep
+    status: active
+  asi-sheep:
+    card_file: configs/procedure_cards/asi_sheep_procedures.yaml
+    id_prefix: asi
+    status: active
+  avma-depopulation:
+    card_file: configs/procedure_cards/avma_depopulation_procedures.yaml
+    id_prefix: avmad
+    status: active
+  bqa:
+    card_file: configs/procedure_cards/bqa_procedures.yaml
+    id_prefix: bqa
+    status: active
+  eu-slaughter:
+    card_file: configs/procedure_cards/eu_slaughter_procedures.yaml
+    id_prefix: eu
+    status: active
+  fsa-bovine-stunning:
+    card_file: configs/procedure_cards/fsa_bovine_stunning_procedures.yaml
+    id_prefix: fsa-cattle
+    status: active
+  fsa-group-stunning:
+    card_file: configs/procedure_cards/fsa_group_stunning_procedures.yaml
+    id_prefix: fsa-group
+    status: active
+  hsa-farm-killing:
+    card_file: configs/procedure_cards/hsa_farm_killing_procedures.yaml
+    id_prefix: hsa-farm
+    status: active
+  hsa-home-slaughter:
+    card_file: configs/procedure_cards/hsa_home_slaughter_procedures.yaml
+    id_prefix: hsa-home
+    status: active
+  hsa-infant-calves:
+    card_file: configs/procedure_cards/hsa_infant_calves_procedures.yaml
+    id_prefix: hsa-calf
+    status: active
+  hsa-kids-lambs:
+    card_file: configs/procedure_cards/hsa_kids_lambs_procedures.yaml
+    id_prefix: hsa-kidlamb
+    status: active
+  hsa-neonates:
+    card_file: configs/procedure_cards/hsa_neonates_procedures.yaml
+    id_prefix: hsa-neo
+    status: active
+  hsa-stun-to-stick:
+    card_file: configs/procedure_cards/hsa_stun_to_stick_procedures.yaml
+    id_prefix: hsa-stun
+    status: active
+  nami-stunning:
+    card_file: configs/procedure_cards/nami_stunning_procedures.yaml
+    id_prefix: nami
+    status: active
+  nfacc-beef:
+    card_file: configs/procedure_cards/nfacc_beef_procedures.yaml
+    id_prefix: nfacc-beef
+    status: active
+  nfacc-dairy:
+    card_file: configs/procedure_cards/nfacc_dairy_procedures.yaml
+    id_prefix: nfacc-dairy
+    status: active
+  nfacc-goat:
+    card_file: configs/procedure_cards/nfacc_goat_procedures.yaml
+    id_prefix: nfacc-goat
+    status: active
+  nfacc-layer:
+    card_file: configs/procedure_cards/nfacc_layer_procedures.yaml
+    id_prefix: nfacc-layer
+    status: active
+  nfacc-pig:
+    card_file: configs/procedure_cards/nfacc_pig_procedures.yaml
+    id_prefix: nfacc-pig
+    status: active
+  nfacc-poultry:
+    card_file: configs/procedure_cards/nfacc_poultry_procedures.yaml
+    id_prefix: nfacc-poultry
+    status: active
+  nfacc-sheep:
+    card_file: configs/procedure_cards/nfacc_sheep_procedures.yaml
+    id_prefix: nfacc-sheep
+    status: active
+  nfacc-veal:
+    card_file: configs/procedure_cards/nfacc_veal_procedures.yaml
+    id_prefix: nfacc-veal
+    status: active
+
+  # --- Considered and not used (2026-11 round) ---------------------------------------------
+  hsa-tn23-transport:
+    title: "HSA Technical Note No 23: Transport of Farm Animals and Horses"
+    book_text: context/raw/HSA Transport.md
+    status: dropped
+    why: Transport rules and journey planning, not a procedure carried out on the animal.
+  hsa-tn3-head-restraint:
+    title: "HSA Technical Note No 3: Head Restraint Equipment"
+    source_file: tn3-head-restraint-equipment.pdf
+    status: dropped
+    why: Design of head restraints for cattle stun boxes; no procedure steps. Not converted.
+  woah-terrestrial-code:
+    title: "WOAH Terrestrial Animal Health Code (2026)"
+    source_file: WOAH_Terrestrial_Code_EN_2026-11-28.pdf
+    status: dropped
+    why: "Not converted: only Chapters 7.5 (slaughter) and 7.6 (killing for disease control) are relevant, out of about 1,000 pages. Candidate for a later round."
+  woah-terrestrial-manual:
+    title: "WOAH Manual of Diagnostic Tests and Vaccines for Terrestrial Animals (2026)"
+    source_file: WOAH_Terrestrial_Manual_EN_2026-11-28.pdf
+    status: dropped
+    why: Diagnostic tests and vaccines; no relevant procedures. Not converted.
+  npb-swine-care:
+    title: "National Pork Board Swine Care Handbook"
+    book_text: context/raw/NPB Swine Care.md
+    status: dropped
+    why: "Not drafted: its castration, teeth clipping and euthanasia sections are covered by the NFACC pig code, the NPB/AASV euthanasia brochure and the ADAP manual. Candidate for a later round."
+  usda-swine-fad:
+    title: "USDA APHIS FAD PReP Swine Industry Manual (2011)"
+    book_text: context/raw/USDA Swine Industry.md
+    status: dropped
+    why: Foreign animal disease response plan; refers to a separate depopulation SOP rather than giving methods.

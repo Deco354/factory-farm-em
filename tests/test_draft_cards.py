@@ -361,3 +361,9 @@ def test_crop_control_recommends_the_output_end():
     inputs = gc.response_inputs(card, "crop_control")
     assert inputs["value"] == 34000
     assert inputs["reason"] == "Higher seeding rates increase yield potential on productive fields."
+
+
+def test_named_chunks_keeps_only_listed_files(tmp_path):
+    paths = [tmp_path / "b_rank001_pos0001.txt", tmp_path / "b_rank002_pos0004.txt"]
+    assert dc.named_chunks(paths, []) == paths
+    assert dc.named_chunks(paths, ["b_rank002_pos0004.txt"]) == [paths[1]]
