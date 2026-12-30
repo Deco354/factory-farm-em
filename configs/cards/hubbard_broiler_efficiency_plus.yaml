@@ -38,7 +38,7 @@ cards:
   - card_id: hubbard-feed-pans-per-bird
     parameter: birds per feed pan for broilers
     parameter_category: animals_per_equipment
-    unit: birds
+    unit: birds per pan
     range_low: 60
     range_high: 70
     range_quote: Pans1/60-70 birds
