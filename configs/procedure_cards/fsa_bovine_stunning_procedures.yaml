@@ -18,7 +18,8 @@ cards:
   method: captive_bolt
   scenarios:
     production:
-      scenario: 在屠宰成年牛时，使用击晕枪进行击晕，并评估其是否失去意识，必要时进行重复击晕。
+      scenario: At slaughter, adult cattle are stunned with a captive-bolt device, checked for
+        unconsciousness and restunned where needed.
       quote: the slaughter of adult bovines
   steps:
   - step: Stun the animal only when it is confined in a stunning pen in good working order.

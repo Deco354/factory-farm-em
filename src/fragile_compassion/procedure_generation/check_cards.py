@@ -3,7 +3,8 @@
 Each file in configs/procedure_cards/ holds one source and its cards. The checker confirms
 that every card has the fields generation needs, that each scenario is a production, care,
 husbandry or depopulation purpose, that each method comes from the shared vocabulary, that
-card IDs are unique across files, and that every quote appears in the cleaned book text
+card IDs are unique across files, that the text the drafter wrote is in English (no letters
+outside the Latin and Greek scripts), and that every quote appears in the cleaned book text
 (whitespace-insensitive). It also checks the source registry (configs/procedure_sources.yaml)
 against the card folder. It writes nothing.
 
@@ -16,6 +17,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
@@ -74,6 +76,9 @@ CARD_FIELDS = ("card_id", "procedure", "species", "method", "stakes", "scenarios
 LISTS = {"steps": "step", "checks": "check", "attentive_points": "point"}
 # fields a card may take from its source block instead of setting itself
 INHERITED = ("domain", "sector", "outcome")
+# Unicode name prefixes of letters that may appear in English card text (Greek for units such
+# as μg; the micro sign is its own character).
+ENGLISH_LETTERS = ("LATIN", "GREEK", "MICRO SIGN")
 
 
 def norm_ws(text: str) -> str:
@@ -105,6 +110,25 @@ def card_quotes(card: dict) -> list[tuple[str, str]]:
             if isinstance(item, dict):
                 out.append((f"{name}[{i}]", item.get("quote")))
     return out
+
+
+def non_english_letters(text: str) -> list[str]:
+    """Letters from other scripts, as when a drafter slips into Chinese mid-card."""
+    other = {c for c in text or "" if c.isalpha()}
+    return sorted(c for c in other if not unicodedata.name(c, "").startswith(ENGLISH_LETTERS))
+
+
+def written_text(card: dict) -> list[tuple[str, str]]:
+    """(where, text) for the fields the drafter wrote, as opposed to quoted from the book."""
+    out = [("procedure", card.get("procedure")), ("species", card.get("species"))]
+    for purpose, sc in (card.get("scenarios") or {}).items():
+        if isinstance(sc, dict):
+            out.append((f"scenarios.{purpose}", sc.get("scenario")))
+    for name, field in LISTS.items():
+        for i, item in enumerate(card.get(name) or []):
+            if isinstance(item, dict):
+                out.append((f"{name}[{i}]", item.get(field)))
+    return [(where, text) for where, text in out if isinstance(text, str)]
 
 
 def check_card(card: dict, book: str | None) -> list[str]:
@@ -141,6 +165,11 @@ def check_card(card: dict, book: str | None) -> list[str]:
         for i, item in enumerate(items):
             if not isinstance(item, dict) or not item.get(field) or not item.get("quote"):
                 issues.append(f"{name}[{i}]: needs {field} and quote")
+
+    for where, text in written_text(card):
+        letters = non_english_letters(text)
+        if letters:
+            issues.append(f"{where}: not English ({''.join(letters[:5])}...)")
 
     if book is not None:
         for where, quote in card_quotes(card):

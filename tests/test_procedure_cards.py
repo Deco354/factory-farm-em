@@ -89,6 +89,26 @@ def test_skip_quotes(tmp_path):
     assert sum(len(v) for v in issues.values()) == 0
 
 
+def test_non_english_scenario(tmp_path):
+    zh = {
+        "care": {
+            "scenario": "在屠宰成年牛时进行击晕",
+            "quote": "Chicks that are sick must be killed",
+        }
+    }
+    out = issues_for(tmp_path, cards=[card(scenarios=zh)])
+    assert len(out) == 1 and "scenarios.care: not English" in out[0]
+
+
+def test_non_english_step(tmp_path):
+    c = card(steps=[{"step": "Поместите болт.", "quote": "Place the bolt on the midline."}])
+    assert any("steps[0]: not English" in m for m in issues_for(tmp_path, cards=[c]))
+
+
+def test_symbols_and_accents_are_english():
+    assert cc.non_english_letters("≥ 40% CO₂, 5 µg and 2 μg, ¼”, café • naïve — 3 °C") == []
+
+
 def test_unknown_purpose(tmp_path):
     c = card(scenarios={"research": {"scenario": "x", "quote": "Handle the animal calmly."}})
     assert any("purpose must be one of" in m for m in issues_for(tmp_path, cards=[c]))
